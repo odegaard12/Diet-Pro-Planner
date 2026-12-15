@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.1
+
+- Polish: Training and Progress figures are aligned lists, range selectors are underline tabs, the welcome guide shows only the next step, and the remaining boxes lose their rounded frames.
+
 ## v0.9.0
 
 - Redesign for clarity and accessibility: flat layout with hairlines instead of cards, aligned rows, larger type (17 px base, 16 px inputs), higher-contrast secondary text, underline tabs.

@@ -78,3 +78,22 @@ input, select, textarea { font-size: 16px; }
 .food-row, .lookup-item, .strava-activity-row, .pantry-item-card, .activity-day, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
 .food-row, .tpl-row, .lookup-item { padding-top: 12px; padding-bottom: 12px; }
 .food-row small, .tpl-row small, .lookup-item small { font-size: 15px; }
+
+/* ---------- v0.9.1 polish: remaining boxes become aligned lists ---------- */
+.ui5-sport-summary, .pg-mini, .goals-computed { display: block; }
+.ui5-sport-summary > span, .pg-mini > span, .goals-computed > article { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.ui5-sport-summary b, .pg-mini b { font-size: 22px; order: 2; }
+.goals-computed > article { flex-wrap: wrap; }
+.empty, .template-loader, .totals, .dpp-coach-avoid { border-radius: 0; }
+.empty { border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: transparent; }
+.pg-range { display: flex; gap: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; overflow-x: auto; }
+.pg-range button { flex: 0 0 auto; white-space: nowrap; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-size: 16px; }
+.pg-range button.is-active, .pg-range button[aria-pressed="true"] { background: transparent; color: var(--primary); border-bottom-color: var(--primary); }
+.welcome h3 { font-size: 17px; }
+.welcome li { gap: 8px; opacity: 1; }
+.welcome li:not(.next) { display: none; }
+.welcome li.done { display: none; }
+.ui5-sport-summary, .pg-mini { padding: 0; margin: 0; }
+.ui5-sport-summary > span, .pg-mini > span { font-size: 17px; color: var(--text); }
+.next-meal > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.next-meal .btn:not(.primary) { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
