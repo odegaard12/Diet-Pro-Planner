@@ -143,13 +143,13 @@ function render() {
 }
 
 function byDate(arr, d = day()) { return (arr || []).filter((x) => x.date === d); }
-function mealTotals(meals) { return meals.reduce((a, m) => { a.kcal += (m.totals?.kcal || 0); a.protein += (m.totals?.protein || 0); a.oil += (m.items || []).filter((i) => /aceite/i.test(i.food_name)).reduce((x, i) => x + Number(i.grams || 0), 0); return a; }, {kcal: 0, protein: 0, oil: 0}); }
+function mealTotals(meals) { return meals.reduce((a, m) => { a.kcal += (m.totals?.kcal || 0); a.protein += (m.totals?.protein || 0); a.oil += (m.items || []).filter((i) => /^\s*(aceite|aove)\b/i.test(i.food_name)).reduce((x, i) => x + Number(i.grams || 0), 0); return a; }, {kcal: 0, protein: 0, oil: 0}); }
 function workoutTotals(ws) { return ws.reduce((a, w) => a + Number(w.kcal || 0), 0); }
 function latestWeight() { return [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0]; }
 function foodByName(n) { return state.foods.find((f) => f.name === n); }
 function foodById(id) { return state.foods.find((f) => Number(f.id) === Number(id)); }
 function calcFood(f, g) { const k = Number(g || 0) / 100; return {food_id: f.id, food_name: f.name, grams: Number(g || 0), kcal: f.kcal * k, protein: f.protein * k, carbs: f.carbs * k, fat: f.fat * k, sugar: f.sugar * k, salt: f.salt * k}; }
-function calcList(items) { return items.reduce((a, i) => { a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.fat += Number(i.fat || 0); a.carbs += Number(i.carbs || 0); a.oil += /aceite/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a; }, {kcal: 0, protein: 0, fat: 0, carbs: 0, oil: 0}); }
+function calcList(items) { return items.reduce((a, i) => { a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.fat += Number(i.fat || 0); a.carbs += Number(i.carbs || 0); a.oil += /^\s*(aceite|aove)\b/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a; }, {kcal: 0, protein: 0, fat: 0, carbs: 0, oil: 0}); }
 function mealAdvice(items) {
   const t = calcList(items); let cls = 'good', label = 'BIEN', text = 'Buen plato para bajar peso y mantener fuerza.';
   if (t.kcal < 250) { cls = 'warn'; label = 'POCO'; text = 'Puede quedarse corto: añade proteína o fruta si toca entrenar.'; }
@@ -320,7 +320,8 @@ function renderFoods() {
       </div>
       <button class="btn" onclick="saveFood(this)">Guardar alimento</button>
     </details>
-  <div id="foodList" class="food-rows"></div>`;
+  <div id="foodList" class="food-rows"></div>
+  <p class="muted page-hint">Las fotos de producto y los datos de etiqueta vienen de Open Food Facts (fotos CC BY-SA, datos ODbL). Las tuyas son privadas.</p>`;
   renderFoodList();
   window.DPPFoodLookup?.mount('#foodLookup');
 }
@@ -501,7 +502,15 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHel
 $('#btnRefresh').onclick = () => load().then(() => toast('Datos actualizados')).catch((e) => toast(e.message));
 // Start after every module script has registered its pages/renderers.
 // Offline shell (static/sw.js): network first, last copy when the Raspberry is unreachable.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { /* http on some browsers */ });
+/* First visit: the scripts and styles loaded before the worker took control were not saved, so offline would show a bare page.
+   Once the worker is ready, ask for them again through it so they are cached without a second visit. */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready)
+    .then(() => navigator.serviceWorker.controller || new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, {once: true}))).then(() => {
+    document.querySelectorAll('script[src^="/static/"], link[rel="stylesheet"][href^="/static/"]').forEach((el) => fetch(el.src || el.href).catch(() => null));
+    fetch('/api/state').catch(() => null);
+  }).catch(() => { /* http on some browsers */ });
+}
 window.addEventListener('offline', () => toast('Sin conexión: ves los últimos datos guardados'));
 window.addEventListener('online', () => { toast('Conexión recuperada'); flushQueue().then(() => load()).catch(() => {}); });
 // Home-screen shortcuts open a page directly: /?page=register|weights|progress

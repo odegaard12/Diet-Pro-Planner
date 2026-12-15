@@ -37,7 +37,7 @@
   function sums(items) {
     return items.reduce((a, i) => {
       a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.sugar += Number(i.sugar || 0); a.salt += Number(i.salt || 0);
-      a.oil += /aceite/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a;
+      a.oil += /^\s*(aceite|aove)\b/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a;
     }, {kcal: 0, protein: 0, sugar: 0, salt: 0, oil: 0});
   }
 

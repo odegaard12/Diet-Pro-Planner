@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.2
+
+- Fix: only pure oil counts as oil. "Sardinas en aceite" and "Atún en aceite" were added to the oil total, which raised a false "aceite alto" warning (app.js, dashboard model, insights, Food Intelligence, recipe verdict). New tests.
+- Offline: on the first visit the scripts, styles and `/api/state` were loaded before the service worker took control and were not cached, so going offline right after showed a bare page. They are now requested again through the worker as soon as it controls the page. Checked in Chrome: one visit, server off, reload: styled app with all recipes and photos.
+- New `dpp_fill_photos.py`: downloads missing product photos from Open Food Facts for foods with a barcode (dry run by default, polite pause, never overwrites). Foods page credits Open Food Facts (photos CC BY-SA, data ODbL).
+
 ## v0.8.1
 
 - Recipes list: filter by time, difficulty, what is at home (from the Pantry page and foods marked as bought; salt, water and spices always count), and "Solo sanas"; sort by recommended, fastest, protein per kcal or fewest kcal.

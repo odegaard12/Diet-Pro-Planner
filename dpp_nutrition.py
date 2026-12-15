@@ -4,6 +4,8 @@ Extracted from app.py without behaviour changes (routes stay in app.py). It must
 """
 from __future__ import annotations
 
+import re
+
 import dpp_profile
 from dpp_state import con
 
@@ -214,7 +216,7 @@ def _fi_day_meals(db, d):
                 totals[k] += macros.get(k, 0.0)
 
             lower = name.lower()
-            if "aceite" in lower:
+            if re.match(r"\s*(aceite|aove)\b", lower):
                 oil_g += grams
 
             if any(x in lower for x in ["pepsi normal", "gofre", "helado", "galleta", "chocolate", "tirma", "piruleta"]):

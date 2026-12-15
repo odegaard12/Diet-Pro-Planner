@@ -62,9 +62,8 @@ class FoodIntelDayTests(unittest.TestCase):
         self.assertEqual(d["analysis"]["oil_g"], 10.0)
         self.assertEqual(d["summary"]["oil_g"], 10.0)  # the legacy value would be 110
         self.assertEqual(d["meals"][0]["oil_g"], 10.0)
-        # current behaviour: the oil rule score/message is computed BEFORE the rewrite
-        # from the legacy 110 g, so it still says "Aceite alto" next to oil_g == 10.
-        self.assertEqual(d["analysis"]["rules"]["oil"]["message"], "Aceite alto")
+        # v0.8.2: the rule message now uses the same pure-oil total (10 g), so "Pollo con aceite" no longer says "Aceite alto".
+        self.assertEqual(d["analysis"]["rules"]["oil"]["message"], "Aceite controlado")
 
     def test_oil_brand_prefix_counts_and_dish_with_oil_does_not(self) -> None:
         d = self.day([("12:00", "Comida", "", [("Aceite oliva Hacendado", 5, 45, 0), ("Patatas fritas en aceite", 200, 300, 4)])])

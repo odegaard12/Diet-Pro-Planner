@@ -17,7 +17,7 @@ export function mealTotals(meals) {
     acc.kcal += Number(totals.kcal || 0);
     acc.protein += Number(totals.protein || 0);
     acc.oil += (meal.items || [])
-      .filter((item) => /aceite/i.test(item.food_name || item.name || ''))
+      .filter((item) => /^\s*(aceite|aove)\b/i.test(item.food_name || item.name || ''))
       .reduce((sum, item) => sum + Number(item.grams || 0), 0);
     return acc;
   }, { kcal: 0, protein: 0, oil: 0 });

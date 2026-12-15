@@ -59,7 +59,7 @@ def _v012_meal_totals(meals):
         for it in m.get("items") or []:
             fn = str(it.get("food_name",""))
             names.append(fn)
-            if re.search(r"aceite", fn, re.I):
+            if re.search(r"^\s*(aceite|aove)\b", fn, re.I):
                 out["oil_g"] += _v012_safe_float(it.get("grams"))
             if sweet_re.search(fn):
                 out["sweet_hits"].append(fn)

@@ -50,3 +50,10 @@ test('pantry words match catalog names; oil and bought foods count as at home', 
   assert.deepEqual(Array.from(i.missing), ['Huevo entero']);
   assert.equal(c.dppRecipeLine(i), 'faltan 1 de 4');
 });
+
+test('foods packed in oil do not count as oil', () => {
+  const foods = [...FOODS, {name: 'Sardinas en aceite (escurridas)', kcal: 200, protein: 24, sugar: 0, salt: 1, purchased: 0}];
+  const c = load({foods, pantry: []});
+  const i = c.dppRecipeInfo(tpl([{food: 'Sardinas en aceite (escurridas)', grams: 100}, {food: 'Aceite de oliva', grams: 5}], {}), 'comida');
+  assert.equal(i.ok, true);
+});
