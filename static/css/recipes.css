@@ -48,3 +48,11 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 150px; }
 .origin-label { color: #7ee2a8; }
 .origin-approx { color: #fbbf24; }
 .origin-mine { color: #58a6ff; }
+.tpl-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.tpl-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+.tpl-filters select { min-height: 40px; }
+.tpl-filters .tpl-check { flex-direction: row; align-items: center; gap: 8px; min-height: 40px; color: var(--text); }
+.rv-chip { color: #86efac; font-weight: 600; }
+.rv-ok { color: #86efac; }
+.rv-no { color: #fbbf24; }
+.recipe-verdict small { color: var(--text-2); }

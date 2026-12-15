@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.1
+
+- Recipes list: filter by time, difficulty, what is at home (from the Pantry page and foods marked as bought; salt, water and spices always count), and "Solo sanas"; sort by recommended, fastest, protein per kcal or fewest kcal.
+- Each recipe shows time, difficulty and what is missing, plus a "Sana" verdict from stated rules per serving (kcal, protein, sugar, salt, oil); opening a recipe lists the rules it fails.
+- New `static/js/features/recipe-info.js` with a Node test (`tests/js/recipe-info.test.js`).
+
 ## v0.8.0
 
 - Recipes: 184 built-in recipes now carry a step-by-step guide (servings, time, difficulty, numbered steps, tip, and whether grams are raw or cooked). Steps that mention minutes get a "Temporizador" button; timers keep running offline, survive a reload and beep/vibrate when done.
