@@ -38,7 +38,7 @@ def _foods_macros(db) -> list[dict]:
                             over, len(over), "foods"))
     odd = [f'{r["name"]} ({r["kcal"]:.0f} kcal declaradas, {4 * r["protein"] + 4 * r["carbs"] + 9 * r["fat"]:.0f} por macros)'
            for r in db.execute("SELECT name, kcal, protein, carbs, fat FROM foods WHERE kcal > 0 ORDER BY name")
-           if abs(r["kcal"] - (4 * r["protein"] + 4 * r["carbs"] + 9 * r["fat"])) > max(40, 0.25 * r["kcal"])]
+           if abs(r["kcal"] - (4 * r["protein"] + 4 * r["carbs"] + 9 * r["fat"])) > max(25, 0.25 * r["kcal"])]
     if odd:
         out.append(_finding("foods_kcal_mismatch", "warn", "Calorías que no cuadran con los macros",
                             "Las kcal difieren mucho de lo que suman proteína, hidratos y grasa (fibra y alcohol pueden explicar parte).",

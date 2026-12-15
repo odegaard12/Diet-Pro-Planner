@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.3
+
+- Data review: a label whose kcal differ more than 25 kcal from its macros is now flagged (threshold was 40). Docs: README describes the recipe filters and shows new screenshots (demo data).
+
 ## v0.8.2
 
 - Fix: only pure oil counts as oil. "Sardinas en aceite" and "Atún en aceite" were added to the oil total, which raised a false "aceite alto" warning (app.js, dashboard model, insights, Food Intelligence, recipe verdict). New tests.
