@@ -132,3 +132,22 @@ class OffDownloadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FillPhotosTests(unittest.TestCase):
+    """The bulk filler only fetches foods with a barcode and no photo, and writes nothing in a dry run."""
+
+    def test_dry_run_downloads_nothing_and_apply_saves_only_missing(self):
+        import dpp_fill_photos
+        with legacy.dpp_db.connect() as db:
+            db.execute("INSERT INTO foods(name,brand,kcal,protein,carbs,fat,sugar,salt,typical_g,purchased,source_note,notes,barcode) "
+                       "VALUES('Prueba foto bulk','',1,0,0,0,0,0,100,0,'t','','8412345678905')")
+            fid = db.execute("SELECT id FROM foods WHERE barcode='8412345678905'").fetchone()[0]
+        with mock.patch.object(dpp_fill_photos.lookup, "_get") as get, mock.patch.object(dpp_fill_photos.dpp_photos, "save_off_image") as save:
+            dpp_fill_photos.run(apply=False, limit=5)
+            get.assert_not_called(); save.assert_not_called()
+            get.return_value = {"product": {"image_front_small_url": "https://images.openfoodfacts.org/x.jpg"}}
+            save.return_value = True
+            with mock.patch.object(dpp_fill_photos.lookup, "enabled", return_value=True), mock.patch.object(dpp_fill_photos.time, "sleep"):
+                dpp_fill_photos.run(apply=True, limit=1000)
+            self.assertIn(fid, [c.args[1] for c in save.call_args_list])

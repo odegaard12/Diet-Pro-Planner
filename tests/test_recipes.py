@@ -99,3 +99,16 @@ class RecipeGuideTests(unittest.TestCase):
         self.assertEqual(payload["items"], old["items"])
         self.assertIn("guide", payload)
         self.assertNotIn("guide", json.loads(db.execute("SELECT payload FROM templates WHERE name='Mi plantilla'").fetchone()[0]))
+
+
+class OilCountTests(unittest.TestCase):
+    """Only pure oil counts as oil: "sardinas en aceite" must not raise the "aceite alto" warning."""
+
+    def test_meal_totals_ignore_foods_packed_in_oil(self):
+        import dpp_insights
+        meals = [{"totals": {}, "items": [
+            {"food_name": "Sardinas en aceite (escurridas)", "grams": 100},
+            {"food_name": "Atún en aceite (lata, escurrido)", "grams": 80},
+            {"food_name": "Aceite de oliva", "grams": 10},
+            {"food_name": "AOVE", "grams": 5}]}]
+        self.assertEqual(dpp_insights._v012_meal_totals(meals)["oil_g"], 15.0)
