@@ -39,23 +39,40 @@
     return {n: items.length, kcal: sum.kcal, protein: sum.protein};
   }
 
-  function row(t) {
+  function row(t, info) {
     const m = meta(t); const s = totals(t); const isOpen = open === Number(t.id);
+    const line = window.dppRecipeLine(info);
     return `<div class="food-row tpl-row has-thumb" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="dppToggleTpl(${Number(t.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();dppToggleTpl(${Number(t.id)})}">
-        ${thumb(t, m)}<div><b>${esc(t.name)}</b><small>${esc(LABEL[m.category] || m.category)} · ${s.n} ingrediente${s.n === 1 ? '' : 's'}</small></div>
+        ${thumb(t, m)}<div><b>${esc(t.name)}</b><small>${esc(LABEL[m.category] || m.category)} · ${line ? esc(line) : `${s.n} ingrediente${s.n === 1 ? '' : 's'}`}${info.ok && m.recipe ? ' · <span class="rv-chip">Sana</span>' : ''}</small></div>
         <span class="food-kcal">${Math.round(s.kcal)}<small>kcal</small></span><span class="food-prot">${Math.round(s.protein)} g<small>prot</small></span></div>
-      ${isOpen ? `<div class="tpl-open">${photoBlock(t)}${templateCard(t)}</div>` : ''}`;
+      ${isOpen ? `<div class="tpl-open">${photoBlock(t)}${window.dppRecipePanel(info)}${templateCard(t)}</div>` : ''}`;
   }
+
+  const val = (id) => document.querySelector(id)?.value || '';
+  const SORTS = {
+    rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (b.i.per100 - a.i.per100),
+    fast: (a, b) => (a.i.mins || 999) - (b.i.mins || 999),
+    prot: (a, b) => b.i.per100 - a.i.per100,
+    kcal: (a, b) => a.i.kcal - b.i.kcal,
+  };
 
   function renderList() {
     const box = document.querySelector('#tplList');
     if (!box) return;
-    const q = normText(document.querySelector('#tplFilter')?.value);
+    const q = normText(val('#tplFilter')); const maxMin = Number(val('#tplTime')); const diff = val('#tplDiff'); const home = val('#tplHome');
+    const sana = !!document.querySelector('#tplSana')?.checked;
     const list = state.templates.filter((t) => {
       if (cat !== 'all' && meta(t).category !== cat) return false;
       return !q || normText(t.name).includes(q) || normText(t.notes).includes(q);
-    });
-    box.innerHTML = (list.slice(0, listLimit('tpls')).map(row).join('') || '<div class="empty">Nada con ese filtro. Guarda tus comidas habituales desde Registrar con «Guardar como plantilla».</div>') + moreButton('tpls', list.length);
+    }).map((t) => ({t, i: window.dppRecipeInfo(t, meta(t).category)})).filter(({i}) => {
+      if (maxMin && !(i.mins && i.mins <= maxMin)) return false;
+      if (diff && i.diff !== diff) return false;
+      if (home === 'all' && (i.missing.length || !i.total)) return false;
+      if (home === 'near' && (i.missing.length > 2 || !i.total)) return false;
+      return !sana || i.ok;
+    }).sort(SORTS[val('#tplSort')] || SORTS.rec);
+    const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = `${list.length} de ${state.templates.length} plantillas`;
+    box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty">Nada con ese filtro. Prueba a quitar alguno, o guarda tus comidas habituales desde Registrar con «Guardar como plantilla».</div>') + moreButton('tpls', list.length);
   }
 
   window.dppToggleTpl = (id) => { open = open === Number(id) ? null : Number(id); renderList(); };
@@ -66,9 +83,17 @@
     const recipes = state.templates.filter((t) => meta(t).recipe).length;
     $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Buscar receta: pollo, avena, tortilla…" aria-label="Buscar plantilla o receta" oninput="dppTplFilter()"></div>
       <div class="chips food-kinds" role="group" aria-label="Tipo">${CATS.map(([k, l]) => `<button type="button" class="chip${cat === k ? ' active' : ''}" aria-pressed="${cat === k}" onclick="dppTplCat('${k}')">${l}</button>`).join('')}</div>
-      <p class="muted page-hint">${state.templates.length} plantillas (${recipes} recetas). Toca una para cambiar los gramos y guardarla en dos toques.</p>
+      <div class="tpl-filters" role="group" aria-label="Filtros">
+        <label>Tiempo<select id="tplTime" onchange="dppTplFilter()"><option value="0">Cualquiera</option><option value="15">Hasta 15 min</option><option value="30">Hasta 30 min</option><option value="45">Hasta 45 min</option></select></label>
+        <label>Dificultad<select id="tplDiff" onchange="dppTplFilter()"><option value="">Todas</option><option value="fácil">Fácil</option><option value="media">Media</option></select></label>
+        <label>En casa<select id="tplHome" onchange="dppTplFilter()"><option value="">Da igual</option><option value="all">Tengo todo</option><option value="near">Me faltan 1 o 2</option></select></label>
+        <label>Ordenar<select id="tplSort" onchange="dppTplFilter()"><option value="rec">Recomendadas</option><option value="fast">Más rápidas</option><option value="prot">Más proteína por kcal</option><option value="kcal">Menos kcal</option></select></label>
+        <label class="tpl-check"><input type="checkbox" id="tplSana" onchange="dppTplFilter()"> Solo sanas</label>
+      </div>
+      <p class="muted page-hint"><span id="tplCount">${state.templates.length} plantillas</span> (${recipes} recetas). «En casa» usa tu Despensa y los alimentos marcados como comprados; la sal, el agua y las especias cuentan siempre. Toca una receta para ver por qué es o no es sana.</p>
       <div id="tplList" class="food-rows"></div>`;
     renderList();
+    window.dppLoadPantryNames().then(() => { if (document.querySelector('#tplList')) renderList(); });
   };
 
   /* Registrar: the template picker groups my templates and the recipes by type. */
