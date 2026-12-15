@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0
+
+- Redesign for clarity and accessibility: flat layout with hairlines instead of cards, aligned rows, larger type (17 px base, 16 px inputs), higher-contrast secondary text, underline tabs.
+- Bottom bar: solid, flush with the screen edge, 64 px tall, icon plus label, active section marked with a line and `aria-current`.
+- Today: one big number, an aligned list of figures, the next meal as plain text.
 ## v0.8.5
 
 - Touch targets: every button, tab and chip is now at least 44 px tall (it was 32-40 px in Today, Meals, Training, Progress and Settings), measured on a 390 px phone with 0 controls under 44 px left in the tabs.
