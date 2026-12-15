@@ -59,6 +59,13 @@ class DataAuditTests(unittest.TestCase):
         self.assertEqual(report["findings"], [])
         self.assertEqual(report["summary"], {"error": 0, "warn": 0, "info": 0})
 
+    def test_label_that_is_30_kcal_off_is_flagged(self) -> None:
+        # a deli-turkey label read 53 kcal with 12.8 g protein, 6.8 g carbs, 0.5 g fat (= 83 by macros)
+        with dpp_db.connect(self.path) as db:
+            db.execute("INSERT INTO foods(name, kcal, protein, carbs, fat) VALUES('Pavo dudoso', 53, 12.8, 6.8, 0.5)")
+            db.commit()
+        self.assertEqual(self.ids(_audit(self.path)), {"foods_kcal_mismatch"})
+
     def test_detects_each_kind_of_problem(self) -> None:
         with dpp_db.connect(self.path) as db:
             db.execute("INSERT INTO foods(name, kcal, protein, carbs, fat) VALUES('Imposible', 500, 60, 50, 10)")  # 120 g per 100 g
