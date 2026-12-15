@@ -91,6 +91,9 @@ class PasswordLoginTests(_Base):
         body = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="username"', body)
         self.assertIn('id="password"', body)
+        # iOS "Add to Home Screen" can start from this page: it needs its own icon and manifest
+        self.assertIn('rel="apple-touch-icon" href="/static/icon-192.png"', body)
+        self.assertIn('rel="manifest" href="/static/manifest.webmanifest"', body)
 
     def test_login_success_creates_working_session(self) -> None:
         response = self.client.post("/api/auth/login", json={"username": "admin", "password": TEST_PASSWORD}, headers=ORIGIN)

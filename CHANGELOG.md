@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.4
+
+- Login page declares the apple-touch-icon and the manifest, so "Add to Home Screen" on iPhone shows the icon when the page that is open is the login. (Behind Cloudflare Access the icon paths must also be reachable without a session.)
+
 ## v0.8.3
 
 - Data review: a label whose kcal differ more than 25 kcal from its macros is now flagged (threshold was 40). Docs: README describes the recipe filters and shows new screenshots (demo data).

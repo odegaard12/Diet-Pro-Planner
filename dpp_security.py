@@ -544,6 +544,9 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
   <title>{title}</title>
   <meta name="theme-color" content="#0d1117" />
   <link rel="icon" type="image/png" href="/static/icon-192.png" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="DietPro" />
   <style nonce="{nonce}">
     /* Same tokens as static/css/base.css (inline: this page's CSP only allows nonce styles). */
     :root {{ color-scheme: dark; --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-2: #8b949e;
