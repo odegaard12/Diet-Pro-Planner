@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.5
+
+- Touch targets: every button, tab and chip is now at least 44 px tall (it was 32-40 px in Today, Meals, Training, Progress and Settings), measured on a 390 px phone with 0 controls under 44 px left in the tabs.
+- Foods without a photo show a quiet plate placeholder instead of a gap, so the list stays aligned and nothing looks broken.
+
 ## v0.8.4
 
 - Login page declares the apple-touch-icon and the manifest, so "Add to Home Screen" on iPhone shows the icon when the page that is open is the login. (Behind Cloudflare Access the icon paths must also be reachable without a session.)
