@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.2
+
+- Settings: the computed figures (base target, protein, basal metabolism, measured expenditure, weight/BMI) are label | value rows.
+- README screenshots regenerated with demo data in the new design (Today, Your day, Foods, Training, Progress, History).
+
 ## v0.9.1
 
 - Polish: Training and Progress figures are aligned lists, range selectors are underline tabs, the welcome guide shows only the next step, and the remaining boxes lose their rounded frames.
