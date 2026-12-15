@@ -27,6 +27,7 @@ the same `client_id` again returns the record already stored instead of creating
 - `GET /api/backup` · `POST /api/backup` · `GET /api/backup/download`
 - `GET /api/export/meals.csv` · `weights.csv` · `workouts.csv`
 - `GET /api/export` *(JSON)*
+- Photos (private, one JPEG per item, re-encoded without EXIF, max 1000 px): `POST /api/templates/<id>/photo` (multipart `photo`, ≤ 8 MB) · `GET /api/templates/<id>/photo` (`Cache-Control: private, no-cache` + ETag) · `DELETE /api/templates/<id>/photo` · `GET /api/foods/<id>/photo` (404 without photo). `/api/state` adds `photo_v` (mtime, 0 = none) to templates and foods. Foods saved with `image_url` from Open Food Facts (`images|static.openfoodfacts.org`, https only, no redirects, ≤ 3 MB) get their picture downloaded once. Stored in `data/photos/`, which is **not** part of the SQLite backups (copy that folder yourself).
 - `GET /api/data-audit` — read-only data review: `{summary: {error, warn, info}, findings: [{id, level, title, detail, count, items[≤5], fix}]}` (typos in weights and portions, foods whose macros do not add up, templates with missing foods, old or missing backups). It never changes data.
 
 ### Food database and AI

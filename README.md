@@ -43,7 +43,7 @@ to eat next. Everything lives on your own server.
 | **Goals** | Your own targets (manual, formula or adaptive calories) instead of hard-coded values. |
 | **Optional AI (BYOK)** | Claude or a local Ollama for coaching and label reading; off by default. |
 | **Web app** | Installable on the phone, dark theme, home-screen shortcuts. Offline it opens with the last data seen, and meals, weights and workouts you log without connection are sent when the server is reachable again (over HTTPS, see below). |
-| **Safe data** | Versioned migrations with automatic backups, daily copies, SQLite download and CSV export. |
+| **Safe data** | Versioned migrations with automatic backups, daily copies, SQLite download and CSV export. Recipe and product photos live in `data/photos/` (private, EXIF stripped) and are **not** included in the SQLite backups. |
 | **Data review** | A read-only check in Ajustes that spots typos (a weight that jumps, a 5000 g portion), foods whose macros do not add up, templates with missing foods and old backups. |
 
 ## Navigation

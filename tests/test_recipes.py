@@ -76,3 +76,26 @@ class AddRecipesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RecipeGuideTests(unittest.TestCase):
+    def test_every_recipe_has_a_guide_and_no_guide_is_orphan(self) -> None:
+        names = {r[0] for r in dpp_recipes.RECIPES}
+        self.assertEqual(names, set(dpp_recipes.GUIDES))
+        for name, g in dpp_recipes.GUIDES.items():
+            self.assertTrue(4 <= len(g["pasos"]) <= 7, name)
+            self.assertTrue(0 < g["tiempo_min"] <= 240, name)
+            self.assertIn(g["pesos"], {"crudo", "cocido", "mixto"}, name)
+
+    def test_add_guides_keeps_items_and_notes(self) -> None:
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE templates(id INTEGER PRIMARY KEY, name TEXT, notes TEXT, kind TEXT, payload TEXT)")
+        name, category, steps, items = dpp_recipes.RECIPES[0]
+        old = {"items": [{"food": f, "grams": g} for f, g in items], "category": category, "recipe": True}
+        db.execute("INSERT INTO templates(name, notes, kind, payload) VALUES(?,?,?,?)", (name, steps, "meal", json.dumps(old)))
+        db.execute("INSERT INTO templates(name, notes, kind, payload) VALUES(?,?,?,?)", ("Mi plantilla", "x", "meal", json.dumps({"items": []})))
+        self.assertEqual(dpp_recipes.add_guides(db), 1)
+        self.assertEqual(dpp_recipes.add_guides(db), 0)
+        payload = json.loads(db.execute("SELECT payload FROM templates WHERE name=?", (name,)).fetchone()[0])
+        self.assertEqual(payload["items"], old["items"])
+        self.assertIn("guide", payload)
+        self.assertNotIn("guide", json.loads(db.execute("SELECT payload FROM templates WHERE name='Mi plantilla'").fetchone()[0]))

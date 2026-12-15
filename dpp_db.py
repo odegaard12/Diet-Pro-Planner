@@ -274,6 +274,15 @@ def _m12_client_ids(db: sqlite3.Connection) -> None:
         db.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{table}_client_id ON {table}(client_id) WHERE client_id IS NOT NULL")
 
 
+def _m13_recipe_guides(db: sqlite3.Connection) -> None:
+    """Numbered steps, times and raw/cooked notes for the built-in recipes."""
+    if _table_exists(db, "templates"):
+        import dpp_recipes
+
+        dpp_recipes.add_recipes(db)  # second batch: only names that do not exist yet
+        dpp_recipes.add_guides(db)
+
+
 MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (1, "meals without UNIQUE constraint", _m1_meals_without_unique),
     (2, "indexes + workouts.source/external_id", _m2_indexes_and_workout_source),
@@ -287,6 +296,7 @@ MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (10, "everyday ingredients, more supermarket products and built-in recipes", _m10_ingredients_and_recipes),
     (11, "second batch of built-in recipes", _m11_more_recipes),
     (12, "client_id on meals/weights/workouts (idempotent offline retries)", _m12_client_ids),
+    (13, "step-by-step guides for built-in recipes", _m13_recipe_guides),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 
