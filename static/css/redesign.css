@@ -1,0 +1,80 @@
+/* v0.9.0 redesign: flat, ordered, readable. Hairlines instead of cards, aligned columns, bigger type,
+   solid bottom bar flush to the screen edge. Loaded last so it only overrides; no !important. */
+:root { --text-2: #a8b3c0; --text-3: #94a0ad; --border: #262c36; }
+body { font-size: 17px; line-height: 1.4; }
+input, select, textarea { font-size: 16px; }
+.muted, small { color: var(--text-2); }
+
+/* ---------- bottom bar: solid, flush, labelled, 64 px ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  body.dpp-mobile-bottom-nav-enabled { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .dpp-mobile-nav { gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-top: 1px solid var(--border-strong); }
+  .dpp-mobile-nav__item { position: relative; gap: 3px; min-height: 64px; padding: 6px 2px 4px; border-radius: 0; color: var(--text-2); }
+  .dpp-mobile-nav__icon { font-size: 0; display: grid; place-items: center; }
+  .dpp-mobile-nav__icon svg { width: 26px; height: 26px; }
+  .dpp-mobile-nav__label { font-size: 12.5px; font-weight: 600; }
+  .dpp-mobile-nav__item.is-active { color: var(--primary); }
+  .dpp-mobile-nav__item.is-active .dpp-mobile-nav__label { font-weight: 700; }
+  .dpp-mobile-nav__item.is-active::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px; border-radius: 0 0 3px 3px; background: var(--primary); }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- Today ---------- */
+.day-head { margin: 4px 0 6px; }
+.day-pick small { font-size: 13px; }
+.day-pick b { font-size: 26px; }
+.wk-strip { gap: 4px; margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.wk-day { min-height: 56px; border: 0; border-radius: 10px; background: transparent; }
+.wk-day span { font-size: 13px; }
+.wk-day b { font-size: 18px; }
+.wk-day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 2px var(--primary); }
+.wk-day.is-future { border: 0; opacity: .5; }
+.balance { margin: 0; padding: 22px 0; gap: 10px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.balance-top { font-size: 15px; font-weight: 500; }
+.balance-big b { font-size: 64px; }
+.balance-big span { font-size: 20px; }
+.balance-bar { height: 8px; }
+.balance-legend { font-size: 15px; }
+.next-meal p { margin: 0 0 10px; font-size: 17px; }
+.next-meal .btn { min-height: 48px; font-size: 16px; font-weight: 700; }
+.tiles { display: block; }
+.tile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l v" "n v"; gap: 0 12px; align-items: center; padding: 14px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; cursor: pointer; }
+.tile > span { grid-area: l; font-size: 17px; font-weight: 600; color: var(--text); }
+.tile > b { grid-area: v; font-size: 22px; text-align: right; }
+.tile > b small { font-size: 15px; }
+.tile > small { grid-area: n; font-size: 15px; }
+.tile .spark { display: none; }
+.sec-head { margin-top: 8px; }
+.sec-title { margin: 22px 0 8px; font-size: 20px; }
+.sec-head .btn { min-height: 48px; font-weight: 700; }
+.tl-card { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding: 12px 0; margin: 0; }
+.tl-card b { font-size: 17px; }
+.tl-card small { font-size: 15px; }
+.tl-card strong { font-size: 17px; }
+.tl-card.sport, .tl-card.coach-card { background: transparent; border-color: var(--border); }
+.tl-card.coach-card { border-style: solid; }
+.tl-row time { font-size: 14px; }
+.coach-kicker, .coach-card .dpp-coach-label { font-size: 13px; }
+.coach-card .dpp-coach-decision { font-size: 19px; }
+
+/* ---------- welcome guide: one quiet block ---------- */
+.welcome { margin: 0 0 8px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+
+/* ---------- every other page: flat sections instead of cards ---------- */
+.card, .note-box { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; }
+.card h2, .card h3 { font-size: 20px; }
+.tabs button { font-size: 16px; }
+.pill { font-size: 14px; }
+
+/* ---------- tabs: plain underline row, scrolls sideways ---------- */
+.tabs { padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; gap: 0; }
+.tabs button, .tabs a { min-height: 48px; padding: 0 16px; border-radius: 0; border-bottom: 3px solid transparent; font-size: 16px; }
+.tabs button.is-active { background: transparent; color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- blocks and rows: hairlines, no boxes ---------- */
+.kpi, .compact-card, .lookup-box, .ui5-sport-hero, .ui5-plan-hero2, .ui5-sport-card, .ui5-edit-day, .pg-tile, .pg-insight, .pg-details,
+.strava-overview, .strava-settings-panel, .pantry-hero, .activity-plan-hero, .pantry-stat, .activity-plan-card, .activity-extra-card,
+.strava-diagnostic-grid > div, .activity-summary-grid > div { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.food-row, .lookup-item, .strava-activity-row, .pantry-item-card, .activity-day, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.food-row, .tpl-row, .lookup-item { padding-top: 12px; padding-bottom: 12px; }
+.food-row small, .tpl-row small, .lookup-item small { font-size: 15px; }
