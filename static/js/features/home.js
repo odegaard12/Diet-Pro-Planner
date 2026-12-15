@@ -35,22 +35,52 @@
     const days = letters.map((l, i) => {
       const iso = isoAdd(monday, i);
       const kcal = kcalOf(iso);
-      const dot = !kcal ? '' : (!t.kcal || Math.abs(kcal - t.kcal) <= t.kcal * 0.12) ? 'ok' : 'off';
+      const dot = !kcal ? '' : incompleteDays().includes(iso) ? 'off' : (!t.kcal || Math.abs(kcal - t.kcal) <= t.kcal * 0.12) ? 'ok' : 'off';
       const cls = [iso === d ? 'is-selected' : '', iso > today() ? 'is-future' : '', iso === today() ? 'is-today' : ''].join(' ');
       return `<button type="button" class="wk-day ${cls}" ${iso > today() ? 'disabled' : ''} onclick="setSelectedDate('${iso}');render()" aria-label="${esc(iso)}"><span>${l}</span><b>${Number(iso.slice(8))}</b><i class="wk-dot ${dot}"></i></button>`;
     }).join('');
     return `<div class="wk-strip"><button type="button" class="wk-nav" aria-label="Semana anterior" onclick="shiftDay(-7)">‹</button>${days}<button type="button" class="wk-nav" aria-label="Semana siguiente" onclick="shiftDay(7)" ${isoAdd(monday, 7) > today() ? 'disabled' : ''}>›</button></div>`;
   }
 
+  /* Días que marcas como "incompleto" (se te olvidó apuntar): se guardan en este dispositivo. */
+  function incompleteDays() { try { return JSON.parse(localStorage.getItem('dppIncompleteDays') || '[]'); } catch (e) { return []; } }
+  window.dppToggleIncomplete = (d) => {
+    const set = new Set(incompleteDays());
+    if (set.has(d)) set.delete(d); else set.add(d);
+    try { localStorage.setItem('dppIncompleteDays', JSON.stringify([...set].slice(-120))); } catch (e) { /* sin almacenamiento */ }
+    render();
+  };
+
   function header(d, eaten, target) {
     const long = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}).toUpperCase();
     let pill = '<span class="pill">Sin registros</span>';
-    if (eaten && target) pill = eaten > target * 1.1 ? '<span class="pill bad">Te pasas</span>' : '<span class="pill good">En objetivo</span>';
+    if (eaten && target) {
+      // Honesto: un día en curso no está "en objetivo" por haber registrado una comida, y uno con muy pocas kcal suele ser un registro incompleto.
+      if (eaten > target * 1.1) pill = '<span class="pill bad">Te pasas</span>';
+      else if (d === today()) pill = '<span class="pill">En curso</span>';
+      else if (eaten < target * 0.6) pill = '<span class="pill warn" title="Muy pocas kcal: ¿faltan comidas por apuntar?">Día incompleto</span>';
+      else pill = '<span class="pill good">En objetivo</span>';
+    }
+    const marked = incompleteDays().includes(d);
+    if (marked) pill = '<span class="pill warn" title="Marcado por ti: no cuenta como día en objetivo">Día incompleto</span>';
     const pending = readQueue().length;
     if (pending) pill = `<span class="pill warn" title="Se enviarán al recuperar la conexión">${pending} sin enviar</span>` + pill;
     const raw = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
     const big = raw.charAt(0).toUpperCase() + raw.slice(1);
-    return `<div class="day-head"><label class="day-pick"><small>${d === today() ? 'HOY' : esc(long)}</small><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
+    return `<div class="day-head"><label class="day-pick"><small>${d === today() ? 'HOY' : esc(long)}</small><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}<button class="btn small incomplete-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${marked ? 'Quitar marca' : 'Marcar incompleto'}</button></div>`;
+  }
+
+  /* ---------- qué comer ahora: lo que queda hoy y dos toques para registrar ---------- */
+  function nextMeal(d, eaten, target, free) {
+    if (d !== today() || !target) return '';
+    const left = Math.max(0, Math.round(targets().protein - protOf(d)));
+    const h = new Date().getHours();
+    const slot = h < 11 ? 'el desayuno' : h < 16 ? 'la comida' : h < 18 ? 'la merienda' : 'la cena';
+    const msg = eaten > target
+      ? 'Hoy ya te has pasado: no hace falta compensar, mañana vuelves al plan.'
+      : eaten < 1 ? `Aún no has apuntado nada. Tienes ${fmt(free)} kcal para el día.`
+      : `Te quedan ${fmt(free)} kcal${left ? ` y ${fmt(left)} g de proteína` : ''} para ${slot} y lo que falte.`;
+    return `<div class="next-meal"><p>${esc(msg)}</p><div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport')">Apuntar entreno</button></div></div>`;
   }
 
   /* ---------- big balance ---------- */
@@ -69,6 +99,7 @@
       <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : 'kcal libres'}</span></div>
       <div class="balance-bar">${segs}${sport ? `<i class="seg sport" style="width:${Math.min(100, sport / scale * 100).toFixed(1)}%"></i>` : ''}</div>
       <div class="balance-legend">${legend || '<span>Aún no hay comidas este día</span>'}</div>
+      ${nextMeal(d, eaten, target, free)}
     </section>`};
   }
 
@@ -92,7 +123,8 @@
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => p.map((x) => x.toFixed(1)).join(',')).join(' ')}" class="line"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" class="dot"/></svg>`;
   }
   function tile(label, value, unit, chart, note, tone) {
-    return `<article class="tile"><span>${esc(label)}</span><b>${esc(value)}<small> ${esc(unit)}</small></b>${chart}<small class="${tone || ''}">${esc(note)}</small></article>`;
+    const dest = {'Proteína': 'progress', 'Peso': 'weights', 'Deporte 7 días': 'sport', 'Ritmo': 'progress'}[label] || 'progress';
+    return `<article class="tile" role="link" tabindex="0" title="Ver más detalle" onclick="go('${dest}')" onkeydown="if(event.key==='Enter')go('${dest}')"><span>${esc(label)}</span><b>${esc(value)}<small> ${esc(unit)}</small></b>${chart}<small class="${tone || ''}">${esc(note)}</small></article>`;
   }
   function tiles(d) {
     const t = targets();
@@ -117,9 +149,14 @@
     let rateTile;
     const since = isoAdd(today(), -28);
     const window4 = official.filter((w) => w.date >= since);
-    if (window4.length >= 3) {
-      const days = Math.max(7, (new Date(window4[window4.length - 1].date) - new Date(window4[0].date)) / DAY);
-      const rate = (Number(window4[window4.length - 1].kg) - Number(window4[0].kg)) / days * 7;
+    const span = window4.length ? (new Date(window4[window4.length - 1].date) - new Date(window4[0].date)) / DAY : 0;
+    if (window4.length >= 4 && span >= 10) {
+      // Pendiente de la recta que mejor ajusta todos los pesajes (no solo el primero y el último, que el agua del cuerpo desvía).
+      const t0 = new Date(window4[0].date + 'T12:00:00').getTime();
+      const xs = window4.map((w) => (new Date(w.date + 'T12:00:00').getTime() - t0) / DAY), ys = window4.map((w) => Number(w.kg));
+      const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+      const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0) || 1;
+      const rate = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den * 7;
       const tone = rate <= -0.2 && rate >= -1 ? 'good' : rate < -1 ? 'warn' : 'bad';
       const pos = Math.max(4, Math.min(136, 70 - rate * 60));
       rateTile = tile('Ritmo', `${rate > 0 ? '+' : ''}${fmt(rate)}`, 'kg/sem', `<svg class="spark" viewBox="0 0 140 30" aria-hidden="true"><rect x="0" y="12" width="140" height="8" rx="4" class="track"/><rect x="82" y="12" width="48" height="8" rx="4" class="zone"/><circle cx="${pos.toFixed(1)}" cy="16" r="7" class="knob ${tone}"/></svg>`,
@@ -134,7 +171,7 @@
   function timeline(d) {
     const items = [
       ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><div><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></div><strong>${fmt(m.totals?.kcal)}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
-      ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)} min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong>+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
+      ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)} min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong title="${/estimación local/.test(w.notes || '') ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${/estimación local/.test(w.notes || '') ? '≈' : ''}+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
     ].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
     const empty = items.length ? '' : '<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">Nada registrado este día. Pulsa <b>+ Comida</b> para añadir lo que comes; los entrenos de Strava entran solos.</div></div>';

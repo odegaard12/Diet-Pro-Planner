@@ -710,8 +710,8 @@ def register_security(app) -> None:
         if cookie_secure or request.is_secure:
             headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         path = request.path or ""
-        if path.startswith("/api/") or path.startswith("/uploads/"):
-            # Health data must never be stored by shared or browser caches.
+        if (path.startswith("/api/") or path.startswith("/uploads/")) and not getattr(response, "dpp_private_photo", False):
+            # Health data must never be stored by shared or browser caches (photos opt out: private + ETag revalidation).
             headers["Cache-Control"] = "no-store"
         return response
 

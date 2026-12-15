@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.8.0
+
+- Recipes: 184 built-in recipes now carry a step-by-step guide (servings, time, difficulty, numbered steps, tip, and whether grams are raw or cooked). Steps that mention minutes get a "Temporizador" button; timers keep running offline, survive a reload and beep/vibrate when done.
+- Photos: recipes and foods can have a photo (upload from the phone camera or gallery; foods can also take the Open Food Facts picture). Photos are re-encoded to JPEG without EXIF, stored under `data/photos/` (not in the repo, not in the backups: documented) and served only to a logged-in session; the service worker caches them for offline use.
+- Honesty: Hoy shows "Te pasas / En curso / Día incompleto / En objetivo"; kcal estimated from Strava carry "≈"; the rhythm of weight loss is a least-squares slope over 28 days and needs at least 4 weigh-ins over 10 days, otherwise it says it is calibrating; a day can be marked incomplete. Each food shows where its numbers come from (label, approximate average, or yours).
+- Navigation: Hoy has "Qué comer ahora" with what is left of kcal and protein, and the tiles link to their pages.
+- Importer `dpp_import_book.py`: loads recipes from a private folder (never in the repo) with their source (publisher, title, year, link, page) and the book's own kcal next to the calculated one, which the recipe card shows. Reviewed recipes only; safe to run twice.
+- Tests: new `tests/test_photos.py` and `tests/test_import_book.py`; recipe guide tests.
+
 ## v0.7.8
 
 - Security: when a request arrives over HTTPS (the optional port 8443), the session cookie now carries `Secure` and the response sends HSTS. Plain HTTP on 8099 is unchanged, so both ports keep working; the flag is decided per request.

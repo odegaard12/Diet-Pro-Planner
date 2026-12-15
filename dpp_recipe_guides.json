@@ -1,0 +1,2575 @@
+{
+ "Tostada de aguacate y huevo": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan integral 2 min en el tostador.",
+   "Aplasta 70 g de aguacate (medio pequeño) con un chorrito de limón y una pizca de sal.",
+   "Calienta una sartén antiadherente a fuego medio y casca 60 g de huevo (1 huevo M) sin aceite o con unas gotas.",
+   "Cuece el huevo a la plancha 2-3 min hasta que la clara cuaje.",
+   "Extiende el aguacate sobre el pan y pon el huevo encima."
+  ],
+  "consejo": "Si el aguacate está duro, déjalo un rato junto a un plátano para que madure.",
+  "pesos": "crudo"
+ },
+ "Avena con plátano y canela": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 50 g de copos de avena (secos) y 200 ml de leche semidesnatada en un cazo.",
+   "Calienta a fuego medio 3 min removiendo, hasta que espese.",
+   "Retira del fuego y deja reposar 1 min.",
+   "Corta 100 g de plátano (1 pequeño) en rodajas y colócalo encima.",
+   "Espolvorea canela al gusto."
+  ],
+  "consejo": "En microondas: 2 min a potencia máxima, removiendo a mitad.",
+  "pesos": "crudo"
+ },
+ "Bowl de yogur griego con frutos rojos y nueces": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Descongela 80 g de frutos rojos congelados unos 10 min fuera del congelador o 30 s en microondas.",
+   "Pon 150 g de yogur griego natural en un bol.",
+   "Añade los frutos rojos con su jugo.",
+   "Trocea 15 g de nueces (unas 3) y espárcelas por encima.",
+   "Termina con 10 g de miel (1 cucharada rasa)."
+  ],
+  "consejo": "Descongela la fruta con antelación para que suelte jugo y endulce el yogur.",
+  "pesos": "crudo"
+ },
+ "Tortilla francesa con jamón cocido": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Bate 120 g de huevo (2 huevos M) con una pizca de sal.",
+   "Calienta 5 g de aceite de oliva (1 cucharadita) en sartén antiadherente a fuego medio.",
+   "Vierte el huevo y mueve la sartén 1 min hasta que empiece a cuajar.",
+   "Pon 40 g de jamón cocido en una mitad y dobla la tortilla.",
+   "Deja 1 min más y sirve."
+  ],
+  "consejo": "Retírala cuando el centro aún esté jugoso; sigue cuajando con el calor residual.",
+  "pesos": "crudo"
+ },
+ "Tostada con tomate, aceite y jamón serrano": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan integral 2 min.",
+   "Ralla o aplasta 80 g de tomate (medio tomate) y escúrrelo ligeramente.",
+   "Extiende el tomate sobre el pan.",
+   "Añade 8 g de aceite de oliva (casi 1 cucharada) y una pizca de sal.",
+   "Coloca 30 g de jamón serrano encima."
+  ],
+  "consejo": "Elige tomate maduro de rama; con tomate sin sabor la tostada queda sosa.",
+  "pesos": "crudo"
+ },
+ "Revuelto de claras con espinacas": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 60 g de espinacas frescas y escúrrelas bien.",
+   "Calienta 5 g de aceite de oliva en sartén a fuego medio y saltea las espinacas 2 min hasta que reduzcan.",
+   "Añade 200 g de clara de huevo (unas 6 claras) con una pizca de sal.",
+   "Remueve a fuego medio-bajo 2-3 min hasta que cuajen.",
+   "Sirve con 40 g de pan integral tostado."
+  ],
+  "consejo": "Las claras líquidas de brik ahorran tiempo y no sobran yemas.",
+  "pesos": "crudo"
+ },
+ "Batido de plátano, avena y proteína": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 120 g de plátano (1 mediano) y trocéalo.",
+   "Pon en la batidora 250 ml de leche semidesnatada, el plátano, 30 g de copos de avena (secos) y 30 g de proteína whey en polvo.",
+   "Añade unos cubitos de hielo.",
+   "Tritura 40-60 s hasta que quede cremoso.",
+   "Sirve al momento."
+  ],
+  "consejo": "Si usas plátano congelado, no hace falta hielo y queda más espeso.",
+  "pesos": "crudo"
+ },
+ "Tostada de crema de cacahuete y plátano": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 50 g de pan integral 2 min.",
+   "Extiende 15 g de crema de cacahuete (1 cucharada rasa) mientras el pan está caliente.",
+   "Corta 80 g de plátano (medio) en rodajas.",
+   "Coloca las rodajas sobre la crema y sirve."
+  ],
+  "consejo": "Mide la crema con báscula: es fácil pasarse con la cucharada.",
+  "pesos": "crudo"
+ },
+ "Skyr con avena y fresas": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava y trocea 100 g de fresas.",
+   "Pon 200 g de skyr natural en un bol.",
+   "Mezcla con 30 g de copos de avena (secos).",
+   "Añade las fresas por encima.",
+   "Termina con 8 g de miel (1 cucharadita colmada)."
+  ],
+  "consejo": "Prepáralo 10 min antes y la avena se reblandece.",
+  "pesos": "crudo"
+ },
+ "Pancakes de avena y plátano": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "media",
+  "pasos": [
+   "Tritura 50 g de copos de avena (secos), 120 g de plátano maduro y 60 g de huevo (1 huevo M) hasta obtener una masa lisa.",
+   "Unta una sartén antiadherente con 3 g de aceite (media cucharadita) usando papel de cocina.",
+   "Calienta a fuego medio y vierte cucharadas de masa (tortitas de unos 8 cm).",
+   "Cuece 2 min por cara, dándoles la vuelta cuando salgan burbujas.",
+   "Sirve calientes."
+  ],
+  "consejo": "Hazlas pequeñas: las grandes se rompen al girarlas.",
+  "pesos": "crudo"
+ },
+ "Tostada de salmón ahumado y queso de untar": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan integral 2 min.",
+   "Extiende 30 g de queso de untar light (2 cucharadas).",
+   "Coloca 40 g de salmón ahumado encima.",
+   "Exprime unas gotas de limón y añade pimienta."
+  ],
+  "consejo": "El salmón ahumado ya es salado: no añadas sal.",
+  "pesos": "crudo"
+ },
+ "Huevos revueltos con champiñones": {
+  "raciones": 1,
+  "tiempo_min": 12,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina 100 g de champiñones frescos.",
+   "Calienta 5 g de aceite de oliva en sartén a fuego medio-alto y saltea los champiñones 4 min hasta que doren y suelten el agua.",
+   "Baja a fuego medio y añade 120 g de huevo batido (2 huevos M) con sal.",
+   "Remueve 1-2 min hasta que cuaje al punto que te guste.",
+   "Sirve con 40 g de pan integral tostado."
+  ],
+  "consejo": "No salpimientes los champiñones al principio: sueltan más agua y no doran.",
+  "pesos": "crudo"
+ },
+ "Muesli casero con yogur y manzana": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Trocea 15 g de almendras (unas 12).",
+   "Pon 125 g de yogur natural (1 yogur) en un bol.",
+   "Mezcla con 40 g de copos de avena (secos) y las almendras.",
+   "Corta 100 g de manzana (media) en dados y añádela.",
+   "Termina con 8 g de miel."
+  ],
+  "consejo": "Tuesta las almendras en seco 2 min a fuego medio para más sabor.",
+  "pesos": "crudo"
+ },
+ "Tostada con aceite y café con leche": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan integral 2 min.",
+   "Rocía 8 g de aceite de oliva (casi 1 cucharada) sobre el pan.",
+   "Calienta 200 ml de leche semidesnatada 1-2 min en microondas o cazo a fuego medio sin que hierva.",
+   "Mézclala con el café solo (sin azúcar o con edulcorante)."
+  ],
+  "consejo": "Mide el aceite con cuchara: la tostada lo absorbe y cuesta calcularlo a ojo.",
+  "pesos": "crudo"
+ },
+ "Tortitas de arroz con requesón y arándanos": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Toma 27 g de tortitas de arroz (unas 3).",
+   "Extiende 100 g de requesón repartido entre ellas.",
+   "Coloca 50 g de arándanos por encima.",
+   "Termina con 8 g de miel."
+  ],
+  "consejo": "Monta las tortitas justo antes de comer para que no se reblandezcan.",
+  "pesos": "crudo"
+ },
+ "Bowl de queso fresco batido con kiwi y chía": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 200 g de queso fresco batido 0% en un bol.",
+   "Pela 100 g de kiwi (1 grande) y córtalo en dados.",
+   "Añade el kiwi y 10 g de semillas de chía (1 cucharada).",
+   "Termina con 8 g de miel y mezcla."
+  ],
+  "consejo": "Deja reposar 5 min: la chía absorbe líquido y espesa el bol.",
+  "pesos": "crudo"
+ },
+ "Sándwich de pavo y queso fresco": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 40 g de tomate en rodajas finas.",
+   "Unta 40 g de queso fresco tipo Burgos sobre una rebanada de pan.",
+   "Añade 60 g de pavo en lonchas y el tomate; cierra con la otra rebanada (60 g de pan de molde integral en total).",
+   "Tuesta en sartén o sandwichera 2 min por lado a fuego medio, o toma sin tostar."
+  ],
+  "consejo": "Seca el tomate con papel de cocina para que no empape el pan.",
+  "pesos": "crudo"
+ },
+ "Batido de cacao y avena": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 80 g de plátano (medio).",
+   "Pon en la batidora 250 ml de leche semidesnatada, el plátano, 30 g de copos de avena (secos) y 10 g de cacao puro en polvo (1 cucharada).",
+   "Tritura 40-60 s hasta que quede homogéneo.",
+   "Sirve frío."
+  ],
+  "consejo": "El cacao puro es amargo; si lo notas fuerte, usa el plátano más maduro.",
+  "pesos": "crudo"
+ },
+ "Pollo a la plancha con arroz y brócoli": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 70 g de arroz blanco crudo en 150 ml de agua con sal, tapado, 12 min a fuego medio-bajo; deja reposar 3 min tapado.",
+   "Corta 150 g de brócoli en ramilletes y cuécelo en agua hirviendo 5 min; escurre.",
+   "Filetea 180 g de pechuga de pollo cruda y sazona.",
+   "Calienta 8 g de aceite de oliva (1 cucharada) en sartén a fuego medio-alto y dora el pollo 3-4 min por lado.",
+   "Sirve el pollo con el arroz y el brócoli."
+  ],
+  "consejo": "Aplana los filetes a 1 cm para que se hagan igual por dentro y por fuera.",
+  "pesos": "crudo"
+ },
+ "Pasta con tomate y atún": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Hierve agua con sal y cuece 80 g de pasta cruda 9-10 min (según el paquete).",
+   "Calienta 5 g de aceite y 100 g de tomate frito en un cazo a fuego bajo 3 min.",
+   "Escurre 56 g de atún al natural (1 lata escurrida).",
+   "Escurre la pasta y mézclala con el tomate.",
+   "Añade el atún y remueve 1 min."
+  ],
+  "consejo": "Guarda un cazo de agua de cocción: unas cucharadas ligan mejor la salsa.",
+  "pesos": "mixto"
+ },
+ "Lentejas estofadas con verduras": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pica 60 g de zanahoria, 50 g de cebolla y 40 g de pimiento rojo en dados pequeños.",
+   "Calienta 8 g de aceite de oliva a fuego medio y sofríe la verdura 8 min.",
+   "Añade 250 g de lentejas ya cocidas (de bote o cocidas antes) y 100 ml de agua.",
+   "Tapa y cuece a fuego bajo 10 min.",
+   "Rectifica de sal y sirve."
+  ],
+  "consejo": "Si usas lentejas de bote, acláralas bajo el grifo para quitar el exceso de sal.",
+  "pesos": "mixto"
+ },
+ "Garbanzos con espinacas": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina 5 g de ajo (1 diente) y dóralo en 8 g de aceite a fuego medio 1 min.",
+   "Añade 60 g de tomate triturado y cuece 3 min.",
+   "Incorpora 150 g de espinacas frescas y remueve 2 min hasta que reduzcan.",
+   "Añade 250 g de garbanzos ya cocidos y 50 ml de agua.",
+   "Cuece tapado a fuego bajo 10 min y sazona."
+  ],
+  "consejo": "Una pizca de pimentón dulce con el ajo da mucho sabor sin calorías extra.",
+  "pesos": "mixto"
+ },
+ "Salmón al horno con patata y judías verdes": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 °C.",
+   "Corta 200 g de patata cruda en rodajas de 0,5 cm, ponlas en una bandeja con 8 g de aceite y sal.",
+   "Hornea la patata 10 min.",
+   "Añade 160 g de salmón crudo sobre la bandeja y hornea 15-20 min más a 200 °C.",
+   "Mientras, cuece 150 g de judías verdes crudas en agua con sal 8-10 min y escurre.",
+   "Sirve todo junto."
+  ],
+  "consejo": "El salmón está hecho cuando se separa en lascas con el tenedor.",
+  "pesos": "crudo"
+ },
+ "Merluza con ensalada y patata cocida": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 150 g de patata cruda en trozos en agua con sal 15-20 min, hasta que esté tierna.",
+   "Seca 200 g de merluza con papel de cocina y sazona.",
+   "Calienta una plancha o sartén a fuego medio-alto con unas gotas del aceite y cocina la merluza 3 min por lado.",
+   "Pon 80 g de ensalada mixta y aliña con el resto de los 8 g de aceite de oliva, sal y limón.",
+   "Sirve la merluza con la patata y la ensalada."
+  ],
+  "consejo": "Si la merluza es congelada, descongélala en la nevera la noche antes para que no suelte agua.",
+  "pesos": "crudo"
+ },
+ "Ensalada de pasta con atún y maíz": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 70 g de pasta cruda en agua con sal 9-10 min.",
+   "Escurre y enfría bajo el grifo; escurre bien.",
+   "Corta 100 g de tomate en dados.",
+   "Escurre 112 g de atún al natural (2 latas escurridas) y 50 g de maíz dulce.",
+   "Mezcla todo con 8 g de aceite de oliva y sal."
+  ],
+  "consejo": "Enfría la pasta del todo antes de aliñar o el aceite se absorbe y queda pastosa.",
+  "pesos": "mixto"
+ },
+ "Arroz con verduras y huevo": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "media",
+  "pasos": [
+   "Cuece 70 g de arroz blanco crudo en 150 ml de agua con sal, tapado, 12 min a fuego medio-bajo (el texto original decía arroz cocido, pero el peso es en crudo); reposa 3 min.",
+   "Pica 100 g de calabacín, 60 g de pimiento rojo y 40 g de cebolla en dados.",
+   "Calienta 8 g de aceite de oliva a fuego medio y saltea la verdura 8 min.",
+   "Añade el arroz cocido y mezcla 2 min.",
+   "Haz 60 g de huevo (1 huevo M) a la plancha 2-3 min y colócalo encima."
+  ],
+  "consejo": "Cuece el arroz con antelación y escúrrelo bien para que quede suelto al saltearlo.",
+  "pesos": "crudo"
+ },
+ "Pollo al curry ligero con arroz": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 70 g de arroz blanco crudo en 150 ml de agua con sal, tapado, 12 min a fuego medio-bajo; reposa 3 min.",
+   "Corta 170 g de pechuga de pollo cruda en dados y 50 g de cebolla en cubitos.",
+   "Calienta 5 g de aceite a fuego medio-alto y dora el pollo con la cebolla 5 min.",
+   "Añade 1 cucharadita de curry y remueve 30 s.",
+   "Vierte 40 g de nata para cocinar y cuece a fuego bajo 5 min.",
+   "Sirve con el arroz."
+  ],
+  "consejo": "Sofríe el curry en la grasa antes de la nata: así saca más aroma.",
+  "pesos": "crudo"
+ },
+ "Pavo con quinoa y verduras salteadas": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Aclara 60 g de quinoa cruda y cuécela en 120 ml de agua con sal, tapada, 15 min a fuego bajo; reposa 3 min.",
+   "Corta 170 g de pechuga de pavo cruda en tiras, 100 g de calabacín y 60 g de zanahoria en bastones finos.",
+   "Calienta 8 g de aceite a fuego medio-alto y salta la zanahoria 3 min.",
+   "Añade el calabacín y el pavo y saltea 5-6 min hasta que el pavo esté bien hecho.",
+   "Sirve sobre la quinoa."
+  ],
+  "consejo": "Aclarar la quinoa quita el amargor de la saponina.",
+  "pesos": "crudo"
+ },
+ "Hamburguesa de ternera con ensalada y patatas": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "media",
+  "pasos": [
+   "Precalienta el horno a 200 °C.",
+   "Corta 150 g de patata cruda en gajos, mézclalos con 4 g de aceite y sal, y hornéalos 25-30 min a 200 °C girando a mitad.",
+   "Forma una hamburguesa con 150 g de carne picada mixta cruda y sal.",
+   "Cocínala en sartén con los otros 4 g de aceite a fuego medio-alto 4 min por lado.",
+   "Monta en 50 g de pan con 40 g de lechuga y 60 g de tomate; sirve con las patatas."
+  ],
+  "consejo": "No aplastes la hamburguesa en la sartén: pierde jugo.",
+  "pesos": "crudo"
+ },
+ "Tortilla de patata": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "media",
+  "pasos": [
+   "Pela 200 g de patata cruda y córtala en láminas finas; pica 50 g de cebolla.",
+   "Calienta 15 g de aceite (1,5 cucharadas) en sartén antiadherente a fuego medio-bajo y pocha patata y cebolla tapadas 15 min, removiendo.",
+   "Bate 180 g de huevo (3 huevos M) con sal y mezcla con la patata escurrida.",
+   "Cuaja 3 min a fuego medio, dale la vuelta con un plato y cuaja 2-3 min más."
+  ],
+  "consejo": "Con tan poco aceite, usa sartén pequeña antiadherente y tapa para que la patata se haga al vapor.",
+  "pesos": "crudo"
+ },
+ "Fajitas de pollo con pimiento": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 150 g de pechuga de pollo cruda, 80 g de pimiento rojo y 50 g de cebolla en tiras.",
+   "Calienta 6 g de aceite a fuego medio-alto y saltea el pollo 5 min.",
+   "Añade pimiento y cebolla y saltea 5 min más; sazona con sal y especias al gusto.",
+   "Calienta 80 g de tortilla de trigo (unas 2) 20 s por lado en seco.",
+   "Aplasta 40 g de aguacate y úntalo; rellena con el salteado."
+  ],
+  "consejo": "Saltea a fuego fuerte y en poca cantidad para que se dore en vez de cocerse.",
+  "pesos": "crudo"
+ },
+ "Cuscús con garbanzos y verduras": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 70 g de cuscús seco en un bol con 70 ml de agua hirviendo y una pizca de sal; tapa 5 min y suelta con un tenedor.",
+   "Corta 100 g de calabacín y 60 g de pimiento rojo en dados.",
+   "Saltéalos 6-8 min en 8 g de aceite a fuego medio.",
+   "Añade 120 g de garbanzos ya cocidos y calienta 2 min.",
+   "Mezcla con el cuscús."
+  ],
+  "consejo": "Usa la misma cantidad de agua que de cuscús en volumen aproximado, un poco menos en peso, para que no quede apelmazado.",
+  "pesos": "mixto"
+ },
+ "Pasta integral con pollo y champiñones": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 80 g de pasta integral cruda en agua con sal 10-11 min; escurre.",
+   "Corta 150 g de pechuga de pollo cruda en dados y lamina 100 g de champiñones.",
+   "Dora el pollo en 5 g de aceite a fuego medio-alto 4 min; añade los champiñones y saltea 4 min.",
+   "Baja el fuego, añade 40 g de nata para cocinar y cuece 2 min.",
+   "Mezcla con la pasta y sirve."
+  ],
+  "consejo": "Reserva un poco de agua de cocción para aligerar la salsa si queda espesa.",
+  "pesos": "crudo"
+ },
+ "Alubias con arroz": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 50 g de arroz blanco crudo en 110 ml de agua con sal, tapado, 12 min a fuego medio-bajo; reposa 3 min.",
+   "Pica 40 g de cebolla y sofríela en 8 g de aceite a fuego medio 5 min.",
+   "Añade 60 g de tomate triturado y cuece 3 min.",
+   "Incorpora 220 g de alubias ya cocidas y 50 ml de agua; cuece 8 min a fuego bajo.",
+   "Sirve con el arroz (el texto original decía arroz cocido, pero el peso es crudo)."
+  ],
+  "consejo": "Aclara las alubias de bote antes de usarlas.",
+  "pesos": "mixto"
+ },
+ "Bacalao con tomate y patata": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "media",
+  "pasos": [
+   "Corta 150 g de patata cruda en rodajas de 0,5 cm y cuécelas en agua con sal 10 min; escurre.",
+   "Pica 40 g de cebolla y sofríela en 5 g de aceite a fuego medio 5 min.",
+   "Añade 100 g de tomate frito y las patatas.",
+   "Coloca 200 g de bacalao fresco (crudo) encima, tapa y cuece a fuego medio-bajo 10 min.",
+   "Sirve caliente."
+  ],
+  "consejo": "Si el bacalao es salado, desálalo 24-48 h antes; el fresco no lo necesita.",
+  "pesos": "crudo"
+ },
+ "Albóndigas de ternera con tomate y arroz": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "media",
+  "pasos": [
+   "Mezcla 150 g de carne picada mixta, 15 g de pan rallado, 30 g de huevo (medio huevo) y sal; forma bolas de 3 cm.",
+   "Dóralas en 8 g de aceite a fuego medio-alto 5 min, girándolas.",
+   "Añade 100 g de tomate frito y 50 ml de agua; tapa y cuece a fuego bajo 12 min.",
+   "Cuece aparte 60 g de arroz blanco crudo en 130 ml de agua, tapado, 12 min; reposa 3 min.",
+   "Sirve las albóndigas sobre el arroz."
+  ],
+  "consejo": "Moja las manos en agua para formar las bolas sin que se peguen.",
+  "pesos": "crudo"
+ },
+ "Ensalada de garbanzos y atún": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Escurre y aclara 200 g de garbanzos ya cocidos.",
+   "Corta 100 g de tomate, 60 g de pepino y 30 g de cebolleta en dados pequeños.",
+   "Escurre 56 g de atún al natural (1 lata).",
+   "Mezcla todo y aliña con 10 g de aceite de oliva (1 cucharada), sal y vinagre.",
+   "Deja reposar 5 min en la nevera."
+  ],
+  "consejo": "Reposa unos minutos para que los garbanzos absorban el aliño.",
+  "pesos": "cocido"
+ },
+ "Muslos de pollo con patatas al horno": {
+  "raciones": 1,
+  "tiempo_min": 55,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 °C.",
+   "Corta 200 g de patata cruda en gajos y 50 g de cebolla en tiras.",
+   "Pon todo en una bandeja con 200 g de muslo de pollo sin piel crudo, 8 g de aceite, sal y especias.",
+   "Hornea 40 min a 200 °C, girando el pollo a mitad.",
+   "Comprueba que el pollo no tenga zonas rosadas por dentro."
+  ],
+  "consejo": "Pesa el muslo ya sin piel y sin hueso si tu valor nutricional lo indica así.",
+  "pesos": "crudo"
+ },
+ "Dorada al horno con verduras": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 190 °C.",
+   "Corta 150 g de patata cruda en rodajas de medio centímetro, 80 g de pimiento verde y 50 g de cebolla en tiras finas.",
+   "Extiende las verduras en una bandeja con 4 g de aceite de oliva (media cucharada) y sal, y hornea 15 min.",
+   "Coloca 220 g de dorada limpia sobre las verduras, rocía con los otros 4 g de aceite y limón, y hornea 20-25 min más.",
+   "Sirve con el jugo de la bandeja."
+  ],
+  "consejo": "La patata se hace más despacio que el pescado: por eso entra antes en el horno. Si la dorada va entera, está lista cuando la espina se separa sin esfuerzo.",
+  "pesos": "crudo"
+ },
+ "Lasaña ligera de calabacín": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Corta 250 g de calabacín en láminas finas a lo largo (2-3 mm) y sécalas con papel de cocina.",
+   "En una sartén antiadherente a fuego medio-alto, dora 120 g de carne picada de pavo cruda 5 min, con sal.",
+   "Añade 100 g de tomate frito y cuece a fuego bajo 5 min.",
+   "Precalienta el horno a 200 °C. En un molde pequeño alterna capas de calabacín y carne.",
+   "Cubre con 50 g de mozzarella en trozos y 15 g de queso rallado.",
+   "Hornea 20 min a 200 °C hasta que gratine; deja reposar 3 min antes de servir."
+  ],
+  "consejo": "Secar bien las láminas evita que la lasaña quede aguada.",
+  "pesos": "crudo"
+ },
+ "Risotto de champiñones": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "media",
+  "pasos": [
+   "Calienta 250 ml de caldo de pollo en un cazo y mantenlo a fuego mínimo.",
+   "En una sartén honda con 8 g de aceite (1 cucharada rasa), sofríe 40 g de cebolla picada a fuego medio 4 min.",
+   "Añade 150 g de champiñones laminados y cocina 5 min a fuego medio-alto hasta que suelten el agua.",
+   "Echa 70 g de arroz crudo y nacáralo 1 min removiendo.",
+   "Añade el caldo cucharón a cucharón, removiendo, durante 16-18 min a fuego medio-bajo; el arroz debe quedar meloso.",
+   "Fuera del fuego, mezcla 15 g de parmesano rallado y sirve enseguida."
+  ],
+  "consejo": "Añade el caldo caliente y en tandas; si lo echas todo de golpe sale un arroz hervido, no un risotto.",
+  "pesos": "crudo"
+ },
+ "Tacos de ternera con aguacate": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 120 g de ternera magra cruda en tiras finas y 40 g de cebolla en juliana.",
+   "Saltea la cebolla en una sartén antiadherente a fuego fuerte 2 min; añade la ternera y cocina 3-4 min más con sal y pimienta.",
+   "Calienta 80 g de tortillas de trigo (2 tortillas medianas) 30 s por lado en seco, a fuego medio.",
+   "Corta 60 g de tomate en dados y 40 g de aguacate (un cuarto de pieza) en láminas.",
+   "Rellena las tortillas con ternera, tomate, aguacate y 15 g de queso rallado.",
+   "Sirve enseguida, mientras la carne está caliente."
+  ],
+  "consejo": "Cocina la ternera en dos tandas si la sartén es pequeña; si no, suelta agua y se cuece en vez de sellarse.",
+  "pesos": "crudo"
+ },
+ "Guiso de ternera con patatas y guisantes": {
+  "raciones": 1,
+  "tiempo_min": 60,
+  "dificultad": "media",
+  "pasos": [
+   "Corta 150 g de ternera magra cruda en dados de 2 cm y sécalos con papel.",
+   "En una cazuela con 8 g de aceite (1 cucharada rasa), sella la carne a fuego fuerte 4 min hasta que dore.",
+   "Añade 50 g de cebolla picada y 60 g de zanahoria en rodajas; rehoga 3 min a fuego medio.",
+   "Incorpora 250 g de patata cruda en dados de 3 cm y 50 g de guisantes; cubre justo con agua (unos 300 ml) y sal.",
+   "Tapa y cuece a fuego bajo 40 min, removiendo un par de veces.",
+   "Comprueba que la ternera esté tierna; si no, 10 min más."
+  ],
+  "consejo": "Parte la patata rompiéndola con el cuchillo (cascar) y el guiso espesa solo.",
+  "pesos": "crudo"
+ },
+ "Wok de pollo y verduras con arroz": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 60 g de arroz crudo en 150 ml de agua con sal, tapado, a fuego bajo 12-14 min; reserva tapado.",
+   "Corta 150 g de pechuga de pollo cruda en tiras, y 80 g de brócoli, 60 g de zanahoria y 60 g de pimiento rojo en trozos pequeños.",
+   "Calienta 8 g de aceite (1 cucharada rasa) en una sartén grande o wok a fuego fuerte.",
+   "Saltea el pollo 4 min hasta que no quede rosa; retíralo.",
+   "Saltea las verduras 5 min a fuego fuerte, removiendo; deben quedar crujientes.",
+   "Vuelve a echar el pollo, añade 10 g de salsa de soja (1 cucharada) y salta 1 min. Sirve sobre el arroz."
+  ],
+  "consejo": "La soja ya lleva sal: no añadas más hasta probar.",
+  "pesos": "crudo"
+ },
+ "Pizza rápida sobre tortilla de trigo": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 220 °C con calor arriba y abajo.",
+   "Pon 80 g de tortilla de trigo (una grande o dos pequeñas) sobre papel de horno en la bandeja.",
+   "Extiende 50 g de tomate frito (2 cucharadas) por encima.",
+   "Añade 40 g de jamón cocido en tiras, 50 g de champiñones laminados crudos y 70 g de mozzarella en trozos.",
+   "Hornea 10 min a 220 °C, hasta que el queso burbujee y los bordes estén dorados.",
+   "Deja reposar 1 min antes de cortar."
+  ],
+  "consejo": "Hornéala en la rejilla central para que la base quede crujiente y no blanda.",
+  "pesos": "crudo"
+ },
+ "Sándwich de atún y huevo": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece 60 g de huevo (1 huevo mediano) en agua hirviendo 10 min; enfría en agua fría y pela.",
+   "Escurre bien 56 g de atún al natural (una lata pequeña).",
+   "Machaca el huevo con un tenedor y mézclalo con el atún y 10 g de mayonesa (2 cucharaditas).",
+   "Tuesta 60 g de pan de molde integral (2 rebanadas) 1-2 min si quieres.",
+   "Monta el sándwich con la mezcla y 40 g de tomate en rodajas finas.",
+   "Córtalo en diagonal y cómelo en el momento."
+  ],
+  "consejo": "Pon el tomate en el centro y no pegado al pan, así el pan no se empapa.",
+  "pesos": "mixto"
+ },
+ "Ensalada César con pollo": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 130 g de pechuga de pollo cruda en tiras finas y salpimenta.",
+   "Dórala en sartén antiadherente con 5 g de aceite (1 cucharadita) a fuego medio-alto, 5-6 min, hasta que no quede rosa.",
+   "Corta 20 g de pan integral en dados y tuéstalos en seco en la misma sartén 2-3 min a fuego medio (picatostes).",
+   "Mezcla 30 g de yogur natural con 5 g de aceite, sal, pimienta y unas gotas de limón para la salsa.",
+   "Trocea 100 g de lechuga en un bol y añade el pollo, los picatostes y 15 g de parmesano en lascas.",
+   "Aliña con la salsa justo antes de comer."
+  ],
+  "consejo": "Deja templar el pollo 2 min antes de ponerlo; caliente marchita la lechuga.",
+  "pesos": "crudo"
+ },
+ "Crema de calabaza con tostada de queso": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela y trocea 250 g de calabaza cruda y pica 40 g de cebolla.",
+   "Rehoga la cebolla con 6 g de aceite (media cucharada) a fuego medio 3 min en una cazuela.",
+   "Añade la calabaza y cubre con agua (unos 300 ml) y sal; cuece tapado a fuego medio 20 min, hasta que esté blanda.",
+   "Tritura con la batidora hasta que quede fina; ajusta el espesor con un poco del agua de cocción.",
+   "Tuesta 40 g de pan integral (una rebanada grande) y úntalo con 40 g de queso fresco tipo Burgos.",
+   "Sirve la crema caliente con la tostada al lado."
+  ],
+  "consejo": "Guarda parte del agua de cocción para aclarar la crema si te queda muy espesa.",
+  "pesos": "crudo"
+ },
+ "Pollo con verduras al horno": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 °C con calor arriba y abajo.",
+   "Corta 180 g de pechuga de pollo cruda en trozos de 3 cm.",
+   "Corta 120 g de calabacín, 80 g de pimiento rojo y 50 g de cebolla en trozos medianos.",
+   "Mézclalo todo en una bandeja con 8 g de aceite (1 cucharada rasa), sal y pimienta o especias.",
+   "Hornea 35 min a 200 °C, removiendo a mitad de cocción.",
+   "Comprueba que el pollo no esté rosa por dentro antes de servir."
+  ],
+  "consejo": "No amontones la bandeja: si los trozos se tocan mucho, se cuecen al vapor en vez de dorarse.",
+  "pesos": "crudo"
+ },
+ "Pasta carbonara ligera": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "media",
+  "pasos": [
+   "Pon agua con sal a hervir y cuece 80 g de pasta cruda según el paquete, unos 10 min; reserva 3 cucharadas del agua.",
+   "Mientras, bate 60 g de huevo (1 huevo mediano) con 15 g de parmesano rallado y pimienta.",
+   "Corta 40 g de jamón cocido en tiras y saltéalo con 5 g de aceite a fuego medio 2 min.",
+   "Escurre la pasta y mézclala con el jamón en la sartén, ya fuera del fuego.",
+   "Añade el huevo con el parmesano y remueve rápido 1 min; si hace falta, suelta con el agua reservada.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Sin fuego al mezclar el huevo: si la sartén quema, cuaja y queda como revuelto. Los 80 g de pasta son en crudo; el texto original decía pasta cocida.",
+  "pesos": "crudo"
+ },
+ "Arroz con pollo y verduras": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "fácil",
+  "pasos": [
+   "Calienta 200 ml de caldo de pollo en un cazo.",
+   "Corta 150 g de pechuga de pollo cruda en dados y sofríelos con 8 g de aceite (1 cucharada rasa) a fuego medio-alto 4 min.",
+   "Añade 60 g de pimiento rojo en tiras y 50 g de guisantes; rehoga 3 min.",
+   "Echa 70 g de arroz crudo y remueve 1 min.",
+   "Vierte el caldo caliente, sala si hace falta y cuece 18 min: 5 min a fuego medio y el resto a fuego bajo, sin remover.",
+   "Apaga y deja reposar tapado 3 min."
+  ],
+  "consejo": "Mide el caldo: unas 3 partes de líquido por 1 de arroz crudo es lo que lo deja en su punto.",
+  "pesos": "crudo"
+ },
+ "Potaje de garbanzos con patata": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pica 40 g de cebolla y rehógala con 8 g de aceite (1 cucharada rasa) a fuego medio 3 min en una cazuela.",
+   "Añade 120 g de patata cruda y 60 g de zanahoria en dados pequeños (1 cm) y cubre con agua (unos 400 ml) y sal.",
+   "Cuece tapado a fuego medio 15 min, hasta que la patata esté casi hecha.",
+   "Incorpora 250 g de garbanzos ya cocidos (de bote, escurridos y enjuagados) y 80 g de espinacas.",
+   "Cuece 5 min más a fuego bajo.",
+   "Machaca unos garbanzos contra la pared de la cazuela para espesar el caldo."
+  ],
+  "consejo": "Los garbanzos ya están cocidos: solo necesitan calentarse; la patata y la zanahoria son crudas.",
+  "pesos": "mixto"
+ },
+ "Tortilla francesa con ensalada": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Bate 120 g de huevo (2 huevos medianos) con una pizca de sal.",
+   "Calienta una sartén antiadherente con 4 g de aceite a fuego medio-alto.",
+   "Vierte el huevo y mueve la sartén 20-30 s hasta que cuaje por abajo; dobla en dos y cocina 30 s más.",
+   "Mezcla 80 g de ensalada de bolsa con 80 g de tomate en rodajas.",
+   "Aliña con 4 g de aceite (1 cucharadita) y sal.",
+   "Sirve con 40 g de pan integral (una rebanada)."
+  ],
+  "consejo": "Saca la tortilla cuando aún esté un poco jugosa por dentro; sigue cuajándose con el calor del plato.",
+  "pesos": "crudo"
+ },
+ "Revuelto de gambas y espárragos": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 100 g de espárragos en trozos de 2 cm, quitando la base dura.",
+   "Calienta 6 g de aceite (media cucharada) en una sartén a fuego medio-alto y saltea los espárragos 4 min.",
+   "Añade 100 g de gambas peladas (descongeladas y escurridas) y saltea 2 min.",
+   "Bate 120 g de huevo (2 huevos medianos) con sal.",
+   "Baja a fuego medio-bajo, vierte el huevo y remueve 1-2 min hasta que cuaje en grumos cremosos.",
+   "Sirve ya, antes de que se seque."
+  ],
+  "consejo": "Seca las gambas con papel antes de saltearlas para que no suelten agua al huevo.",
+  "pesos": "crudo"
+ },
+ "Crema de verduras con huevo duro": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela y trocea 80 g de zanahoria, 80 g de puerro, 80 g de patata cruda y 200 g de calabacín.",
+   "Ponlo en una cazuela con 6 g de aceite, cubre con agua (unos 400 ml) y sal.",
+   "Cuece tapado a fuego medio 20 min, hasta que todo esté blando.",
+   "Mientras, cuece 60 g de huevo (1 huevo mediano) en agua hirviendo 10 min, enfría y pela.",
+   "Tritura la crema con batidora hasta que quede fina.",
+   "Sirve con el huevo duro troceado por encima."
+  ],
+  "consejo": "Añade el agua poco a poco al triturar para controlar el espesor.",
+  "pesos": "crudo"
+ },
+ "Merluza a la plancha con calabacín y pimiento": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 150 g de calabacín en medias lunas y 80 g de pimiento rojo en tiras.",
+   "Calienta 4 g de aceite en una sartén a fuego medio-alto y saltea las verduras 7-8 min con sal; reserva.",
+   "Seca 200 g de merluza (descongelada si es congelada) con papel y salpimenta.",
+   "Calienta la plancha o sartén bien caliente con 4 g de aceite a fuego fuerte.",
+   "Cocina la merluza 3 min por el lado de la piel y 2-3 min por el otro, a fuego medio.",
+   "Sirve sobre las verduras."
+  ],
+  "consejo": "No muevas el pescado hasta que se despegue solo; si no, se rompe.",
+  "pesos": "crudo"
+ },
+ "Pechuga a la plancha con ensalada": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Aplana 180 g de pechuga de pollo cruda con la mano o un rodillo hasta 1,5 cm de grosor y córtala en filetes; salpimenta.",
+   "Calienta la plancha o sartén a fuego fuerte con 4 g de aceite (1 cucharadita).",
+   "Cocina los filetes 3-4 min por lado a fuego medio-alto, hasta que no queden rosas.",
+   "Trocea 80 g de lechuga, 100 g de tomate y 60 g de pepino.",
+   "Aliña con 6 g de aceite (media cucharada), sal y vinagre o limón.",
+   "Sirve la pechuga encima o al lado de la ensalada."
+  ],
+  "consejo": "Deja reposar la pechuga 2 min fuera de la sartén para que no se seque al cortarla.",
+  "pesos": "crudo"
+ },
+ "Sopa de pollo con fideos": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 250 ml de caldo de pollo a hervir en una cazuela.",
+   "Añade 60 g de zanahoria y 50 g de puerro en dados pequeños, y 100 g de pechuga de pollo cruda en trozos.",
+   "Cuece a fuego medio 15 min, hasta que el pollo esté hecho por dentro.",
+   "Saca el pollo y desmenúzalo con dos tenedores.",
+   "Echa 30 g de fideos crudos y cuece 4-5 min.",
+   "Devuelve el pollo a la sopa, calienta 1 min y sirve."
+  ],
+  "consejo": "Si usas caldo de bote, no salees hasta probar.",
+  "pesos": "crudo"
+ },
+ "Berenjenas rellenas de pavo": {
+  "raciones": 1,
+  "tiempo_min": 60,
+  "dificultad": "media",
+  "pasos": [
+   "Precalienta el horno a 200 °C. Parte 300 g de berenjena por la mitad a lo largo y haz cortes en la pulpa.",
+   "Hornea las mitades boca arriba 25 min a 200 °C, hasta que la pulpa esté blanda.",
+   "Mientras, sofríe 40 g de cebolla picada en sartén antiadherente a fuego medio 3 min; añade 120 g de carne picada de pavo cruda y cocina 5 min.",
+   "Añade 80 g de tomate frito y cocina 3 min más.",
+   "Vacía parte de la pulpa de la berenjena, pícala y mézclala con el relleno.",
+   "Rellena, espolvorea 20 g de queso rallado y gratina 8-10 min a 220 °C."
+  ],
+  "consejo": "Pincha la piel con un tenedor antes de hornear para comprobar que la berenjena está blanda.",
+  "pesos": "crudo"
+ },
+ "Calabacín relleno de atún y huevo": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Precalienta el horno a 200 °C. Parte 300 g de calabacín por la mitad a lo largo y vacíalo con una cuchara, dejando 1 cm de pared.",
+   "Hornea las barcas 12 min a 200 °C con sal.",
+   "Cuece 60 g de huevo (1 huevo mediano) 10 min en agua hirviendo, enfría y pica.",
+   "Pica la pulpa del calabacín, sofríela 3 min a fuego medio con 50 g de tomate frito.",
+   "Mezcla con 112 g de atún al natural escurrido (dos latas pequeñas) y el huevo picado.",
+   "Rellena las barcas, cubre con 15 g de queso rallado y gratina 8 min a 200 °C."
+  ],
+  "consejo": "Escurre bien el atún y la pulpa para que el relleno no suelte agua.",
+  "pesos": "mixto"
+ },
+ "Ensalada de pollo y aguacate": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 130 g de pechuga de pollo cruda en tiras y salpimenta.",
+   "Cocínalas en sartén antiadherente a fuego medio-alto con 3 g de aceite, 5-6 min, hasta que no queden rosas.",
+   "Trocea 60 g de lechuga y 80 g de tomate; escurre 40 g de maíz dulce de lata.",
+   "Corta 60 g de aguacate (media pieza pequeña) en láminas.",
+   "Mezcla todo en un bol con las tiras de pollo templadas.",
+   "Aliña con 3 g de aceite (1 cucharadita), sal y limón."
+  ],
+  "consejo": "Echa limón al aguacate nada más cortarlo para que no se oxide.",
+  "pesos": "crudo"
+ },
+ "Coliflor al horno con queso y jamón": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 °C. Corta 300 g de coliflor en ramilletes pequeños.",
+   "Cuécelos en agua con sal 5 min, escurre bien.",
+   "Ponlos en una fuente con 5 g de aceite (1 cucharadita) y 40 g de jamón cocido en tiras.",
+   "Cubre con 30 g de queso rallado.",
+   "Hornea 20 min a 200 °C hasta que el queso gratine.",
+   "Deja reposar 2 min y sirve."
+  ],
+  "consejo": "Escurrir bien la coliflor tras hervirla evita que quede aguada bajo el queso.",
+  "pesos": "crudo"
+ },
+ "Salmón a la plancha con espárragos": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta la base dura de 150 g de espárragos.",
+   "Calienta 3 g de aceite en la plancha a fuego fuerte y cocina los espárragos 5-6 min dándoles la vuelta; sala y reserva.",
+   "Seca 150 g de salmón con papel y salpimenta.",
+   "Pon otros 2 g de aceite y cocina el salmón a fuego medio-alto 3-4 min por el lado de la piel y 2 min por el otro.",
+   "Exprime 10 g de zumo de limón (media cucharada sopera) por encima.",
+   "Sirve el salmón con los espárragos."
+  ],
+  "consejo": "El salmón queda mejor si aún está rosado y jugoso en el centro.",
+  "pesos": "crudo"
+ },
+ "Tortilla de espinacas y queso": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Calienta 5 g de aceite en una sartén antiadherente de 20 cm a fuego medio.",
+   "Saltea 100 g de espinacas frescas 2 min, hasta que se reduzcan; escurre el exceso de agua.",
+   "Bate 150 g de huevo (3 huevos medianos) con sal y echa las espinacas.",
+   "Corta 40 g de queso fresco en dados e incorpóralos.",
+   "Vierte en la sartén a fuego medio-bajo y cuaja 3 min; dale la vuelta con ayuda de un plato y cocina 2 min más.",
+   "Sirve caliente."
+  ],
+  "consejo": "Estruja las espinacas tras saltearlas: el agua es lo que deshace la tortilla.",
+  "pesos": "crudo"
+ },
+ "Wrap de pavo y verduras": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Calienta 60 g de tortilla de trigo (una grande) 30 s por lado en seco a fuego medio.",
+   "Unta 30 g de queso de untar light (2 cucharadas) por toda la superficie.",
+   "Coloca 80 g de pavo en lonchas, 30 g de lechuga y 40 g de tomate en tiras.",
+   "Dobla los lados hacia dentro y enrolla bien apretado.",
+   "Cierra con la unión hacia abajo y corta por la mitad."
+  ],
+  "consejo": "Seca el tomate con papel antes de poner para que no empape la tortilla.",
+  "pesos": "crudo"
+ },
+ "Pimientos rellenos de arroz y carne": {
+  "raciones": 1,
+  "tiempo_min": 70,
+  "dificultad": "media",
+  "pasos": [
+   "Cuece 40 g de arroz crudo en 100 ml de agua con sal, tapado, 12 min a fuego bajo; el texto original decía arroz cocido pero el peso es crudo.",
+   "Precalienta el horno a 200 °C. Corta la tapa de 250 g de pimiento rojo (1 pimiento grande) y vacíalo.",
+   "Sofríe 40 g de cebolla picada 3 min a fuego medio; añade 100 g de carne picada mixta cruda y dora 5 min.",
+   "Mezcla la carne con el arroz y 80 g de tomate frito.",
+   "Rellena el pimiento y colócalo en una fuente con un chorrito de agua al fondo.",
+   "Hornea 35 min a 200 °C, tapado con papel de aluminio los primeros 20 min."
+  ],
+  "consejo": "Pon los pimientos de pie, apretados entre sí o en un molde pequeño, para que no se caigan.",
+  "pesos": "crudo"
+ },
+ "Gambas al ajillo con pan": {
+  "raciones": 1,
+  "tiempo_min": 12,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina 8 g de ajo (2-3 dientes) y seca 150 g de gambas peladas con papel.",
+   "Calienta 12 g de aceite (1 cucharada) en una sartén a fuego medio-bajo.",
+   "Dora el ajo 1 min sin que se queme.",
+   "Sube a fuego medio-alto, añade las gambas con sal y cocina 3 min, hasta que estén opacas.",
+   "Si quieres, añade una guindilla o pimentón.",
+   "Sirve con 50 g de pan integral para mojar."
+  ],
+  "consejo": "El ajo se quema en segundos: retira la sartén del fuego si empieza a oscurecer.",
+  "pesos": "crudo"
+ },
+ "Ensalada templada de lentejas": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Escurre y enjuaga 200 g de lentejas ya cocidas (de bote).",
+   "Caliéntalas 2 min en un cazo a fuego medio, o 1 min en microondas, hasta que estén templadas.",
+   "Corta 80 g de tomate en dados y 30 g de cebolleta en trozos pequeños.",
+   "Escurre 56 g de atún al natural (una lata pequeña).",
+   "Mezcla todo en un bol con 8 g de aceite (1 cucharada rasa), sal y vinagre.",
+   "Sirve templada o fría."
+  ],
+  "consejo": "Las lentejas ya están cocidas: solo hay que templarlas, si las hierves se deshacen.",
+  "pesos": "cocido"
+ },
+ "Hamburguesa de pavo con verduras a la plancha": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Forma una hamburguesa con 150 g de carne picada de pavo cruda, sal y pimienta (de unos 2 cm de grosor).",
+   "Corta 100 g de calabacín y 100 g de berenjena en rodajas de 1 cm, y 60 g de pimiento rojo en tiras.",
+   "Calienta una plancha o sartén a fuego fuerte con 8 g de aceite (1 cucharada rasa).",
+   "Cocina las verduras 4 min por lado, hasta que estén doradas y blandas; reserva.",
+   "Haz la hamburguesa a fuego medio-alto 5-6 min por lado, hasta que no quede rosa por dentro.",
+   "Sirve junto a las verduras."
+  ],
+  "consejo": "No aprietes la hamburguesa con la espátula mientras se cocina: pierde jugo.",
+  "pesos": "crudo"
+ },
+ "Sardinas con tomate y pan": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Escurre bien 100 g de sardinas en aceite (lata) y sécalas con papel.",
+   "Corta 150 g de tomate en dados y 30 g de cebolla en juliana fina.",
+   "Mezcla el tomate y la cebolla con sal y un chorrito de vinagre; déjalo reposar 5 min.",
+   "Tuesta 50 g de pan integral 1-2 min.",
+   "Coloca el tomate sobre el pan y las sardinas encima.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Sécalas bien: el aceite de la lata suma grasa que no está contada en la receta.",
+  "pesos": "cocido"
+ },
+ "Judías verdes con patata y huevos": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela y corta 120 g de patata cruda en dados de 2 cm; limpia y trocea 200 g de judías verdes.",
+   "Pon agua con sal a hervir y cuece la patata 8 min.",
+   "Añade las judías y cuece 10 min más, hasta que estén tiernas; escurre.",
+   "Calienta 8 g de aceite (1 cucharada rasa) en una sartén a fuego medio-alto.",
+   "Fríe 120 g de huevo (2 huevos medianos) a la plancha 2-3 min, con sal.",
+   "Sirve las judías y la patata con los huevos encima."
+  ],
+  "consejo": "Sala el agua de cocción: las judías y la patata cogen más sabor así.",
+  "pesos": "crudo"
+ },
+ "Sopa de verduras con jamón": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta en dados pequeños 80 g de puerro, 80 g de zanahoria, 100 g de repollo y 80 g de patata cruda.",
+   "Rehoga las verduras con 5 g de aceite 3 min a fuego medio en una cazuela.",
+   "Cubre con agua (unos 400 ml), sala poco y cuece tapado a fuego medio 20 min.",
+   "Corta 20 g de jamón serrano en tiras pequeñas.",
+   "Añádelo al final y cuece 1 min.",
+   "Sirve caliente."
+  ],
+  "consejo": "El jamón ya es salado: prueba la sopa antes de echarle más sal.",
+  "pesos": "crudo"
+ },
+ "Ensalada de tomate, mozzarella y aceitunas": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta 200 g de tomate en rodajas de 0,5 cm.",
+   "Corta 80 g de mozzarella escurrida en rodajas.",
+   "Colócalos alternados en un plato.",
+   "Añade 20 g de aceitunas (unas 6-8) y sal.",
+   "Aliña con 8 g de aceite (1 cucharada rasa) y orégano o albahaca.",
+   "Sirve con 40 g de pan integral al lado."
+  ],
+  "consejo": "Saca el tomate de la nevera 15 min antes: sabe más a temperatura ambiente.",
+  "pesos": "crudo"
+ },
+ "Merluza al horno con patata": {
+  "raciones": 1,
+  "tiempo_min": 55,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 °C. Corta 180 g de patata cruda y 40 g de cebolla en rodajas finas (3 mm).",
+   "Colócalas en una fuente con 8 g de aceite (1 cucharada rasa) y sal.",
+   "Hornea 30 min a 200 °C, hasta que la patata esté casi hecha.",
+   "Coloca encima 200 g de merluza salpimentada y riégala con 10 g de zumo de limón.",
+   "Hornea 12 min más a 200 °C, hasta que el pescado esté opaco.",
+   "Sirve directamente de la fuente."
+  ],
+  "consejo": "Si la merluza es congelada, descongélala del todo y sécala o soltará agua en la fuente.",
+  "pesos": "crudo"
+ },
+ "Yogur con nueces y miel": {
+  "raciones": 1,
+  "tiempo_min": 3,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 125 g de yogur natural (un envase) en un bol.",
+   "Trocea 15 g de nueces (unas 3-4) con las manos o un cuchillo.",
+   "Añade las nueces encima.",
+   "Echa 10 g de miel (2 cucharaditas) en hilo.",
+   "Mezcla justo antes de comer."
+  ],
+  "consejo": "Tuesta las nueces 3 min en seco en sartén a fuego medio para más sabor.",
+  "pesos": "crudo"
+ },
+ "Manzana con crema de cacahuete": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 150 g de manzana (una pieza mediana).",
+   "Quita el corazón y córtala en gajos.",
+   "Pon 15 g de crema de cacahuete (1 cucharada) en un platito.",
+   "Moja los gajos en la crema.",
+   "Si la crema está dura, caliéntala 10 s en microondas."
+  ],
+  "consejo": "Un chorrito de limón en los gajos evita que se oscurezcan si los cortas con antelación.",
+  "pesos": "crudo"
+ },
+ "Bocadillo de pavo y tomate": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Abre 60 g de pan blanco (un panecillo pequeño) por la mitad.",
+   "Tuéstalo 1-2 min si quieres.",
+   "Frota 40 g de tomate (media pieza pequeña) sobre el pan hasta que quede la pulpa.",
+   "Añade 5 g de aceite (1 cucharadita) y sal.",
+   "Coloca 50 g de pavo en lonchas y cierra el bocadillo."
+  ],
+  "consejo": "Frotar el tomate en vez de cortarlo en rodajas evita que el pan se empape.",
+  "pesos": "crudo"
+ },
+ "Batido de proteína con plátano": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 100 g de plátano (medio-uno pequeño) y trocéalo.",
+   "Pon 250 ml de leche semidesnatada fría en el vaso de la batidora.",
+   "Añade el plátano y 30 g de proteína whey en polvo (un cazo).",
+   "Tritura 30-40 s hasta que quede sin grumos.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Un plátano congelado en trozos da textura de batido espeso sin añadir hielo.",
+  "pesos": "crudo"
+ },
+ "Frutos secos y mandarinas": {
+  "raciones": 1,
+  "tiempo_min": 3,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pesa 25 g de almendras (un puñado pequeño, unas 20).",
+   "Pela la mandarina (160 g con piel quitada, 2 mandarinas medianas) y sepárala en gajos.",
+   "Pon 20 g de dátiles (2 dátiles) en el plato; quítales el hueso si lo tienen.",
+   "Sirve todo junto; no requiere cocinado."
+  ],
+  "consejo": "Si las almendras son crudas, tuéstalas 3 minutos en seco en sartén a fuego medio para que sepan más.",
+  "pesos": "crudo"
+ },
+ "Requesón con miel y nueces": {
+  "raciones": 1,
+  "tiempo_min": 3,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 120 g de requesón (medio tarrito) en un bol.",
+   "Pica 10 g de nueces (2-3 nueces) con un cuchillo.",
+   "Reparte las nueces sobre el requesón.",
+   "Añade 10 g de miel (1 cucharadita colmada) en hilo por encima."
+  ],
+  "consejo": "Escurre el suero del requesón antes de servir para que no quede aguado.",
+  "pesos": "crudo"
+ },
+ "Tortitas de arroz con hummus y pepino": {
+  "raciones": 1,
+  "tiempo_min": 4,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 50 g de pepino y córtalo en rodajas finas de unos 3 mm.",
+   "Coloca 18 g de tortitas de arroz (2 tortitas) en un plato.",
+   "Extiende 40 g de hummus (2 cucharadas) sobre las tortitas.",
+   "Reparte las rodajas de pepino encima y sirve al momento."
+  ],
+  "consejo": "Móntalas justo antes de comer; con el tiempo la tortita se reblandece.",
+  "pesos": "mixto"
+ },
+ "Skyr con mango": {
+  "raciones": 1,
+  "tiempo_min": 4,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela el mango y trocea 100 g (crudo, sin hueso ni piel) en dados de 1 cm.",
+   "Pon 170 g de skyr natural (un envase) en un bol.",
+   "Añade el mango en dados por encima.",
+   "Mezcla suavemente y sirve frío."
+  ],
+  "consejo": "Un mango muy maduro endulza lo suficiente; no hace falta añadir azúcar.",
+  "pesos": "crudo"
+ },
+ "Tostada de queso fresco y mermelada": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 50 g de pan integral (1-2 rebanadas) 2 minutos en el tostador o en sartén seca a fuego medio.",
+   "Extiende 50 g de queso fresco tipo Burgos (un triángulo grueso) sobre el pan.",
+   "Añade 15 g de mermelada (1 cucharada rasa) en capa fina.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Elige una mermelada con alto porcentaje de fruta; con una capa fina basta.",
+  "pesos": "crudo"
+ },
+ "Zanahoria y pepino con hummus": {
+  "raciones": 1,
+  "tiempo_min": 6,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 100 g de zanahoria (1 zanahoria mediana) y córtala en bastones de 7 cm.",
+   "Lava 80 g de pepino (un trozo de unos 12 cm) y córtalo también en bastones.",
+   "Pon 50 g de hummus (2-3 cucharadas) en un cuenco pequeño.",
+   "Sirve los bastones alrededor para mojar."
+  ],
+  "consejo": "Mete los bastones en agua fría 10 minutos y quedan más crujientes.",
+  "pesos": "mixto"
+ },
+ "Galletas María con leche": {
+  "raciones": 1,
+  "tiempo_min": 3,
+  "dificultad": "fácil",
+  "pasos": [
+   "Calienta 200 g de leche semidesnatada (1 vaso) 1 minuto y medio en microondas, o en cazo a fuego medio sin que hierva.",
+   "Sírvela en una taza.",
+   "Cuenta 30 g de galletas María (unas 5).",
+   "Moja las galletas en la leche o tómalas aparte."
+  ],
+  "consejo": "Si quieres la leche fría, sáltate el paso de calentar.",
+  "pesos": "crudo"
+ },
+ "Kéfir con avena y fresas": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 80 g de fresas, quítales el rabito y trocéalas.",
+   "Pon 200 g de kéfir (1 vaso) en un bol.",
+   "Añade 25 g de copos de avena (3 cucharadas soperas) y mezcla.",
+   "Cubre con las fresas; si te gusta más blanda, déjala 5 minutos reposar."
+  ],
+  "consejo": "Prepáralo la noche anterior en la nevera y la avena queda blanda sin cocinar.",
+  "pesos": "crudo"
+ },
+ "Huevo duro y manzana": {
+  "raciones": 1,
+  "tiempo_min": 14,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 2 huevos (120 g con cáscara, tamaño M) en un cazo con agua fría que los cubra.",
+   "Lleva a ebullición a fuego fuerte y, cuando hierva, baja a fuego medio y cuenta 10 minutos.",
+   "Pásalos a agua fría 2 minutos y pélalos.",
+   "Lava 150 g de manzana (1 manzana mediana) y córtala en gajos.",
+   "Sirve los huevos con la manzana."
+  ],
+  "consejo": "Los 120 g son de huevo crudo con cáscara; peso al cocer no cambia apenas.",
+  "pesos": "mixto"
+ },
+ "Natillas de yogur y cacao": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 150 g de yogur griego natural (1 yogur y medio) en un bol.",
+   "Tamiza 8 g de cacao puro en polvo (1 cucharada rasa) para evitar grumos.",
+   "Añade 10 g de miel (1 cucharadita colmada) y mezcla con varillas hasta que quede homogéneo.",
+   "Pásalo a un vasito y deja reposar en la nevera al menos 30 minutos."
+  ],
+  "consejo": "Si queda muy espeso, añade una cucharada de leche; el tiempo de reposo no cuenta como trabajo.",
+  "pesos": "crudo"
+ },
+ "Plátano con chocolate negro": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 120 g de plátano (1 plátano mediano) y córtalo en rodajas de 1 cm.",
+   "Trocea 20 g de chocolate negro 85% (unas 4 onzas) en un cuenco.",
+   "Funde el chocolate en microondas a potencia media, 30 segundos y remueve; repite 20 segundos si hace falta.",
+   "Reparte las rodajas en un plato y vierte el chocolate por encima."
+  ],
+  "consejo": "El chocolate se quema fácil: usa tandas cortas y remueve entre ellas.",
+  "pesos": "crudo"
+ },
+ "Fresas con yogur y chocolate": {
+  "raciones": 1,
+  "tiempo_min": 6,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 150 g de fresas, quítales el rabito y córtalas por la mitad.",
+   "Pon 125 g de yogur natural (1 yogur) en un bol o vaso.",
+   "Añade las fresas encima.",
+   "Ralla 10 g de chocolate negro 85% (2 onzas) por encima y sirve."
+  ],
+  "consejo": "Si el chocolate está frío de la nevera se ralla más fácil.",
+  "pesos": "crudo"
+ },
+ "Macedonia con yogur": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 100 g de naranja (media naranja) y córtala en dados quitando las pepitas.",
+   "Lava y corta 80 g de manzana (media manzana) en dados de 1 cm; mézclala enseguida con la naranja para que no se oxide.",
+   "Pela 60 g de plátano y córtalo en rodajas; parte por la mitad 60 g de uvas (unas 10).",
+   "Mezcla toda la fruta en un bol y añade 125 g de yogur natural (1 yogur) por encima."
+  ],
+  "consejo": "Añade el plátano al final para que no se ennegrezca.",
+  "pesos": "crudo"
+ },
+ "Mug cake de avena y cacao": {
+  "raciones": 1,
+  "tiempo_min": 6,
+  "dificultad": "media",
+  "pasos": [
+   "Chafa 60 g de plátano (medio plátano maduro) con un tenedor en una taza grande apta para microondas.",
+   "Añade 60 g de huevo (1 huevo M) y bate con el tenedor.",
+   "Incorpora 40 g de copos de avena (4 cucharadas), 8 g de cacao puro (1 cucharada) y 50 g de leche semidesnatada; mezcla bien.",
+   "Cocina en microondas a 800 W unos 90-120 segundos; empieza por 90 y mira si está cuajado.",
+   "Deja reposar 1 minuto antes de comer."
+  ],
+  "consejo": "Si el centro sigue líquido, 15 segundos más; pasarse lo deja seco y gomoso.",
+  "pesos": "crudo"
+ },
+ "Helado casero de plátano y fresa": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela 150 g de plátano (1 plátano grande), córtalo en rodajas y congélalo al menos 4 horas.",
+   "Lava 100 g de fresas, quítales el rabito y congélalas también.",
+   "Deja la fruta congelada 3 minutos a temperatura ambiente para que no fuerce la batidora.",
+   "Tritura en batidora potente o procesador hasta obtener crema, raspando los lados 2 o 3 veces.",
+   "Sirve al momento, o guarda 30 minutos en el congelador para que quede más firme."
+  ],
+  "consejo": "Los pesos son de fruta cruda sin congelar; no necesita azúcar si el plátano está bien maduro.",
+  "pesos": "crudo"
+ },
+ "Tostada de crema de cacao": {
+  "raciones": 1,
+  "tiempo_min": 4,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 40 g de pan blanco (2 rebanadas finas o 1 gruesa) 2 minutos.",
+   "Deja que se temple 30 segundos para que no derrita la crema de golpe.",
+   "Extiende 20 g de crema de cacao y avellanas (1 cucharada rasa) en capa fina.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Pesa la crema: una cucharada colmada ya supera con facilidad los 20 g.",
+  "pesos": "crudo"
+ },
+ "Arroz con leche ligero": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Pon 300 g de leche semidesnatada (1 vaso y medio) en un cazo pequeño con 40 g de arroz blanco crudo (4 cucharadas soperas); el peso es de arroz seco.",
+   "Calienta a fuego medio hasta que empiece a hervir, sin dejar de vigilar.",
+   "Baja a fuego mínimo y cuece 35 minutos removiendo cada pocos minutos para que no se pegue.",
+   "Añade 15 g de azúcar (1 cucharada) los últimos 5 minutos y mezcla.",
+   "Apaga, deja templar 10 minutos; espesa al enfriar."
+  ],
+  "consejo": "Si se queda seco antes de tiempo, añade un chorrito de leche; en frío espesa bastante más.",
+  "pesos": "crudo"
+ },
+ "Brownie de batata y cacao": {
+  "raciones": 1,
+  "tiempo_min": 50,
+  "dificultad": "media",
+  "pasos": [
+   "Pesa 150 g de batata cruda (1 batata pequeña), pélala y córtala en trozos; el peso es en crudo.",
+   "Cuécela en agua hirviendo 15 minutos hasta que esté muy tierna, escúrrela y deja templar.",
+   "Precalienta el horno a 180 °C, con calor arriba y abajo.",
+   "Tritura la batata con 15 g de cacao puro (2 cucharadas), 60 g de huevo (1 huevo M), 30 g de copos de avena y 15 g de miel hasta masa lisa.",
+   "Vierte en un molde pequeño forrado con papel de horno y hornea 25 minutos a 180 °C.",
+   "Deja enfriar 15 minutos antes de cortar."
+  ],
+  "consejo": "El texto original dice batata cocida, pero los 150 g son en crudo: pésala antes de cocerla.",
+  "pesos": "mixto"
+ },
+ "Mousse de yogur y fresas": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 80 g de fresas, quítales el rabito y trocéalas en trozos pequeños.",
+   "Pon 150 g de yogur griego natural en un bol con 10 g de miel (1 cucharadita colmada).",
+   "Bate con varillas 1 minuto hasta que quede cremoso y algo aireado.",
+   "Pasa a un vaso, añade las fresas por encima y enfría 20 minutos si puedes."
+  ],
+  "consejo": "Con el yogur muy frío monta más cremoso.",
+  "pesos": "crudo"
+ },
+ "Post-entreno: arroz con pollo y plátano": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon agua a hervir con una pizca de sal, unos 400 ml (2 vasos).",
+   "Echa 80 g de arroz blanco, pesado en crudo (unos 8 cucharadas soperas), y cuece 12 minutos a fuego medio; escurre.",
+   "Sazona 150 g de pechuga de pollo cruda (1 filete) y dórala en sartén antiadherente a fuego medio-alto 4-5 minutos por lado, hasta que quede blanca por dentro.",
+   "Corta el pollo en tiras y mézclalo con el arroz.",
+   "Toma 100 g de plátano (1 plátano pequeño) de postre."
+  ],
+  "consejo": "El texto original habla de arroz cocido, pero los 80 g son en crudo: pésalo seco antes de cocer.",
+  "pesos": "crudo"
+ },
+ "Pre-entreno: tostada con miel y plátano": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan blanco (2-3 rebanadas) 2 minutos.",
+   "Pela 100 g de plátano (1 plátano pequeño) y córtalo en rodajas finas.",
+   "Coloca las rodajas sobre el pan.",
+   "Añade 10 g de miel (1 cucharadita colmada) en hilo.",
+   "Come 1 hora antes de entrenar."
+  ],
+  "consejo": "Pan blanco y miel digieren rápido; evita añadir grasa si entrenas pronto.",
+  "pesos": "crudo"
+ },
+ "Recuperación: batido de leche, avena y proteína": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Echa 300 g de leche semidesnatada (un vaso grande y medio) en la batidora.",
+   "Añade 50 g de copos de avena (5 cucharadas soperas, crudos) y 30 g de proteína whey (1 cacito).",
+   "Tritura 45 segundos para que la avena se deshaga bien.",
+   "Sirve y toma en la hora siguiente al entreno."
+  ],
+  "consejo": "Si te queda granuloso, deja la avena 5 minutos en la leche antes de triturar.",
+  "pesos": "crudo"
+ },
+ "Pre-entreno: yogur con avena y miel": {
+  "raciones": 1,
+  "tiempo_min": 4,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 125 g de yogur natural (1 yogur) en un bol.",
+   "Añade 30 g de copos de avena (3 cucharadas soperas, crudos).",
+   "Incorpora 10 g de miel (1 cucharadita colmada) y mezcla.",
+   "Déjalo 3 minutos para que la avena se ablande y come 1 hora antes de entrenar."
+  ],
+  "consejo": "Ligero a propósito: si necesitas más energía, aumenta la miel, no la avena.",
+  "pesos": "crudo"
+ },
+ "Post-entreno: pasta con atún y tomate": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Hierve 1 litro de agua con una pizca de sal.",
+   "Echa 100 g de pasta, pesada en cruda (unos 5 cucharones de macarrones), y cuece según el paquete, unos 9-10 minutos; escurre.",
+   "Calienta 5 g de aceite de oliva (1 cucharadita) en sartén a fuego medio y añade 100 g de tomate frito; cocina 2 minutos.",
+   "Escurre 112 g de atún al natural de lata (peso ya escurrido, ya cocinado) y añádelo con la pasta; mezcla 1 minuto a fuego bajo."
+  ],
+  "consejo": "El atún ya está cocido: solo hay que calentarlo, si se cocina de más queda seco.",
+  "pesos": "mixto"
+ },
+ "Tostada de hummus y tomate": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 60 g de pan integral (2 rebanadas) 2 minutos.",
+   "Extiende 40 g de hummus (2 cucharadas) sobre el pan.",
+   "Corta 60 g de tomate (medio tomate pequeño) en rodajas y colócalas encima.",
+   "Añade 3 g de aceite de oliva (medio cucharadita) en hilo y una pizca de sal."
+  ],
+  "consejo": "Pesa el aceite: un hilo a ojo suele ser el doble.",
+  "pesos": "mixto"
+ },
+ "Overnight oats con frutos rojos y chía": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Echa en un bote 50 g de copos de avena (5 cucharadas soperas, crudos) y 8 g de semillas de chía (1 cucharada rasa).",
+   "Añade 125 g de yogur natural (1 yogur) y 100 g de leche semidesnatada (medio vaso); mezcla con una cuchara.",
+   "Incorpora 60 g de frutos rojos congelados (un puñado) sin descongelar.",
+   "Cierra y guarda en la nevera mínimo 6 horas, o toda la noche.",
+   "Remueve por la mañana y come frío."
+  ],
+  "consejo": "Si por la mañana está muy espeso, añade un chorrito de leche.",
+  "pesos": "crudo"
+ },
+ "Tortilla de claras con queso y pavo": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "media",
+  "pasos": [
+   "Bate 200 g de clara de huevo (unas 6 claras) con una pizca de sal.",
+   "Calienta 3 g de aceite de oliva en sartén antiadherente de 20-22 cm a fuego medio.",
+   "Vierte las claras y cuaja 2-3 minutos sin remover hasta que los bordes se levanten.",
+   "Reparte 40 g de pavo en lonchas y 40 g de queso fresco desmenuzado en una mitad.",
+   "Dobla la tortilla, cuece 1 minuto más y sirve."
+  ],
+  "consejo": "Con fuego medio-bajo no se pega ni se seca; las claras cuajan muy rápido.",
+  "pesos": "mixto"
+ },
+ "Tostada de queso fresco con fresas y miel": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta 50 g de pan integral (1-2 rebanadas) 2 minutos.",
+   "Extiende 50 g de queso fresco tipo Burgos (un triángulo grueso) sobre el pan.",
+   "Lava 80 g de fresas, quítales el rabito y lamínalas en rodajas finas.",
+   "Coloca las fresas sobre el queso y añade 8 g de miel (1 cucharadita rasa) en hilo."
+  ],
+  "consejo": "Las fresas más maduras necesitan menos miel.",
+  "pesos": "crudo"
+ },
+ "Gachas de avena con manzana y nueces": {
+  "raciones": 1,
+  "tiempo_min": 12,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava 100 g de manzana (1 manzana pequeña), quita el corazón y córtala en dados pequeños.",
+   "Pon 50 g de copos de avena (5 cucharadas soperas, crudos) y 200 g de bebida de avena (1 vaso) en un cazo.",
+   "Cuece a fuego medio-bajo 5-6 minutos removiendo, hasta que espese.",
+   "Añade la manzana y cuece 2 minutos más.",
+   "Sirve en un bol y pon por encima 12 g de nueces troceadas (3-4 nueces)."
+  ],
+  "consejo": "Si quieres textura más cremosa, tritura la avena unos segundos antes de cocer.",
+  "pesos": "crudo"
+ },
+ "Batido verde de espinacas y piña": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 250 g de bebida de almendra sin azúcar (1 vaso grande) en la batidora.",
+   "Añade 60 g de espinacas frescas (un puñado grande), ya lavadas y crudas.",
+   "Incorpora 100 g de piña pelada (2 rodajas) y 80 g de plátano (1 plátano pequeño).",
+   "Tritura 45 segundos hasta que no queden trocitos verdes.",
+   "Sirve frío."
+  ],
+  "consejo": "Usa fruta congelada o unos hielos si quieres que quede bien frío.",
+  "pesos": "crudo"
+ },
+ "Pollo al limón con patatas": {
+  "raciones": 1,
+  "tiempo_min": 50,
+  "dificultad": "media",
+  "pasos": [
+   "Mezcla 20 g de zumo de limón (medio limón), 4 g de ajo (1 diente) picado, 8 g de aceite de oliva y sal.",
+   "Marina 170 g de pechuga de pollo cruda (1 filete grueso) en esa mezcla 15 minutos.",
+   "Mientras, precalienta el horno a 200 °C y pela 200 g de patata cruda (1 patata mediana), cortada en rodajas de 4 mm.",
+   "Pon las patatas en una bandeja, apoya el pollo encima y hornea 35 minutos a 200 °C.",
+   "Da la vuelta al pollo a los 20 minutos; comprueba que no queden partes rosas por dentro."
+  ],
+  "consejo": "Corta el filete en dos si es muy grueso para que se haga por igual en el mismo tiempo que las patatas.",
+  "pesos": "crudo"
+ },
+ "Espaguetis con gambas y ajo": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Hierve 1 litro de agua con sal y cuece 80 g de espaguetis, pesados en crudo, 9-10 minutos; escúrrelos guardando un cacillo del agua.",
+   "Mientras, lamina 6 g de ajo (2 dientes) y dóralo en sartén con 10 g de aceite de oliva a fuego medio-bajo 1 minuto sin que se queme.",
+   "Sube a fuego medio-alto, añade 120 g de gambas peladas y saltea 3 minutos hasta que estén rosadas.",
+   "Mezcla los espaguetis en la sartén con un chorrito del agua de cocción y salta 1 minuto."
+  ],
+  "consejo": "El texto original habla de pasta cocida, pero los 80 g son en crudo: pésala antes de cocer.",
+  "pesos": "mixto"
+ },
+ "Arroz integral con salmón y espárragos": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Cuece 70 g de arroz integral, pesado en crudo (7 cucharadas soperas), en agua con sal 30-35 minutos a fuego medio; escurre.",
+   "Lava 120 g de espárragos y quita la parte dura de la base.",
+   "Calienta 5 g de aceite de oliva en plancha o sartén a fuego medio-alto.",
+   "Haz el salmón (150 g, 1 lomo) 4 minutos por el lado de la piel y 3 por el otro; dora los espárragos 4 minutos a la vez.",
+   "Sirve el salmón y los espárragos sobre el arroz."
+  ],
+  "consejo": "El texto dice arroz cocido, pero los 70 g son crudo: pésalo seco antes de cocer.",
+  "pesos": "crudo"
+ },
+ "Estofado de garbanzos con ternera": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "media",
+  "pasos": [
+   "Corta 120 g de ternera magra cruda en dados de 2 cm y sazona; pela 60 g de zanahoria (1 pequeña) en rodajas y pica 40 g de cebolla (media pequeña).",
+   "Calienta 8 g de aceite de oliva en cazuela a fuego fuerte y sella la ternera 3 minutos hasta que dore; retírala.",
+   "Baja a fuego medio y rehoga la cebolla y la zanahoria 5 minutos.",
+   "Añade 60 g de tomate triturado, la ternera, 200 g de garbanzos ya cocidos (un bote escurrido) y agua hasta cubrir casi todo.",
+   "Tapa y cuece a fuego bajo 25 minutos; rectifica de sal."
+  ],
+  "consejo": "Los garbanzos pesan cocidos y la ternera cruda; añade los garbanzos al final solo para calentarlos.",
+  "pesos": "mixto"
+ },
+ "Pasta fría con pollo y verduras": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Hierve agua con sal y cuece 70 g de pasta, pesada en cruda, el tiempo del paquete; escurre y enfría bajo el grifo.",
+   "Sazona 130 g de pechuga de pollo cruda y plánchala a fuego medio-alto 4 minutos por lado; deja templar y córtala en dados.",
+   "Corta 100 g de tomate y 60 g de pepino en dados pequeños.",
+   "Mezcla todo en un bol con 40 g de maíz de lata escurrido (ya cocido) y 8 g de aceite de oliva.",
+   "Enfría 10 minutos en la nevera antes de comer."
+  ],
+  "consejo": "Enfriar la pasta con agua corta la cocción y evita que se pegue.",
+  "pesos": "mixto"
+ },
+ "Burrito de ternera y alubias": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "media",
+  "pasos": [
+   "Pica 30 g de cebolla y corta 60 g de pimiento rojo en tiras finas.",
+   "Saltea 100 g de ternera magra cruda en tiras en sartén antiadherente a fuego medio-alto 4 minutos; añade la cebolla y el pimiento y sigue 4 minutos.",
+   "Añade 80 g de alubias ya cocidas (de bote, escurridas) y calienta 2 minutos.",
+   "Calienta 80 g de tortilla de trigo (1 tortilla grande) 20 segundos por lado.",
+   "Rellena, espolvorea 15 g de queso rallado, dobla los lados y enrolla.",
+   "Dora el burrito 1-2 minutos por cada lado en la sartén seca, a fuego medio."
+  ],
+  "consejo": "Dobla primero los extremos y luego enrolla; así no se escapa el relleno al dorar.",
+  "pesos": "mixto"
+ },
+ "Lubina al horno con verduras": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Precalienta el horno a 190 °C.",
+   "Corta 120 g de calabacín, 80 g de pimiento rojo y 120 g de patata cruda en rodajas finas de 4 mm.",
+   "Extiende las verduras en una bandeja, añade 8 g de aceite de oliva y sal, y hornea 10 minutos a 190 °C para empezar.",
+   "Coloca encima 220 g de lubina cruda (1 pieza o 2 lomos), sazona y hornea 25 minutos más.",
+   "Comprueba que la carne se separe fácilmente con el tenedor."
+  ],
+  "consejo": "Si la lubina lleva espina y cabeza, el peso comestible será menor; pesa ya limpia.",
+  "pesos": "crudo"
+ },
+ "Cuscús de pollo con pasas y almendras": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon 70 g de cuscús seco (unas 7 cucharadas soperas) en un bol con sal y cúbrelo con agua hirviendo, unos 70 ml; tapa 5 minutos y suelta los granos con un tenedor.",
+   "Corta 80 g de calabacín en dados y 140 g de pechuga de pollo cruda en dados de 2 cm.",
+   "Calienta 6 g de aceite de oliva en sartén a fuego medio-alto y saltea el pollo 5 minutos hasta que esté bien hecho.",
+   "Añade el calabacín y saltea 3 minutos.",
+   "Mezcla con el cuscús, 15 g de pasas y 10 g de almendras troceadas."
+  ],
+  "consejo": "La proporción 1:1 de agua y cuscús es lo que evita que quede pastoso.",
+  "pesos": "crudo"
+ },
+ "Tortilla de calabacín y cebolla": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pica la cebolla (50 g, crudo) en daditos y el calabacín (200 g, crudo, medio calabacín mediano) en cubitos pequeños.",
+   "Calienta el aceite de oliva (12 g, 1 cucharada) en una sartén antiadherente a fuego medio.",
+   "Pocha la cebolla 3 minutos y añade el calabacín con una pizca de sal; cocina tapado 8-10 minutos a fuego medio-bajo, removiendo, hasta que esté blando.",
+   "Bate los huevos (180 g, unos 3 huevos M) en un bol y mezcla con las verduras escurridas.",
+   "Vuelve a la sartén a fuego medio y cuaja 3 minutos; dale la vuelta con un plato y cuaja otros 2 minutos por el otro lado."
+  ],
+  "consejo": "Escurre bien las verduras antes de mezclarlas con el huevo para que la tortilla no quede aguada.",
+  "pesos": "crudo"
+ },
+ "Bol de arroz con salmón y aguacate": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el arroz blanco (70 g, peso en crudo, unas 5 cucharadas soperas) en agua con sal a fuego medio 15-18 minutos; escurre y deja templar. Una vez cocido pesará bastante más: los 70 g son siempre en seco.",
+   "Mientras tanto, corta el pepino (60 g) en medias lunas y el aguacate (60 g, un tercio de aguacate) en láminas.",
+   "Calienta una plancha o sartén a fuego fuerte con unas gotas de aceite y haz el salmón (120 g, crudo) 3-4 minutos por el lado de la piel y 2 minutos por el otro, hasta que esté opaco.",
+   "Monta el bol: arroz en la base, salmón desmigado o en trozos, aguacate y pepino.",
+   "Termina con la salsa de soja (10 g, 2 cucharaditas) y las semillas de sésamo (5 g, 1 cucharadita)."
+  ],
+  "consejo": "Pesa el arroz en seco antes de cocerlo; si lo pesas ya cocido te saldrá una ración mucho menor de la prevista.",
+  "pesos": "mixto"
+ },
+ "Crema de brócoli con picatostes": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Trocea el brócoli (250 g, crudo) en ramilletes, pela la patata (80 g, cruda, una patata pequeña) y córtala en dados, y pica la cebolla (40 g).",
+   "Rehoga la cebolla con la mitad del aceite (3 g) en una olla a fuego medio 3 minutos.",
+   "Añade patata y brócoli, cubre justo con agua (unos 300 ml) y sal; cuece tapado a fuego medio 15 minutos hasta que la patata esté tierna.",
+   "Tritura con la batidora hasta obtener una crema fina, añadiendo más agua si hace falta.",
+   "Corta el pan integral (30 g, una rebanada) en dados, rocíalo con el resto del aceite (3 g) y tuéstalo en sartén seca a fuego medio 3-4 minutos o en horno a 180 °C 6 minutos. Sírvelo sobre la crema."
+  ],
+  "consejo": "No pases de 15 minutos de cocción para que el brócoli conserve el color verde.",
+  "pesos": "crudo"
+ },
+ "Pavo con champiñones al ajillo": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta la pechuga de pavo (170 g, cruda) en tiras o dados y sazónala con sal y pimienta.",
+   "Lamina el ajo (6 g, 2 dientes) y limpia y lamina los champiñones (150 g, crudos).",
+   "Calienta el aceite de oliva (8 g, 1 cucharada) en una sartén a fuego medio-alto y dora el pavo 4-5 minutos, removiendo, hasta que no quede rosa; retíralo.",
+   "En la misma sartén a fuego medio, dora el ajo 30 segundos y añade los champiñones; saltéalos 5 minutos hasta que suelten el agua y se doren.",
+   "Devuelve el pavo, mezcla 1 minuto y sirve de inmediato."
+  ],
+  "consejo": "No amontones los champiñones en la sartén: si hace falta, hazlos en dos tandas para que se doren en vez de cocerse.",
+  "pesos": "crudo"
+ },
+ "Tostas de atún y aguacate": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta el pan integral (80 g, unas 2 rebanadas) en el tostador o en sartén seca a fuego medio 2 minutos por lado.",
+   "Aplasta el aguacate (50 g, un tercio de aguacate) con un tenedor y una pizca de sal.",
+   "Escurre bien el atún al natural (56 g, ya escurrido, una lata pequeña) y desmígalo.",
+   "Corta el tomate (50 g) en rodajas finas.",
+   "Reparte el aguacate sobre las tostas, añade el tomate y remata con el atún."
+  ],
+  "consejo": "Unas gotas de limón en el aguacate evitan que se oscurezca si no lo comes enseguida.",
+  "pesos": "mixto"
+ },
+ "Revuelto de champiñones y jamón": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina los champiñones (120 g, crudos) y corta el jamón serrano (25 g) en tiras.",
+   "Calienta el aceite de oliva (5 g, 1 cucharadita) en una sartén antiadherente a fuego medio-alto y saltea los champiñones 5 minutos hasta que se doren y pierdan el agua.",
+   "Añade el jamón y saltea 30 segundos.",
+   "Bate los huevos (120 g, unos 2 huevos M) con una pizca de sal y vierte sobre la sartén a fuego bajo.",
+   "Remueve sin parar 1-2 minutos hasta que cuaje en grumos jugosos y retira del fuego."
+  ],
+  "consejo": "Sala poco: el jamón ya aporta bastante sal.",
+  "pesos": "crudo"
+ },
+ "Ensalada de rúcula, feta y nueces": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava y seca bien la rúcula (60 g, dos puñados grandes) y ponla en un bol.",
+   "Corta el tomate (80 g) en gajos y añádelo.",
+   "Desmenuza el queso feta (40 g) en dados por encima.",
+   "Trocea las nueces (15 g, unas 4-5 nueces) y, si quieres, tuéstalas 2 minutos en sartén seca a fuego medio.",
+   "Aliña con el aceite de oliva (8 g, 1 cucharada) y el vinagre balsámico (8 g, 2 cucharaditas) justo antes de comer."
+  ],
+  "consejo": "El feta ya es salado: prueba antes de añadir sal.",
+  "pesos": "crudo"
+ },
+ "Calamares a la plancha con ensalada": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Seca bien los calamares (200 g, limpios y crudos) con papel de cocina y córtalos en anillas o déjalos enteros con cortes en rejilla.",
+   "Calienta una plancha o sartén a fuego fuerte con la mitad del aceite de oliva (4 g) hasta que humee ligeramente.",
+   "Haz los calamares 2-3 minutos por lado, sin moverlos, hasta que estén dorados; no más para que no queden gomosos. Sala al final.",
+   "Corta el tomate (60 g) y mézclalo con la ensalada mixta de bolsa (80 g).",
+   "Aliña la ensalada con el resto del aceite (4 g) y sirve los calamares con el zumo de limón (10 g, el zumo de un cuarto de limón) por encima."
+  ],
+  "consejo": "Plancha muy caliente y poco tiempo: es lo que evita que los calamares se pongan duros.",
+  "pesos": "crudo"
+ },
+ "Sopa de calabaza y zanahoria": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela y trocea la calabaza (200 g, cruda), la zanahoria (100 g, una zanahoria grande) y pica la cebolla (40 g).",
+   "Rehoga la cebolla con el aceite de oliva (6 g, media cucharada) en una olla a fuego medio 3 minutos.",
+   "Añade calabaza y zanahoria, cubre con agua (unos 350 ml) y sal; cuece tapado a fuego medio 20 minutos hasta que estén blandas.",
+   "Tritura con la batidora hasta que quede lisa.",
+   "Añade la nata para cocinar (20 g, 1 cucharada sopera), calienta 1 minuto sin hervir y sirve."
+  ],
+  "consejo": "Si queda muy espesa, aclara con un poco de agua caliente en vez de caldo para no añadir sal de más.",
+  "pesos": "crudo"
+ },
+ "Tortilla de atún y pimiento": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta el pimiento verde (80 g, medio pimiento) en dados pequeños.",
+   "Calienta el aceite de oliva (5 g, 1 cucharadita) en una sartén antiadherente a fuego medio y saltea el pimiento 5 minutos hasta que esté blando.",
+   "Escurre el atún al natural (56 g, ya escurrido) y añádelo al pimiento, mezclando 1 minuto.",
+   "Bate los huevos (150 g, unos 3 huevos M) con sal y viértelos en la sartén a fuego medio; cuaja 2-3 minutos.",
+   "Dale la vuelta con ayuda de un plato y cuaja 1-2 minutos más por el otro lado."
+  ],
+  "consejo": "Deja la tortilla algo jugosa por dentro: con el calor residual acaba de cuajar.",
+  "pesos": "mixto"
+ },
+ "Yogur con crema de cacahuete y plátano": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon el yogur natural (125 g, un envase) en un bol.",
+   "Pela el plátano (80 g, unos dos tercios de plátano mediano) y córtalo en rodajas.",
+   "Reparte las rodajas sobre el yogur.",
+   "Añade la crema de cacahuete (12 g, 1 cucharada rasa), mejor si la templas 10 segundos en el microondas para que caiga en hilo."
+  ],
+  "consejo": "Usa crema de cacahuete 100 % cacahuete, sin azúcar ni aceite de palma añadidos.",
+  "pesos": "crudo"
+ },
+ "Tostada de aguacate y pavo": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta el pan integral (40 g, una rebanada grande) 2-3 minutos en el tostador o en sartén seca a fuego medio.",
+   "Aplasta el aguacate (50 g, un tercio de aguacate) con un tenedor y una pizca de sal.",
+   "Unta el aguacate sobre la tostada.",
+   "Coloca encima las lonchas de pavo (40 g, 2-3 lonchas) y termina con pimienta."
+  ],
+  "consejo": "Unas gotas de limón o un poco de pimentón dulce suben el sabor sin añadir calorías relevantes.",
+  "pesos": "mixto"
+ },
+ "Queso fresco con nueces y miel": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon el queso fresco batido 0 % (150 g, un envase grande) en un bol.",
+   "Trocea las nueces (12 g, 3-4 nueces) con un cuchillo.",
+   "Espolvorea las nueces sobre el queso.",
+   "Termina con la miel (8 g, 1 cucharadita colmada) en hilo."
+  ],
+  "consejo": "Si tuestas las nueces 2 minutos en sartén seca a fuego medio, ganan mucho sabor.",
+  "pesos": "crudo"
+ },
+ "Pera con queso fresco": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava la pera (150 g, una pera pequeña con piel) y quita el corazón.",
+   "Córtala en gajos.",
+   "Corta el queso fresco tipo Burgos (50 g, una porción gruesa) en dados o lonchas.",
+   "Sírvelos juntos en un plato, alternando gajo y trozo de queso."
+  ],
+  "consejo": "Una pera algo madura pero firme se corta mejor y no se oxida tan rápido.",
+  "pesos": "crudo"
+ },
+ "Yogur con cacao y frutos rojos": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Saca los frutos rojos congelados (60 g, un puñado) y descongélalos 5 minutos a temperatura ambiente o 30 segundos en el microondas.",
+   "Mezcla el yogur griego natural (125 g, un envase) con el cacao puro en polvo (5 g, 1 cucharadita colmada) hasta que no queden grumos.",
+   "Pasa la mezcla a un bol y añade los frutos rojos con su jugo.",
+   "Termina con la miel (8 g, 1 cucharadita colmada) en hilo."
+  ],
+  "consejo": "Con cacao puro el yogur queda amargo: prueba antes de añadir toda la miel.",
+  "pesos": "crudo"
+ },
+ "Manzana asada con canela y miel": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 180 °C con calor arriba y abajo.",
+   "Lava la manzana (200 g, una manzana mediana con piel, cruda), quítale el corazón y ábrela por la mitad.",
+   "Colócala con la parte cortada hacia arriba en una fuente, reparte la miel (10 g, 2 cucharaditas) y espolvorea canela al gusto (no suma gramos relevantes).",
+   "Trocea las nueces (10 g, 2-3 nueces) y ponlas en el hueco.",
+   "Hornea 25 minutos a 180 °C hasta que esté tierna al pincharla y deja templar 5 minutos."
+  ],
+  "consejo": "Echa 2 cucharadas de agua en la fuente para que no se queme el jugo de la miel.",
+  "pesos": "crudo"
+ },
+ "Tarta de queso fresco ligera": {
+  "raciones": 1,
+  "tiempo_min": 45,
+  "dificultad": "media",
+  "pasos": [
+   "Precalienta el horno a 170 °C con calor arriba y abajo y forra un molde pequeño (o un cuenco apto para horno, de unos 12 cm) con papel de horno.",
+   "En un bol bate el huevo (60 g, un huevo M) con la miel (20 g, 1 cucharada) hasta que quede espumoso.",
+   "Añade el queso fresco batido 0 % (200 g) y el yogur griego natural (100 g) y mezcla hasta tener una crema lisa.",
+   "Incorpora la maicena (10 g, 1 cucharada rasa) tamizada y mezcla sin grumos.",
+   "Vierte en el molde y hornea 30 minutos a 170 °C, hasta que los bordes estén firmes y el centro tiemble un poco.",
+   "Deja enfriar a temperatura ambiente y refrigera al menos 2 horas antes de desmoldar."
+  ],
+  "consejo": "Los ingredientes a temperatura ambiente se mezclan mejor y evitan grietas en la superficie.",
+  "pesos": "crudo"
+ },
+ "Pre-entreno: tortitas de arroz con miel y plátano": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela el plátano (100 g, uno pequeño o la mitad de uno grande) y córtalo en rodajas.",
+   "Coloca las tortitas de arroz (27 g, unas 3 tortitas) en un plato.",
+   "Reparte las rodajas de plátano sobre las tortitas.",
+   "Termina con la miel (12 g, 1 cucharada rasa) en hilo.",
+   "Tómalo una hora antes de entrenar."
+  ],
+  "consejo": "Si tienes el estómago sensible, prueba esta combinación en un entreno suave antes de usarla en un día importante.",
+  "pesos": "crudo"
+ },
+ "Post-entreno: tortilla de claras y arroz": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el arroz blanco (70 g, peso en crudo, unas 5 cucharadas soperas) en agua con sal a fuego medio 15-18 minutos y escúrrelo. El texto original habla de arroz cocido, pero los 70 g corresponden al arroz en seco.",
+   "Corta el tomate (80 g) en dados y aliña con sal.",
+   "Bate las claras (250 g, unas 7-8 claras) con una pizca de sal y pimienta.",
+   "Calienta el aceite de oliva (5 g, 1 cucharadita) en una sartén antiadherente a fuego medio, vierte las claras y cuaja 2 minutos por lado.",
+   "Sirve la tortilla con el arroz cocido y el tomate al lado."
+  ],
+  "consejo": "Las claras cuajan rápido: baja el fuego si se secan o se pegan.",
+  "pesos": "mixto"
+ },
+ "Pulpo con cachelos y pimiento verde": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela la patata (peso en crudo) y córtala en rodajas gruesas.",
+   "Cuécela en agua con sal a fuego medio 15-20 minutos hasta que esté tierna.",
+   "Asa el pimiento verde en sartén a fuego fuerte 5 minutos, dándole la vuelta.",
+   "Corta el pulpo cocido (peso ya cocido) en rodajas y caliéntalo 2 minutos en sartén.",
+   "Monta sobre las patatas escurridas con el pimiento y el aceite en crudo."
+  ],
+  "consejo": "Calienta el pulpo solo un par de minutos para que no se ponga gomoso.",
+  "pesos": "mixto"
+ },
+ "Caldo de alubias con repollo y jamón": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta el repollo en tiras finas y la patata (cruda) en dados.",
+   "Pon 400 ml de agua a hervir con el jamón troceado.",
+   "Añade la patata y el repollo y cuece a fuego medio 15 minutos.",
+   "Incorpora las alubias (peso ya cocidas) y cuece 5 minutos más a fuego bajo.",
+   "Rectifica de sal con cuidado, el jamón ya aporta."
+  ],
+  "consejo": "Chafa unas cuantas alubias contra la pared de la olla para espesar el caldo.",
+  "pesos": "mixto"
+ },
+ "Mejillones al vapor con arroz": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el arroz (peso en crudo) en agua con sal 12 minutos a fuego medio y escúrrelo.",
+   "Dora el ajo laminado en el aceite a fuego bajo 1 minuto.",
+   "Añade el tomate triturado y cocina 5 minutos a fuego medio.",
+   "Incorpora los mejillones (peso ya cocidos) y calienta 3 minutos.",
+   "Sirve sobre el arroz."
+  ],
+  "consejo": "Si compras mejillones frescos, ábrelos al vapor y pésalos ya cocidos.",
+  "pesos": "mixto"
+ },
+ "Merluza en salsa verde con guisantes": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "media",
+  "pasos": [
+   "Cuece la patata en rodajas (peso en crudo) 12 minutos en agua con sal y resérvala.",
+   "Dora el ajo picado en el aceite a fuego bajo 1 minuto.",
+   "Añade 100 ml del agua de cocer y los guisantes y hierve 4 minutos.",
+   "Coloca la merluza salpimentada y cuece tapada a fuego suave 5-6 minutos, sin removerla.",
+   "Añade la patata, perejil picado y sirve."
+  ],
+  "consejo": "Mueve la cazuela en círculos en vez de remover para ligar la salsa sin romper el pescado.",
+  "pesos": "crudo"
+ },
+ "Lentejas con calabaza y huevo cocido": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el huevo 10 minutos en agua hirviendo, enfría y pela.",
+   "Pocha la cebolla picada en el aceite a fuego medio 5 minutos.",
+   "Añade la calabaza en dados (peso en crudo) y rehoga 3 minutos.",
+   "Agrega las lentejas (peso ya cocidas) y 150 ml de agua; cuece a fuego bajo 12 minutos.",
+   "Sirve con el huevo cortado por encima."
+  ],
+  "consejo": "Un chorrito de vinagre al final despierta el sabor de las lentejas.",
+  "pesos": "mixto"
+ },
+ "Pechuga rellena de espinacas y queso fresco": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "media",
+  "pasos": [
+   "Abre la pechuga en libro con un cuchillo y salpimienta.",
+   "Saltea las espinacas 2 minutos en sartén a fuego fuerte y escúrrelas bien.",
+   "Rellena con espinacas y queso desmenuzado, cierra y sujeta con palillos.",
+   "Dora en el aceite a fuego medio 5 minutos por lado, tapada los últimos 4.",
+   "Sirve con el tomate en rodajas aliñado."
+  ],
+  "consejo": "Deja reposar 3 minutos antes de cortar para que no se escape el jugo.",
+  "pesos": "crudo"
+ },
+ "Bacalao con garbanzos y espinacas": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina el ajo y dóralo en el aceite a fuego bajo 1 minuto.",
+   "Añade las espinacas y saltea 2 minutos a fuego medio.",
+   "Incorpora los garbanzos (peso ya cocidos) y 80 ml de agua; cuece 4 minutos.",
+   "Coloca el bacalao (peso en crudo) salpimentado encima, tapa y cuece 6 minutos a fuego medio-bajo.",
+   "Sirve enseguida."
+  ],
+  "consejo": "Si el bacalao es congelado, descongélalo en la nevera la noche anterior.",
+  "pesos": "mixto"
+ },
+ "Calamares con arroz y pimiento": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "media",
+  "pasos": [
+   "Corta el calamar en anillas y sécalo con papel de cocina.",
+   "Cuece el arroz (peso en crudo) 12 minutos en agua con sal y escúrrelo.",
+   "Saltea el pimiento en tiras con el aceite a fuego medio 5 minutos.",
+   "Sube a fuego fuerte, añade los calamares y saltea 3 minutos.",
+   "Añade el tomate, cuece 2 minutos y sirve con el arroz."
+  ],
+  "consejo": "Calamar bien seco y fuego fuerte: si no, suelta agua y se cuece en vez de dorarse.",
+  "pesos": "crudo"
+ },
+ "Sardinas con patata y pimientos asados": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece la patata entera (peso en crudo) 20 minutos a fuego medio; pela y corta en rodajas.",
+   "Asa el pimiento en horno a 200 grados 25 minutos, pela y corta en tiras.",
+   "Pica la cebolleta fina.",
+   "Monta las patatas con el pimiento y la cebolleta.",
+   "Coloca las sardinas escurridas encima y aliña con pimienta."
+  ],
+  "consejo": "Escurre bien las sardinas para controlar el aceite del plato.",
+  "pesos": "mixto"
+ },
+ "Solomillo de cerdo con coliflor y batata": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 grados.",
+   "Corta la batata en dados y la coliflor en ramilletes; mézclalas con la mitad del aceite.",
+   "Hornea 25 minutos, removiendo a mitad.",
+   "Corta el solomillo en medallones y dóralo en sartén con el resto del aceite a fuego fuerte 3 minutos por lado.",
+   "Sirve junto a las verduras asadas."
+  ],
+  "consejo": "No lo pases de cocción: en el centro debe quedar apenas rosado y jugoso.",
+  "pesos": "crudo"
+ },
+ "Alubias con gambas y puerro": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta el puerro en rodajas finas y pocha en el aceite a fuego medio 6 minutos.",
+   "Añade el ajo laminado 30 segundos.",
+   "Incorpora las alubias (peso ya cocidas) y 100 ml de agua; cuece 6 minutos a fuego bajo.",
+   "Añade las gambas peladas (peso en crudo) y cuece 3 minutos hasta que se pongan rosadas.",
+   "Sirve caliente."
+  ],
+  "consejo": "Las gambas van al final: más de 3 minutos y quedan duras.",
+  "pesos": "mixto"
+ },
+ "Salmón con quinoa y brócoli": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava la quinoa (peso en crudo) y cuécela 12 minutos con doble de agua y sal a fuego medio; deja reposar tapada.",
+   "Cuece el brócoli al vapor 5 minutos.",
+   "Calienta una sartén antiadherente a fuego medio-alto.",
+   "Haz el salmón 4 minutos por el lado de la piel y 2 por el otro.",
+   "Sirve con el limón por encima."
+  ],
+  "consejo": "Deja la piel hasta el final: se queda crujiente y protege la carne.",
+  "pesos": "crudo"
+ },
+ "Pisto con huevos y atún": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta calabacín y pimiento en dados pequeños.",
+   "Sofríelos en el aceite a fuego medio 10 minutos.",
+   "Añade el tomate y cocina 8 minutos más hasta que espese.",
+   "Mezcla el atún escurrido (lata) y haz dos huecos para los huevos.",
+   "Cascar los huevos, tapa y cuece 4-5 minutos a fuego bajo hasta que cuaje la clara."
+  ],
+  "consejo": "Para yema líquida, apaga el fuego en cuanto la clara pierda lo transparente.",
+  "pesos": "mixto"
+ },
+ "Dorada con patata panadera y tomate": {
+  "raciones": 1,
+  "tiempo_min": 50,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 190 grados.",
+   "Corta patata, cebolla y tomate en rodajas finas y colócalas en una bandeja con el aceite y sal.",
+   "Hornea 20 minutos.",
+   "Coloca la dorada limpia encima y hornea 18-20 minutos más.",
+   "Sirve con las verduras."
+  ],
+  "consejo": "Pide en la pescadería que la limpien y quiten las espinas grandes.",
+  "pesos": "crudo"
+ },
+ "Pavo guisado con garbanzos y zanahoria": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta el pavo en dados y salpimienta.",
+   "Dóralo en el aceite a fuego fuerte 3 minutos y retíralo.",
+   "Pocha la cebolla y la zanahoria en dados 6 minutos a fuego medio.",
+   "Devuelve el pavo, añade los garbanzos (peso ya cocidos) y 150 ml de agua.",
+   "Cuece tapado a fuego bajo 15 minutos."
+  ],
+  "consejo": "Con una pizca de pimentón en el sofrito gana mucho sabor.",
+  "pesos": "mixto"
+ },
+ "Tortilla de espinacas y salmón ahumado": {
+  "raciones": 1,
+  "tiempo_min": 12,
+  "dificultad": "fácil",
+  "pasos": [
+   "Saltea las espinacas 2 minutos en el aceite a fuego medio y escúrrelas.",
+   "Bate los huevos con una pizca de sal.",
+   "Vierte en la sartén a fuego medio-bajo y añade las espinacas.",
+   "Cuaja 2-3 minutos, dobla y cocina 1 minuto más.",
+   "Sirve con el salmón en tiras por encima."
+  ],
+  "consejo": "El salmón se añade en frío para que no se seque.",
+  "pesos": "crudo"
+ },
+ "Bol de skyr con kiwi y almendras": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela el kiwi y córtalo en dados.",
+   "Pon el skyr en un bol.",
+   "Añade los copos de avena (crudos).",
+   "Pica las almendras y espárcelas.",
+   "Coloca el kiwi encima y sirve."
+  ],
+  "consejo": "Tuesta las almendras 2 minutos en sartén seca a fuego medio y saben más.",
+  "pesos": "crudo"
+ },
+ "Tostada de pan integral con requesón, tomate y huevo": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el huevo 10 minutos y pélalo.",
+   "Tuesta el pan.",
+   "Ralla el tomate y mézclalo con el aceite y sal.",
+   "Unta el requesón sobre el pan.",
+   "Cubre con el tomate y el huevo en rodajas."
+  ],
+  "consejo": "Cuece varios huevos el domingo y tendrás el desayuno listo toda la semana.",
+  "pesos": "crudo"
+ },
+ "Revuelto de espárragos y pavo con pan integral": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta los espárragos en trozos de 2 cm.",
+   "Saltéalos en el aceite a fuego medio 4 minutos.",
+   "Añade el pavo en tiras 1 minuto.",
+   "Vierte los huevos batidos y remueve a fuego bajo 1-2 minutos.",
+   "Sirve con el pan tostado."
+  ],
+  "consejo": "Retíralo del fuego cuando aún esté cremoso; sigue cuajando en el plato.",
+  "pesos": "crudo"
+ },
+ "Gachas de avena con proteína y arándanos": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon los copos de avena (crudos) y la leche en un cazo.",
+   "Cuece a fuego medio 5 minutos removiendo.",
+   "Retira del fuego y deja templar 1 minuto.",
+   "Mezcla la proteína con un poco de leche aparte y añádela removiendo.",
+   "Sirve con los arándanos."
+  ],
+  "consejo": "No añadas la whey con el cazo hirviendo o se hace grumos.",
+  "pesos": "crudo"
+ },
+ "Tostada de atún, tomate y huevo duro": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el huevo 10 minutos, enfría y pela.",
+   "Tuesta el pan.",
+   "Ralla el tomate y extiéndelo sobre el pan.",
+   "Reparte el atún escurrido (lata).",
+   "Corta el huevo en rodajas y colócalo encima."
+  ],
+  "consejo": "Una pizca de pimentón y pimienta lo mejora sin añadir calorías.",
+  "pesos": "mixto"
+ },
+ "Yogur griego con pera, chía y nueces": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava la pera y córtala en dados con piel.",
+   "Pon el yogur en un bol.",
+   "Añade la pera.",
+   "Espolvorea la chía y las nueces troceadas.",
+   "Déjalo 5 minutos en reposo para que la chía se hidrate."
+  ],
+  "consejo": "Prepáralo la noche anterior y la chía queda más suave.",
+  "pesos": "crudo"
+ },
+ "Tortitas de arroz con queso fresco y salmón ahumado": {
+  "raciones": 1,
+  "tiempo_min": 7,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta el pepino en rodajas finas.",
+   "Desmenuza el queso fresco con un tenedor.",
+   "Unta las tortitas con el queso.",
+   "Coloca encima el salmón ahumado.",
+   "Termina con el pepino y pimienta."
+  ],
+  "consejo": "Monta las tortitas justo antes de comer para que no se reblandezcan.",
+  "pesos": "crudo"
+ },
+ "Batido de kéfir, fresas y avena con proteína": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava las fresas y quita el rabito.",
+   "Pon el kéfir en el vaso de la batidora.",
+   "Añade las fresas, la avena (cruda) y la proteína.",
+   "Tritura 1 minuto hasta que quede fino.",
+   "Sirve frío."
+  ],
+  "consejo": "Congela las fresas y saldrá un batido más espeso y frío.",
+  "pesos": "crudo"
+ },
+ "Tortilla de claras con champiñones y mozzarella": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina los champiñones y saltéalos en el aceite a fuego fuerte 4 minutos.",
+   "Bate las claras con el huevo y sal.",
+   "Vierte sobre los champiñones y cuaja a fuego medio-bajo 3 minutos.",
+   "Reparte la mozzarella y dobla la tortilla.",
+   "Cocina 1 minuto más tapada hasta que funda el queso."
+  ],
+  "consejo": "No salgues los champiñones hasta que se doren o soltarán agua.",
+  "pesos": "crudo"
+ },
+ "Merluza al horno con pimiento y cebolla": {
+  "raciones": 1,
+  "tiempo_min": 35,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 190 grados con calor arriba y abajo.",
+   "Corta el pimiento, la cebolla y el tomate en tiras finas y extiéndelos en una fuente con la mitad del aceite.",
+   "Hornea las verduras 15 minutos.",
+   "Coloca la merluza (peso en crudo) encima, salpimenta y reparte el resto del aceite.",
+   "Hornea otros 12 minutos hasta que el pescado se separe en lascas.",
+   "Sirve con el jugo de la fuente."
+  ],
+  "consejo": "Si la merluza es congelada, descongélala del todo y sécala para que no suelte agua.",
+  "pesos": "crudo"
+ },
+ "Pechuga con calabacín y champiñones salteados": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta la pechuga (peso en crudo) en dados y salpimenta.",
+   "Trocea el calabacín y lamina los champiñones; pica el ajo.",
+   "Calienta el aceite en sartén grande a fuego fuerte y dora el pollo 5 minutos.",
+   "Añade el ajo y las verduras y saltea 6 minutos a fuego medio-alto.",
+   "Rectifica de sal y sirve enseguida."
+  ],
+  "consejo": "No amontones la sartén: si hace falta, saltea en dos tandas para que dore y no hierva.",
+  "pesos": "crudo"
+ },
+ "Revuelto de huevos con gambas y espárragos": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta los espárragos en trozos de 3 cm, desechando la parte dura.",
+   "Saltéalos en el aceite 5 minutos a fuego medio-alto.",
+   "Añade las gambas (peso en crudo) y cocina 2 minutos.",
+   "Baja a fuego suave, bate los huevos con sal y viértelos.",
+   "Remueve 1-2 minutos hasta que cuajen pero queden jugosos."
+  ],
+  "consejo": "Retira del fuego cuando aún brille: el calor residual termina de cuajar el huevo.",
+  "pesos": "crudo"
+ },
+ "Lubina a la plancha con coliflor": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 grados.",
+   "Corta la coliflor en ramilletes, mézclala con la mitad del aceite y sal.",
+   "Hornéala 20 minutos, dándole la vuelta a mitad.",
+   "Calienta una plancha antiestante a fuego fuerte con el resto del aceite.",
+   "Cocina la lubina (peso en crudo) 3-4 minutos por el lado de la piel y 2 por el otro.",
+   "Riega con el zumo de limón y sirve con la coliflor."
+  ],
+  "consejo": "Deja la piel hacia abajo sin moverla hasta que se despegue sola: queda crujiente.",
+  "pesos": "crudo"
+ },
+ "Tortilla de claras con champiñones y jamón cocido": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lamina los champiñones y saltéalos en una sartén con el aceite a fuego fuerte 4 minutos.",
+   "Añade el jamón picado y mezcla 30 segundos.",
+   "Bate las claras con el huevo y una pizca de sal.",
+   "Vierte sobre la sartén a fuego medio-bajo.",
+   "Cuaja 3 minutos, dobla por la mitad y sirve."
+  ],
+  "consejo": "Usa sartén pequeña para que la tortilla quede más gruesa y jugosa.",
+  "pesos": "crudo"
+ },
+ "Pavo con calabaza al horno": {
+  "raciones": 1,
+  "tiempo_min": 40,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 200 grados.",
+   "Corta la calabaza en cuñas y la cebolla en gajos; mézclalas con la mitad del aceite y sal.",
+   "Hornea 20 minutos.",
+   "Mientras, marca el pavo (peso en crudo) en sartén con el resto del aceite 2 minutos por lado.",
+   "Añádelo a la bandeja y hornea 8 minutos más."
+  ],
+  "consejo": "No pases el pavo de punto: es magro y se seca enseguida.",
+  "pesos": "crudo"
+ },
+ "Sardinas con tomate y cebolleta sobre pan integral": {
+  "raciones": 1,
+  "tiempo_min": 10,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta el pan integral 2 minutos.",
+   "Pica el tomate y la cebolleta en dados y aliña con sal y el aceite.",
+   "Escurre bien las sardinas del aceite de la lata.",
+   "Monta el pan con la ensalada y las sardinas por encima."
+  ],
+  "consejo": "Deja reposar el tomate con la sal 5 minutos para que suelte jugo.",
+  "pesos": "crudo"
+ },
+ "Lentejas con verduras y huevo duro": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el huevo 10 minutos en agua hirviendo y enfríalo.",
+   "Pica el puerro y la zanahoria y sofríelos con el aceite 8 minutos a fuego medio.",
+   "Añade las lentejas (peso cocido, escurridas) y 100 ml de agua.",
+   "Cocina 6 minutos a fuego suave y sala.",
+   "Sirve con el huevo duro troceado por encima."
+  ],
+  "consejo": "Si sobran lentejas del puchero, este plato las aprovecha perfectamente.",
+  "pesos": "mixto"
+ },
+ "Calamares con judías verdes salteadas": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece las judías verdes 10 minutos en agua con sal y escúrrelas.",
+   "Corta los calamares (peso en crudo) en anillas y sécalos.",
+   "Calienta una sartén con el aceite a fuego fuerte y cocina los calamares 2-3 minutos.",
+   "Añade el ajo laminado y las judías y saltea 3 minutos.",
+   "Sirve al momento."
+  ],
+  "consejo": "Más de 4 minutos de cocción y los calamares se vuelven gomosos.",
+  "pesos": "crudo"
+ },
+ "Pulpo con patata a la gallega ligero": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela la patata (peso en crudo) y córtala en rodajas gruesas.",
+   "Cuécela 15 minutos en agua con sal hasta que esté tierna.",
+   "Corta el pulpo cocido en rodajas y caliéntalo 1 minuto en la sartén o el microondas.",
+   "Cuece o saltea el pimiento 3 minutos a fuego medio.",
+   "Dispón las patatas, el pulpo y el pimiento y aliña con el aceite y sal gorda."
+  ],
+  "consejo": "Aprovecha el agua de cocer la patata para calentar el pulpo unos segundos.",
+  "pesos": "mixto"
+ },
+ "Mejillones con alubias y tomate": {
+  "raciones": 1,
+  "tiempo_min": 20,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pica la cebolla y el ajo y sofríelos 5 minutos a fuego medio con una cucharadita del líquido de la lata o agua.",
+   "Añade el tomate triturado y cocina 5 minutos.",
+   "Incorpora las alubias (peso cocido, escurridas) y 50 ml de agua.",
+   "Cocina 4 minutos a fuego suave.",
+   "Añade los mejillones ya cocidos y calienta 2 minutos."
+  ],
+  "consejo": "Los mejillones solo necesitan calentarse; si cuecen de más, se endurecen.",
+  "pesos": "cocido"
+ },
+ "Yogur griego con fresas y nueces": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava y trocea las fresas.",
+   "Pon el yogur en un bol.",
+   "Añade las fresas por encima.",
+   "Termina con las nueces troceadas."
+  ],
+  "consejo": "Mide las nueces con balanza: son muy calóricas.",
+  "pesos": "crudo"
+ },
+ "Tostada integral con queso fresco y tomate": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Tuesta el pan 2 minutos.",
+   "Unta el queso fresco batido.",
+   "Corta el tomate en rodajas y colócalo encima.",
+   "Termina con el aceite y una pizca de sal."
+  ],
+  "consejo": "Si el queso está muy líquido, escúrrelo un minuto en un colador.",
+  "pesos": "crudo"
+ },
+ "Skyr con kiwi y almendras": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela el kiwi y córtalo en dados.",
+   "Pon el skyr en un bol.",
+   "Pica las almendras.",
+   "Añade el kiwi y las almendras por encima."
+  ],
+  "consejo": "Pica las almendras gruesas: más textura con menos cantidad.",
+  "pesos": "crudo"
+ },
+ "Tortitas de arroz con atún y pepino": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Escurre bien el atún y desmenúzalo con el zumo de limón.",
+   "Corta el pepino en rodajas finas.",
+   "Reparte el atún sobre las tortitas.",
+   "Cubre con el pepino y una pizca de sal."
+  ],
+  "consejo": "Prepáralas justo antes de comer para que la tortita no se ablande.",
+  "pesos": "crudo"
+ },
+ "Requesón con pera y nueces": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Lava la pera y córtala en dados con piel.",
+   "Pon el requesón en un bol.",
+   "Trocea las nueces.",
+   "Añade la pera y las nueces por encima."
+  ],
+  "consejo": "Una pera bien madura endulza lo suficiente sin añadir miel.",
+  "pesos": "crudo"
+ },
+ "Manzana al horno con requesón y miel": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 180 grados.",
+   "Descorazona la manzana sin atravesarla del todo.",
+   "Hornéala 25 minutos hasta que esté tierna.",
+   "Rellena el hueco con el requesón y riega con la miel."
+  ],
+  "consejo": "Pincha la piel con un tenedor para que no reviente al hornear.",
+  "pesos": "crudo"
+ },
+ "Mousse de skyr y cacao": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pon el skyr en un bol.",
+   "Tamiza el cacao por encima y añade la miel.",
+   "Bate con varillas 1 minuto hasta que quede homogéneo.",
+   "Enfría 15 minutos en la nevera antes de servir."
+  ],
+  "consejo": "Tamizar el cacao evita grumos.",
+  "pesos": "crudo"
+ },
+ "Macedonia de naranja y kiwi con yogur": {
+  "raciones": 1,
+  "tiempo_min": 5,
+  "dificultad": "fácil",
+  "pasos": [
+   "Pela la naranja a vivo y trocéala.",
+   "Pela el kiwi y córtalo en dados.",
+   "Mezcla la fruta en un bol.",
+   "Añade el yogur por encima y sirve."
+  ],
+  "consejo": "Guarda el jugo que suelte la naranja: se mezcla con el yogur y lo aligera.",
+  "pesos": "crudo"
+ },
+ "Plátano al horno con chocolate negro": {
+  "raciones": 1,
+  "tiempo_min": 15,
+  "dificultad": "fácil",
+  "pasos": [
+   "Precalienta el horno a 180 grados.",
+   "Abre el plátano con piel a lo largo sin partirlo.",
+   "Hornea 10 minutos.",
+   "Reparte el chocolate troceado dentro y hornea 2 minutos más hasta que se funda.",
+   "Sirve con el yogur natural al lado."
+  ],
+  "consejo": "Cuanto más maduro el plátano, más dulce sin azúcar añadido.",
+  "pesos": "crudo"
+ },
+ "Post-entreno: tortilla de claras con batata": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Corta la batata (peso en crudo) en dados y cuécela 12 minutos en agua o 5 minutos en microondas.",
+   "Saltea las espinacas 2 minutos en sartén antiadherente.",
+   "Bate las claras con el huevo y sal y viértelas.",
+   "Cuaja a fuego medio 3 minutos y dobla.",
+   "Sirve con la batata."
+  ],
+  "consejo": "Cocina la batata en tandas grandes y guárdala en la nevera para otros días.",
+  "pesos": "crudo"
+ },
+ "Pre-entreno: avena con plátano y proteína": {
+  "raciones": 1,
+  "tiempo_min": 8,
+  "dificultad": "fácil",
+  "pasos": [
+   "Calienta la leche con la avena 3 minutos a fuego medio removiendo.",
+   "Aparta del fuego y deja templar 1 minuto.",
+   "Mezcla la whey con un poco de leche templada y añádela.",
+   "Corta el plátano en rodajas y colócalo encima."
+  ],
+  "consejo": "Añade la whey fuera del fuego para que no se corte.",
+  "pesos": "crudo"
+ },
+ "Recuperación: bol de quinoa con pollo y aguacate": {
+  "raciones": 1,
+  "tiempo_min": 25,
+  "dificultad": "media",
+  "pasos": [
+   "Aclara la quinoa (peso en crudo) y cuécela 12 minutos en el doble de agua con sal.",
+   "Salpimenta el pollo (peso en crudo) y plánchalo 4 minutos por lado a fuego medio-alto.",
+   "Deja reposar el pollo 2 minutos y córtalo en tiras.",
+   "Trocea el tomate y el aguacate.",
+   "Monta el bol con la quinoa, el pollo, el tomate y el aguacate."
+  ],
+  "consejo": "Deja reposar la quinoa 5 minutos tapada tras cocer para que quede suelta.",
+  "pesos": "crudo"
+ },
+ "Post-entreno: salmón con arroz y brócoli": {
+  "raciones": 1,
+  "tiempo_min": 30,
+  "dificultad": "fácil",
+  "pasos": [
+   "Cuece el arroz (peso en crudo) 12 minutos en agua con sal y escúrrelo.",
+   "Cuece el brócoli al vapor 6 minutos.",
+   "Plancha el salmón (peso en crudo) 3 minutos por lado a fuego medio-alto.",
+   "Riega con el zumo de limón y sirve todo junto."
+  ],
+  "consejo": "El salmón se cocina mejor si lo sacas de la nevera 10 minutos antes.",
+  "pesos": "crudo"
+ }
+}

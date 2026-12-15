@@ -18,6 +18,7 @@ import pytesseract
 
 import dpp_config as config
 import dpp_db
+import dpp_photos
 import dpp_profile
 import dpp_validate as v
 from dpp_strava_legacy import (  # noqa: F401  (re-exported: dpp_strava_v018 and tests use legacy.<name>)
@@ -214,7 +215,12 @@ def favicon():
 
 @app.get("/api/state")
 def api_state():
-    return jsonify(build_state())
+    state = build_state()
+    for kind in ("foods", "templates"):  # photo_v = mtime of the stored photo (0 = none); also busts the cache
+        vers = dpp_photos.versions(kind)
+        for row in state.get(kind, []):
+            row["photo_v"] = vers.get(row.get("id"), 0)
+    return jsonify(state)
 
 
 def _food_payload(d: dict[str, Any]) -> dict[str, Any]:
@@ -244,10 +250,13 @@ def _food_payload(d: dict[str, Any]) -> dict[str, Any]:
 
 @app.post("/api/foods")
 def api_foods():
-    food = _food_payload(v.json_body())
+    d = v.json_body()
+    food = _food_payload(d)
     with con() as db:
         upsert_food(db, food)
         row = db.execute("SELECT id FROM foods WHERE name=?", (food["name"],)).fetchone()
+    if row and d.get("image_url"):  # only products picked from Open Food Facts carry one
+        dpp_photos.save_off_image(d.get("image_url"), row["id"])
     return jsonify({"ok": True, "id": row["id"] if row else None})
 
 
@@ -258,6 +267,7 @@ def delete_food(item_id: int):
         cur = db.execute("DELETE FROM foods WHERE id=?", (item_id,))
     if not cur.rowcount:
         raise ApiError("Alimento no encontrado", 404)
+    dpp_photos.delete_photo("foods", item_id)
     return jsonify({"ok": True})
 
 

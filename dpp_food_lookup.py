@@ -21,7 +21,7 @@ import dpp_db
 from dpp_validate import ApiError
 
 USER_AGENT = f"DietProPlanner/{config.VERSION.lstrip('v')} (self-hosted; github.com/odegaard12/Diet-Pro-Planner)"
-FIELDS = "code,product_name,product_name_es,generic_name,brands,nutriments,serving_quantity,serving_size,quantity,nutriscore_grade,nova_group"
+FIELDS = "code,product_name,product_name_es,generic_name,brands,nutriments,serving_quantity,serving_size,quantity,nutriscore_grade,nova_group,image_front_small_url"
 CACHE_FILE = config.DATA_DIR / "off_cache.json"
 CACHE_TTL_SECONDS = 30 * 86400
 _CACHE_LOCK = threading.Lock()
@@ -111,6 +111,7 @@ def normalize_product(product: dict[str, Any]) -> dict[str, Any] | None:
         "nutriscore": str(product.get("nutriscore_grade") or "").upper()[:1],
         "nova": product.get("nova_group"),
         "complete": not missing,
+        "image_url": str(product.get("image_front_small_url") or "")[:300],
     })
     return food
 

@@ -12,6 +12,7 @@ from dpp_data_api import register_data_routes
 from dpp_data_audit import register_data_audit_routes
 from dpp_food_lookup import register_food_lookup_routes
 from dpp_pantry_v019_policy import apply_pantry_v019_policy
+from dpp_photos import register_photo_routes
 from dpp_profile import register_profile_routes
 from dpp_security import register_security
 from dpp_strava_v018 import register_strava_v018
@@ -28,6 +29,7 @@ register_data_routes(legacy.app)
 register_data_audit_routes(legacy.app)
 register_ai_routes(legacy.app)
 register_food_lookup_routes(legacy.app)
+register_photo_routes(legacy.app)
 register_error_handlers(legacy.app)
 register_security(legacy.app)
 

@@ -9,6 +9,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from pathlib import Path
+
+# Pasos numerados, tiempos y aclaraciones de peso (crudo/cocido) por receta.
+GUIDES: dict[str, dict] = json.loads(Path(__file__).with_name("dpp_recipe_guides.json").read_text(encoding="utf-8"))
 
 CATEGORIES = ("desayuno", "comida", "cena", "merienda", "postre", "deporte")
 
@@ -291,6 +295,105 @@ RECIPES: list[tuple[str, str, str, list[tuple[str, float]]]] = [
      [("Tortitas de arroz", 27), ("Plátano", 100), ("Miel", 12)]),
     ("Post-entreno: tortilla de claras y arroz", "deporte", "Tortilla de claras con tomate y un plato de arroz cocido.",
      [("Clara de huevo", 250), ("Arroz blanco (crudo)", 70), ("Tomate", 80), ("Aceite de oliva", 5)]),
+    # ---- Lote 2 (v0.8.0): más recetas para adelgazar
+    ('Pulpo con cachelos y pimiento verde', 'comida', 'Pulpo cocido sobre cachelos con pimiento verde asado y un hilo de aceite, al estilo gallego.',
+     [('Pulpo cocido', 150), ('Patata cruda', 200), ('Pimiento verde', 60), ('Aceite de oliva', 10)]),
+    ('Caldo de alubias con repollo y jamón', 'comida', 'Caldo espeso de alubias con repollo y un poco de jamón serrano, muy de cuchara gallega.',
+     [('Alubias cocidas', 200), ('Repollo', 150), ('Patata cruda', 100), ('Jamón serrano', 30)]),
+    ('Mejillones al vapor con arroz', 'comida', 'Mejillones con sofrito suave de tomate y ajo sobre un nido de arroz blanco.',
+     [('Mejillones cocidos', 200), ('Arroz blanco (crudo)', 60), ('Tomate triturado', 80), ('Ajo', 5), ('Aceite de oliva', 8)]),
+    ('Merluza en salsa verde con guisantes', 'comida', 'Merluza jugosa en salsa verde de perejil y ajo con guisantes y patata cocida.',
+     [('Merluza', 200), ('Guisantes', 100), ('Patata cruda', 150), ('Ajo', 5), ('Aceite de oliva', 8)]),
+    ('Lentejas con calabaza y huevo cocido', 'comida', 'Lentejas estofadas con calabaza y cebolla, rematadas con huevo cocido.',
+     [('Lentejas cocidas', 220), ('Calabaza', 150), ('Huevo entero', 60), ('Cebolla', 50), ('Aceite de oliva', 8)]),
+    ('Pechuga rellena de espinacas y queso fresco', 'comida', 'Pechuga abierta y rellena de espinacas con queso fresco, hecha en sartén con tomate.',
+     [('Pechuga de pollo', 180), ('Espinacas', 100), ('Queso fresco tipo Burgos', 50), ('Tomate', 100), ('Aceite de oliva', 5)]),
+    ('Bacalao con garbanzos y espinacas', 'comida', 'Bacalao fresco sobre garbanzos con espinacas y ajo, un clásico de Vigilia.',
+     [('Bacalao fresco', 180), ('Garbanzos cocidos', 150), ('Espinacas', 100), ('Ajo', 5), ('Aceite de oliva', 8)]),
+    ('Calamares con arroz y pimiento', 'comida', 'Calamares salteados con pimiento rojo sobre arroz con un fondo de tomate.',
+     [('Calamares', 180), ('Arroz blanco (crudo)', 60), ('Pimiento rojo', 80), ('Tomate triturado', 60), ('Aceite de oliva', 8)]),
+    ('Sardinas con patata y pimientos asados', 'comida', 'Sardinas en aceite escurridas con patata cocida, pimiento rojo asado y cebolleta.',
+     [('Sardinas en aceite (escurridas)', 100), ('Patata cruda', 200), ('Pimiento rojo', 80), ('Cebolleta', 40)]),
+    ('Solomillo de cerdo con coliflor y batata', 'comida', 'Medallones de solomillo a la plancha con coliflor y batata asadas.',
+     [('Solomillo de cerdo', 170), ('Batata', 150), ('Coliflor', 150), ('Aceite de oliva', 8)]),
+    ('Alubias con gambas y puerro', 'comida', 'Alubias con puerro y gambas salteadas con ajo, plato de cuchara rápido.',
+     [('Alubias cocidas', 200), ('Gambas peladas', 120), ('Puerro', 80), ('Aceite de oliva', 8), ('Ajo', 5)]),
+    ('Salmón con quinoa y brócoli', 'comida', 'Salmón a la plancha con quinoa suelta, brócoli al vapor y limón.',
+     [('Salmón', 150), ('Quinoa', 60), ('Brócoli', 150), ('Zumo de limón', 10)]),
+    ('Pisto con huevos y atún', 'comida', 'Pisto de calabacín y pimiento con huevos pochados al horno y atún al natural.',
+     [('Calabacín', 150), ('Tomate triturado', 100), ('Pimiento verde', 80), ('Huevo entero', 120), ('Atún al natural (lata, escurrido)', 80), ('Aceite de oliva', 8)]),
+    ('Dorada con patata panadera y tomate', 'comida', 'Dorada entera al horno sobre una cama de patata, cebolla y tomate, plato de domingo.',
+     [('Dorada', 220), ('Patata cruda', 200), ('Tomate', 100), ('Cebolla', 50), ('Aceite de oliva', 10)]),
+    ('Pavo guisado con garbanzos y zanahoria', 'comida', 'Dados de pavo guisados con garbanzos, zanahoria y cebolla en salsa corta.',
+     [('Pechuga de pavo', 170), ('Garbanzos cocidos', 150), ('Zanahoria', 100), ('Cebolla', 50), ('Aceite de oliva', 8)]),
+    ('Tortilla de espinacas y salmón ahumado', 'desayuno', 'Tortilla jugosa de espinacas con tiras de salmón ahumado, desayuno salado y saciante.',
+     [('Huevo entero', 120), ('Espinacas', 80), ('Salmón ahumado', 50), ('Aceite de oliva', 5)]),
+    ('Bol de skyr con kiwi y almendras', 'desayuno', 'Skyr cremoso con kiwi en dados, almendras y copos de avena, sin cocinar nada.',
+     [('Skyr natural', 250), ('Kiwi', 100), ('Almendras', 20), ('Copos de avena', 20)]),
+    ('Tostada de pan integral con requesón, tomate y huevo', 'desayuno', 'Pan integral con requesón, tomate rallado y un huevo cocido en rodajas.',
+     [('Pan integral', 60), ('Requesón', 120), ('Tomate', 80), ('Huevo entero', 60), ('Aceite de oliva', 5)]),
+    ('Revuelto de espárragos y pavo con pan integral', 'desayuno', 'Huevos revueltos con espárragos y lonchas de pavo, acompañados de pan integral.',
+     [('Huevo entero', 120), ('Espárragos', 100), ('Pavo en lonchas', 40), ('Aceite de oliva', 5), ('Pan integral', 40)]),
+    ('Gachas de avena con proteína y arándanos', 'desayuno', 'Gachas de avena en leche con proteína whey y arándanos, caliente y muy saciante.',
+     [('Copos de avena', 50), ('Leche semidesnatada', 200), ('Proteína whey (polvo)', 20), ('Arándanos', 80)]),
+    ('Tostada de atún, tomate y huevo duro', 'desayuno', 'Pan integral con tomate, atún al natural y huevo duro, un desayuno de proteína completa.',
+     [('Pan integral', 60), ('Atún al natural (lata, escurrido)', 60), ('Huevo entero', 60), ('Tomate', 80)]),
+    ('Yogur griego con pera, chía y nueces', 'desayuno', 'Yogur griego con pera en dados, semillas de chía y nueces troceadas.',
+     [('Yogur griego natural', 200), ('Pera', 120), ('Semillas de chía', 10), ('Nueces', 15)]),
+    ('Tortitas de arroz con queso fresco y salmón ahumado', 'desayuno', 'Tortitas de arroz con queso fresco, salmón ahumado y rodajas de pepino.',
+     [('Tortitas de arroz', 30), ('Queso fresco tipo Burgos', 100), ('Salmón ahumado', 50), ('Pepino', 60)]),
+    ('Batido de kéfir, fresas y avena con proteína', 'desayuno', 'Batido espeso de kéfir con fresas, copos de avena y proteína whey.',
+     [('Kéfir', 250), ('Fresas', 100), ('Copos de avena', 30), ('Proteína whey (polvo)', 20)]),
+    ('Tortilla de claras con champiñones y mozzarella', 'desayuno', 'Tortilla ligera de claras y un huevo con champiñones salteados y mozzarella.',
+     [('Clara de huevo', 200), ('Huevo entero', 60), ('Champiñones frescos', 100), ('Mozzarella', 30), ('Aceite de oliva', 5)]),
+    ('Merluza al horno con pimiento y cebolla', 'cena', 'Lomo de merluza al horno sobre cama de pimiento, cebolla y tomate, ligero y muy saciante.',
+     [('Merluza', 200), ('Pimiento rojo', 100), ('Cebolla', 80), ('Tomate', 100), ('Aceite de oliva', 8)]),
+    ('Pechuga con calabacín y champiñones salteados', 'cena', 'Pechuga de pollo troceada salteada con calabacín, champiñones y ajo; cena rápida y rica en proteína.',
+     [('Pechuga de pollo', 180), ('Calabacín', 150), ('Champiñones frescos', 100), ('Ajo', 5), ('Aceite de oliva', 8)]),
+    ('Revuelto de huevos con gambas y espárragos', 'cena', 'Revuelto cremoso de huevo con gambas y espárragos trigueros, una cena ligera y proteica.',
+     [('Huevo entero', 110), ('Gambas peladas', 100), ('Espárragos', 150), ('Aceite de oliva', 8)]),
+    ('Lubina a la plancha con coliflor', 'cena', 'Lubina a la plancha con coliflor asada y un toque de limón, cena magra y muy saciante.',
+     [('Lubina', 200), ('Coliflor', 200), ('Aceite de oliva', 8), ('Zumo de limón', 10)]),
+    ('Tortilla de claras con champiñones y jamón cocido', 'cena', 'Tortilla esponjosa de claras y un huevo con champiñones y jamón cocido; mucha proteína y poca grasa.',
+     [('Clara de huevo', 200), ('Huevo entero', 55), ('Champiñones frescos', 100), ('Jamón cocido', 40), ('Aceite de oliva', 5)]),
+    ('Pavo con calabaza al horno', 'cena', 'Filetes de pechuga de pavo con calabaza y cebolla asadas, un plato otoñal muy saciante.',
+     [('Pechuga de pavo', 180), ('Calabaza', 200), ('Cebolla', 80), ('Aceite de oliva', 8)]),
+    ('Sardinas con tomate y cebolleta sobre pan integral', 'cena', 'Sardinas en conserva escurridas con ensalada de tomate y cebolleta sobre una rebanada de pan integral.',
+     [('Sardinas en aceite (escurridas)', 80), ('Tomate', 200), ('Cebolleta', 40), ('Pan integral', 40), ('Aceite de oliva', 5)]),
+    ('Lentejas con verduras y huevo duro', 'cena', 'Lentejas cocidas con puerro y zanahoria salteados, rematadas con huevo duro; cena con legumbre y proteína.',
+     [('Lentejas cocidas', 200), ('Zanahoria', 80), ('Puerro', 80), ('Huevo entero', 55), ('Aceite de oliva', 5)]),
+    ('Calamares con judías verdes salteadas', 'cena', 'Calamares a la plancha con judías verdes y ajo; plato ligero, saciante y con mucha proteína.',
+     [('Calamares', 200), ('Judías verdes', 200), ('Ajo', 5), ('Aceite de oliva', 8)]),
+    ('Pulpo con patata a la gallega ligero', 'cena', 'Pulpo cocido sobre cama de patata cocida con un chorrito de aceite, versión ligera del pulpo á feira.',
+     [('Pulpo cocido', 150), ('Patata cruda', 150), ('Pimiento verde', 50), ('Aceite de oliva', 8)]),
+    ('Mejillones con alubias y tomate', 'cena', 'Mejillones al vapor con alubias y salsa de tomate; plato de cuchara rápido con mucha proteína.',
+     [('Mejillones cocidos', 200), ('Alubias cocidas', 150), ('Tomate triturado', 100), ('Cebolla', 50), ('Ajo', 5)]),
+    ('Yogur griego con fresas y nueces', 'merienda', 'Yogur griego con fresas troceadas y un puñado de nueces, merienda cremosa y saciante.',
+     [('Yogur griego natural', 125), ('Fresas', 100), ('Nueces', 10)]),
+    ('Tostada integral con queso fresco y tomate', 'merienda', 'Pan integral tostado con queso fresco batido, tomate y un hilo de aceite; merienda clásica ligera.',
+     [('Pan integral', 40), ('Queso fresco batido 0%', 100), ('Tomate', 80), ('Aceite de oliva', 5)]),
+    ('Skyr con kiwi y almendras', 'merienda', 'Skyr natural con kiwi en dados y almendras picadas; merienda alta en proteína.',
+     [('Skyr natural', 150), ('Kiwi', 100), ('Almendras', 10)]),
+    ('Tortitas de arroz con atún y pepino', 'merienda', 'Tortitas de arroz con atún al natural y rodajas de pepino; merienda fresca y proteica.',
+     [('Tortitas de arroz', 20), ('Atún al natural (lata, escurrido)', 60), ('Pepino', 60), ('Zumo de limón', 5)]),
+    ('Requesón con pera y nueces', 'merienda', 'Requesón con pera en dados y nueces troceadas; merienda suave y saciante.',
+     [('Requesón', 100), ('Pera', 120), ('Nueces', 10)]),
+    ('Manzana al horno con requesón y miel', 'postre', 'Manzana asada rellena de requesón con un hilo de miel; postre caliente y ligero.',
+     [('Manzana', 150), ('Requesón', 80), ('Miel', 10)]),
+    ('Mousse de skyr y cacao', 'postre', 'Crema fría de skyr con cacao puro y un toque de miel; postre proteico y sin horno.',
+     [('Skyr natural', 150), ('Cacao puro en polvo', 8), ('Miel', 10)]),
+    ('Macedonia de naranja y kiwi con yogur', 'postre', 'Naranja y kiwi en dados con yogur natural; postre fresco y rico en vitamina C.',
+     [('Naranja', 150), ('Kiwi', 100), ('Yogur natural', 125)]),
+    ('Plátano al horno con chocolate negro', 'postre', 'Plátano asado con unas onzas de chocolate negro 85%; postre dulce y sencillo.',
+     [('Plátano', 120), ('Chocolate negro 85%', 15), ('Yogur natural', 60)]),
+    ('Post-entreno: tortilla de claras con batata', 'deporte', 'Tortilla de claras y un huevo con espinacas y batata asada; recuperación proteica con carbohidrato.',
+     [('Clara de huevo', 250), ('Huevo entero', 55), ('Batata', 150), ('Espinacas', 50)]),
+    ('Pre-entreno: avena con plátano y proteína', 'deporte', 'Copos de avena con leche, plátano y un cacito de whey; energía fácil de digerir antes de entrenar.',
+     [('Copos de avena', 40), ('Leche semidesnatada', 150), ('Plátano', 100), ('Proteína whey (polvo)', 20)]),
+    ('Recuperación: bol de quinoa con pollo y aguacate', 'deporte', 'Quinoa, pechuga de pollo, aguacate y tomate en un bol completo para recuperar tras entrenar.',
+     [('Quinoa', 60), ('Pechuga de pollo', 120), ('Aguacate', 40), ('Tomate', 100)]),
+    ('Post-entreno: salmón con arroz y brócoli', 'deporte', 'Salmón a la plancha con arroz blanco y brócoli al vapor; comida completa tras un entreno largo.',
+     [('Salmón', 100), ('Arroz blanco (crudo)', 70), ('Brócoli', 150), ('Zumo de limón', 5)]),
 ]
 
 
@@ -309,9 +412,28 @@ def add_recipes(db: sqlite3.Connection) -> int:
         if name.lower() in have:
             continue
         payload = {"items": [{"food": food, "grams": grams} for food, grams in items], "category": category, "recipe": True}
+        if name in GUIDES:
+            payload["guide"] = GUIDES[name]
         db.execute(
             "INSERT INTO templates(name, notes, kind, payload) VALUES(?, ?, 'meal', ?)",
             (name, steps, json.dumps(payload, ensure_ascii=False)),
         )
         added += 1
     return added
+
+
+def add_guides(db: sqlite3.Connection) -> int:
+    """Attach the step-by-step guide to built-in recipes already installed; never touches items or notes."""
+    done = 0
+    for tid, name, payload in db.execute("SELECT id, name, payload FROM templates").fetchall():
+        guide = GUIDES.get(name)
+        try:
+            data = json.loads(payload or "{}")
+        except ValueError:
+            continue
+        if not guide or not data.get("recipe") or data.get("guide") == guide:
+            continue
+        data["guide"] = guide
+        db.execute("UPDATE templates SET payload=? WHERE id=?", (json.dumps(data, ensure_ascii=False), tid))
+        done += 1
+    return done
