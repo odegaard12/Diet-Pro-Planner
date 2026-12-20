@@ -31,6 +31,17 @@ Diet Pro Planner runs on a Raspberry Pi (or any Docker host) and turns what you 
 daily view: how many calories you have left, whether protein is on track, how your trend weight is moving and what
 to eat next. Everything lives on your own server.
 
+## At a glance
+
+| | |
+| --- | --- |
+| **Current version** | v0.9.6 (see [`CHANGELOG.md`](CHANGELOG.md)) |
+| **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
+| **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
+| **Quality** | 198 Python tests, 16 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
+| **Data** | Stays on your server; nothing leaves unless you switch an integration on |
+
 ## Features
 
 | | |
@@ -130,6 +141,15 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before a PR.
 - [`docs/API.md`](docs/API.md) — HTTP API
 - [`docs/security.md`](docs/security.md) — access control and container hardening
 - [`INTEGRACIONES.md`](INTEGRACIONES.md) — Strava and other integrations
+
+## Roadmap
+
+What is still open (small, in no fixed order):
+
+- Camera capture and a fully offline mode for logging at the supermarket.
+- Finish the flat style on the last leftover screens (some boxes in Comidas, the top buttons in Ajustes, the Coach action buttons).
+- Release notes on GitHub for each v0.9.x.
+- Real-device pass on an iPhone with a notch and home indicator (the WebKit emulation cannot cover safe areas).
 
 ## License
 
