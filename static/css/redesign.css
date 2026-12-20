@@ -116,6 +116,23 @@ input, select, textarea { font-size: 16px; }
 .thumb-cat { border-radius: 10px; font-size: 13px; }
 .tpl-open { padding: 4px 0 12px; border-bottom: 1px solid var(--border); }
 
+/* ---------- v0.9.4: open recipe sheet: verdict, numbered steps, ingredient rows, totals ---------- */
+.tpl-open .recipe-verdict { margin: 12px 0 4px; font-size: 16px; line-height: 1.5; }
+.tpl-open .recipe-verdict small { display: block; margin-top: 8px; font-size: 14px; line-height: 1.45; }
+.template-card h3 { margin: 16px 0 2px; font-size: 22px; line-height: 1.25; }
+.recipe-meta { margin: 0 0 6px; font-size: 15px; color: var(--text-2); }
+.recipe-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.recipe-steps li { counter-increment: step; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 6px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 17px; line-height: 1.45; }
+.recipe-steps li::before { content: counter(step); font-weight: 700; color: var(--primary); }
+.recipe-timer { grid-column: 2; justify-self: start; margin: 8px 0 0; min-height: 44px; background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+.recipe-note { margin: 10px 0; font-size: 15px; }
+.recipe-note a { display: inline-flex; align-items: center; min-height: 44px; }
+.template-items { margin-top: 8px; }
+.template-item { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.template-item input { min-height: 48px; text-align: right; }
+.template-card .totals { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--border-strong); background: transparent; font-size: 19px; }
+.template-card > .btn { width: 100%; min-height: 52px; margin-top: 14px; font-size: 17px; font-weight: 700; }
+
 /* ---------- v0.9.2: Settings figures as label | value rows ---------- */
 .goals-computed > article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
 .goals-computed > article > :first-child { grid-column: 1; }
