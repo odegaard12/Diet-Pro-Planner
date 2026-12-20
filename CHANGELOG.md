@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.4
+
+- Open recipe sheet in the new style: readable verdict and rules, numbered steps separated by hairlines with a quiet outline timer button (one orange action per screen), ingredient rows with a 48 px gram field, aligned totals and a full-width "Save now" button.
+
 ## v0.9.3
 
 - Recipes (Templates) and Foods in the new style: category filters are underline tabs that scroll sideways, the four filters are flat selects at 48 px, "Only healthy" has a 24 px checkbox, recipe names wrap instead of being cut, and kcal / protein sit in aligned right-hand columns.
