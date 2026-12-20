@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.3
+
+- Recipes (Templates) and Foods in the new style: category filters are underline tabs that scroll sideways, the four filters are flat selects at 48 px, "Only healthy" has a 24 px checkbox, recipe names wrap instead of being cut, and kcal / protein sit in aligned right-hand columns.
+- README recipe screenshots regenerated in the new design.
+
 ## v0.9.2
 
 - Settings: the computed figures (base target, protein, basal metabolism, measured expenditure, weight/BMI) are label | value rows.
