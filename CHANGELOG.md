@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.6
+
+- iPhone (Safari/WebKit) pass: timer buttons use the system font instead of a serif fallback, and the top bar on phones is opaque so scrolled text no longer shows through it. Checked in WebKit with an iPhone profile: no horizontal overflow on any tab and no field under 16 px (iOS would zoom the page).
+
 ## v0.9.5
 
 - Kitchen timers in the new style: one solid bar flush above the bottom bar instead of floating rounded cards, hairline rows, 24 px countdown, 44 px buttons, long names wrap to two lines and "Ready!" is green.
