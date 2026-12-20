@@ -116,6 +116,16 @@ input, select, textarea { font-size: 16px; }
 .thumb-cat { border-radius: 10px; font-size: 13px; }
 .tpl-open { padding: 4px 0 12px; border-bottom: 1px solid var(--border); }
 
+/* ---------- v0.9.5: kitchen timers: one solid bar flush above the bottom bar, hairline rows ---------- */
+.timers { left: 0; right: 0; bottom: 0; gap: 0; background: var(--surface); border-top: 1px solid var(--border-strong); }
+@media (max-width: 760px), (pointer: coarse) { .timers { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }
+.timer { min-height: 56px; padding: 6px 14px 6px 16px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.timer:last-child { border-bottom: 0; }
+.timer span { font-size: 16px; line-height: 1.25; color: var(--text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.timer b { min-width: 64px; text-align: right; font-size: 24px; }
+.timer button { min-height: 44px; min-width: 72px; padding: 0 14px; border-color: var(--border-strong); font-size: 16px; font-weight: 600; }
+body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
+
 /* ---------- v0.9.4: open recipe sheet: verdict, numbered steps, ingredient rows, totals ---------- */
 .tpl-open .recipe-verdict { margin: 12px 0 4px; font-size: 16px; line-height: 1.5; }
 .tpl-open .recipe-verdict small { display: block; margin-top: 8px; font-size: 14px; line-height: 1.45; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.5
+
+- Kitchen timers in the new style: one solid bar flush above the bottom bar instead of floating rounded cards, hairline rows, 24 px countdown, 44 px buttons, long names wrap to two lines and "Ready!" is green.
+
 ## v0.9.4
 
 - Open recipe sheet in the new style: readable verdict and rules, numbered steps separated by hairlines with a quiet outline timer button (one orange action per screen), ingredient rows with a 48 px gram field, aligned totals and a full-width "Save now" button.
