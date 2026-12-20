@@ -98,6 +98,24 @@ input, select, textarea { font-size: 16px; }
 .next-meal > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .next-meal .btn:not(.primary) { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
 
+/* ---------- v0.9.3: Recipes (Plantillas) and Foods in the same flat style ---------- */
+.food-kinds { display: flex; flex-wrap: nowrap; gap: 0; padding: 0; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.food-kinds::-webkit-scrollbar { display: none; }
+.food-kinds .chip { flex: 0 0 auto; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--text-2); font-size: 16px; }
+.food-kinds .chip.active { background: transparent; color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.tpl-filters { gap: 4px 16px; margin: 12px 0 8px; }
+.tpl-filters label { font-size: 14px; }
+.tpl-filters select { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; background-color: transparent; }
+.tpl-filters .tpl-check { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
+.tpl-filters .tpl-check input { width: 24px; height: 24px; }
+.page-hint { font-size: 15px; }
+.tpl-row.has-thumb { gap: 4px 12px; align-items: center; padding-left: 0; padding-right: 0; }
+.tpl-row b { white-space: normal; overflow: visible; text-overflow: clip; }
+.tpl-row .food-kcal, .tpl-row .food-prot { min-width: 58px; text-align: right; font-size: 19px; font-weight: 700; }
+.tpl-row .food-kcal small, .tpl-row .food-prot small { display: block; font-size: 13px; font-weight: 500; }
+.thumb-cat { border-radius: 10px; font-size: 13px; }
+.tpl-open { padding: 4px 0 12px; border-bottom: 1px solid var(--border); }
+
 /* ---------- v0.9.2: Settings figures as label | value rows ---------- */
 .goals-computed > article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
 .goals-computed > article > :first-child { grid-column: 1; }
