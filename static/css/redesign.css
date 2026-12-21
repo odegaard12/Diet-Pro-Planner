@@ -152,3 +152,7 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 .goals-computed > article > :first-child { grid-column: 1; }
 .goals-computed > article > b, .goals-computed > article > strong { grid-column: 2; grid-row: 1; text-align: right; font-size: 20px; }
 .goals-computed > article > small, .goals-computed > article > p, .goals-computed > article > span:last-child:not(:first-child) { grid-column: 1 / -1; font-size: 15px; text-align: left; }
+
+/* v0.9.7 protein suggestion */
+.next-meal .prot-tip { margin: -2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted, #9aa7b5); }
+.next-meal .prot-tip strong { color: var(--text, #e6edf3); font-weight: 600; }
