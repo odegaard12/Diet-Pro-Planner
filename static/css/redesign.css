@@ -156,3 +156,7 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 /* v0.9.7 protein suggestion */
 .next-meal .prot-tip { margin: -2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted, #9aa7b5); }
 .next-meal .prot-tip strong { color: var(--text, #e6edf3); font-weight: 600; }
+
+/* v0.9.9 Today header on phones: the date gets its own row, status pill and "mark incomplete" sit below on one line each */
+@media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill,.day-head .incomplete-btn{white-space:nowrap;margin-left:0} }
+.next-meal .prot-tip span { display: block; margin-top: 2px; }
