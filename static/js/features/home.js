@@ -71,6 +71,16 @@
   }
 
   /* ---------- qué comer ahora: lo que queda hoy y dos toques para registrar ---------- */
+  /* Alimentos de tu catálogo (por 100 g) que cubren la proteína que falta sin pasarte de kcal; prefiere los que ya compraste. */
+  function proteinPicks(left, free) {
+    if (left < 15 || free < 80) return [];
+    return (state.foods || []).map((f) => {
+      const g = Number(f.typical_g) || 100, p = Number(f.protein) * g / 100, k = Number(f.kcal) * g / 100;
+      return {name: f.name, g, p, k, bought: Number(f.purchased) ? 1 : 0};
+    }).filter((x) => x.p >= Math.min(12, left * 0.4) && x.k <= free && x.k > 0 && x.p / x.k >= 0.07)
+      .sort((a, b) => b.bought - a.bought || b.p / b.k - a.p / a.k).slice(0, 3);
+  }
+
   function nextMeal(d, eaten, target, free) {
     if (d !== today() || !target) return '';
     const left = Math.max(0, Math.round(targets().protein - protOf(d)));
@@ -80,7 +90,9 @@
       ? 'Hoy ya te has pasado: no hace falta compensar, mañana vuelves al plan.'
       : eaten < 1 ? `Aún no has apuntado nada. Tienes ${fmt(free)} kcal para el día.`
       : `Te quedan ${fmt(free)} kcal${left ? ` y ${fmt(left)} g de proteína` : ''} para ${slot} y lo que falte.`;
-    return `<div class="next-meal"><p>${esc(msg)}</p><div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport')">Apuntar entreno</button></div></div>`;
+    const picks = proteinPicks(left, free);
+    const tip = picks.length ? `<p class="prot-tip">Para la proteína: ${picks.map((x) => `<strong>${fmt(x.g)} g de ${esc(x.name)}</strong> (+${fmt(Math.round(x.p))} g, ${fmt(Math.round(x.k))} kcal)`).join(' · ')}</p>` : '';
+    return `<div class="next-meal"><p>${esc(msg)}</p>${tip}<div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport')">Apuntar entreno</button></div></div>`;
   }
 
   /* ---------- big balance ---------- */
