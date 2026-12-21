@@ -9,7 +9,20 @@
   const GLYPH = {mine: 'Mía', desayuno: 'Des', comida: 'Com', cena: 'Cen', merienda: 'Mer', postre: 'Pos', deporte: 'Dep'};
   const maxBytes = 8 * 1024 * 1024;
 
+  /* Sin foto propia, la plantilla enseña la del ingrediente principal que sí tenga (el de más proteína): mejor eso que una sigla. */
+  function foodPhoto(t) {
+    try {
+      const items = (JSON.parse(t.payload || '{}').items || []).map((it) => {
+        const f = state.foods.find((x) => x.name === it.food);
+        return f && Number(f.photo_v) ? {f, p: Number(f.protein || 0) * Number(it.grams || 0) / 100} : null;
+      }).filter(Boolean).sort((a, b) => b.p - a.p);
+      return items.length ? items[0].f : null;
+    } catch (e) { return null; }
+  }
+
   function thumb(t, m) {
+    const ff = Number(t.photo_v) ? null : foodPhoto(t);
+    if (ff) return `<img class="thumb thumb-tpl" src="${photoUrl('foods', ff)}" alt="" width="56" height="56" loading="lazy">`;
     return Number(t.photo_v)
       ? `<img class="thumb thumb-tpl" src="${photoUrl('templates', t)}" alt="Foto de ${esc(t.name)}" width="56" height="56" loading="lazy">`
       : `<span class="thumb thumb-tpl thumb-cat cat-${esc(m.category)}" aria-hidden="true">${esc(GLYPH[m.category] || 'Rec')}</span>`;

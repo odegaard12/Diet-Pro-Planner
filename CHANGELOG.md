@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.8
+
+- Templates without their own photo now show the photo of their main ingredient (the one with most protein that has a photo) instead of a letter badge. Own photos still win.
+
 ## v0.9.6
 
 - iPhone (Safari/WebKit) pass: timer buttons use the system font instead of a serif fallback, and the top bar on phones is opaque so scrolled text no longer shows through it. Checked in WebKit with an iPhone profile: no horizontal overflow on any tab and no field under 16 px (iOS would zoom the page).
