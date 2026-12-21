@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 import threading
@@ -413,14 +414,22 @@ def snapshot(path: Path | str | None = None, label: str = "manual", dest_dir: Pa
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     safe_label = re.sub(r"[^a-zA-Z0-9_.-]+", "-", label).strip("-") or "backup"
     target = folder / f"dieta-{stamp}-{safe_label}.db"
+    partial = target.with_suffix(".tmp")  # a cut-off copy must never look like a good one
     with _BACKUP_LOCK:
-        src = sqlite3.connect(str(source_path), timeout=15)
-        dst = sqlite3.connect(str(target))
+        for leftover in folder.glob("dieta-*.tmp"):  # power cut during an earlier copy
+            leftover.unlink(missing_ok=True)
         try:
-            src.backup(dst)
-        finally:
-            dst.close()
-            src.close()
+            src = sqlite3.connect(str(source_path), timeout=15)
+            dst = sqlite3.connect(str(partial))
+            try:
+                src.backup(dst)
+            finally:
+                dst.close()
+                src.close()
+            os.replace(partial, target)
+        except BaseException:
+            partial.unlink(missing_ok=True)
+            raise
     try:
         target.chmod(0o600)
     except OSError:

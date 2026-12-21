@@ -8,17 +8,10 @@
   'use strict';
 
   const pages = {};
-  window.DPP_PAGE_TITLES = window.DPP_PAGE_TITLES || {};
 
   function registerPage(spec) {
     if (pages[spec.id]) return;
     pages[spec.id] = spec;
-    window.DPP_PAGE_TITLES[spec.id] = spec.title || spec.label;
-    UI5_NAV[spec.id] = [spec.icon, spec.label, spec.sub || ''];
-    if (!PAGES.some((entry) => entry[0] === spec.id)) {
-      const index = spec.after ? PAGES.findIndex((entry) => entry[0] === spec.after) : -1;
-      PAGES.splice(index >= 0 ? index + 1 : PAGES.length, 0, [spec.id, spec.icon, spec.label]);
-    }
   }
 
   // One wrapper for every registered page (instead of one per module).
@@ -26,7 +19,7 @@
   render = function () {
     const spec = pages[page];
     if (!spec) return baseRender.apply(this, arguments);
-    setTitle(spec.title || spec.label);
+    setTitle();
     document.body.classList.remove('fi13-home');
     spec.render();
     setTimeout(ui5ApplyShell, 0);
@@ -37,12 +30,6 @@
     try {
       const data = await api('/api/profile');
       window.DPP_PROFILE = data;
-      const p = data.computed?.protein;
-      const profile = data.profile || {};
-      const ruleProtein = document.getElementById('ruleProtein');
-      if (ruleProtein && p) ruleProtein.textContent = `${p.goal_min_g}–${p.max_g} g/día`;
-      const ruleOil = document.getElementById('ruleOil');
-      if (ruleOil && profile.oil_normal_g !== undefined) ruleOil.textContent = `${fmt(profile.oil_normal_g)} g normal · ${fmt(profile.oil_max_g)} g máximo`;
       document.dispatchEvent(new CustomEvent('dpp:profile', {detail: data}));
       return data;
     } catch (e) {

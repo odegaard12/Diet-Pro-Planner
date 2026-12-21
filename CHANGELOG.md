@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.10.0
+
+Full review of the server and the interface.
+
+**Interface**
+- Training is one plain table grouped by week, with the last 7 days summed up in one line. Tap a row for notes and delete.
+- "Plan" is now "Week" (planned against done, one row per day) and the weekly meal plan is now "Menu": reading first, today on top, each day edited on its own.
+- Forms open on demand in a native sheet (bottom sheet on phones) instead of sitting under long lists.
+- Strava page: status and "Sync now" first; old imports and credentials are folded away.
+- The app always opens on today, with a loading skeleton and no blank flash; refreshing no longer replays the entrance animation.
+- A meal you are writing is kept when you visit another tab; searches and filters are kept too.
+- Templates without a photo use the photo of their main ingredient only when it is really the same food; otherwise a neutral plate.
+- Past days between 60 and 85 % of the target no longer read "on target"; the balance bar shows only what you ate.
+- Double taps no longer save twice, dates use the local day, larger touch targets, accessible names, consistent thousands separator.
+
+**Server**
+- Strava: one importer. Activities are downloaded first and written afterwards; a rate limit keeps what was already fetched; a workout you delete is not imported again.
+- Items of a saved meal keep their own macros; oil and protein limits come from your profile; one single rule picks the current weight.
+- Uploaded photos are re-encoded without metadata; snapshots are written atomically; gzip responses; the TLS port no longer blocks on a slow handshake; request bodies are limited at the server.
+- Unused code and styles removed.
+
 ## v0.9.9
 
 - Today header on phones: the date has its own row and the status pill and "Mark incomplete" button sit below on one line each, instead of wrapping into two-line chips. The protein suggestions now list one food per line.

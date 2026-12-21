@@ -86,7 +86,7 @@ def _v012_workout_totals(workouts):
     }
 
 def _v012_latest_weight(db):
-    r = db.execute("SELECT * FROM weights ORDER BY date DESC,time DESC,id DESC LIMIT 1").fetchone()
+    r = dpp_profile.pick_weight(db)
     return dict(r) if r else None
 
 def _v012_official_weights(db):
@@ -365,7 +365,7 @@ def _v012_build_insights(d: str):
     cards = [
         _v012_card("Proteína", f"{mt['protein']:.0f} g", mt["protein"] / protein_target * 100, protein_status, f"objetivo {targets['protein_target_min_g']:.0f}-{targets['protein_high_g']:.0f} g", "protein"),
         _v012_card("Comida", f"{mt['kcal']:.0f} kcal", mt["kcal"] / max(1, kcal_target) * 100, kcal_status, f"objetivo flexible {kcal_target:.0f} kcal", "kcal"),
-        _v012_card("Aceite", f"{mt['oil_g']:.0f} g", mt["oil_g"] / targets["oil_max_g"] * 100, oil_status, "5 g normal · 10 g máximo", "oil"),
+        _v012_card("Aceite", f"{mt['oil_g']:.0f} g", mt["oil_g"] / max(1, targets["oil_max_g"]) * 100, oil_status, f"{targets['oil_normal_g']:.0f} g normal · {targets['oil_max_g']:.0f} g máximo", "oil"),
         _v012_card("Actividad", f"{wt['kcal']:.0f} kcal", min(100, wt["kcal"] / 900 * 100), activity_status, f"{wt['minutes']:.0f} min · {wt['count']} sesiones", "activity"),
     ]
 

@@ -40,12 +40,6 @@
     return `${parts.shortUsed}/${parts.shortLimit || '?'} en 15 min · ${parts.dailyUsed}/${parts.dailyLimit || '?'} hoy`;
   }
 
-  function rateShort(rate) {
-    const parts = rateParts(rate);
-    if (!parts) return 'API sin medir';
-    return `API ${parts.shortUsed}/${parts.shortLimit || '?'}`;
-  }
-
   function statusTone(configured, connected) {
     return connected ? 'ok' : configured ? 'warn' : 'bad';
   }
@@ -55,11 +49,15 @@
     if (node) node.textContent = value;
   }
 
-  function setStatusPill(selector, tone, eyebrow, value) {
+  /* A "label: value" row; the tone only colours the value. */
+  function setStatusPill(selector, tone, label, value) {
     const node = document.querySelector(selector);
-    if (!node) return;
-    node.className = `strava-status-pill ${tone}`;
-    node.innerHTML = `<span>${esc(eyebrow)}</span><b>${esc(value)}</b>`;
+    if (node) node.innerHTML = `<span>${esc(label)}</span><b class="${tone === 'ok' ? 'good' : tone === 'neutral' ? '' : tone}">${esc(value)}</b>`;
+  }
+
+  function when(label) { // "2026-12-21 18:03:10" -> "21 dic, 18:03"
+    const m = String(label || '').match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+    return m ? `${m[1] === today() ? 'hoy' : shortDate(m[1])}, ${m[2]}` : String(label || '');
   }
 
   function syncBodyClass() {
@@ -100,15 +98,15 @@
           ? 'Pendiente de autorizar'
           : 'Sin configurar';
       const connectionDetail = status.connected
-        ? 'Cuenta autorizada · permisos de actividades activos'
-        : status.message || 'Abre la configuración avanzada para continuar.';
+        ? 'Los entrenos entran solos en tu historial.'
+        : status.configured ? 'Falta dar permiso: pulsa «Conectar».' : 'Rellena «Cuenta y credenciales» para conectarlo.';
 
       setStatusPill('#stravaConnectionPill', statusTone(status.configured, status.connected), 'Conexión', connectionLabel);
-      setStatusPill('#stravaApiPill', diagnostics.rate?.status_code === 429 ? 'warn' : 'neutral', 'Consumo', rateShort(diagnostics.rate));
-      setStatusPill('#stravaAutoPill', auto.enabled ? 'ok' : 'neutral', 'Auto-sync', auto.enabled ? 'Activo' : 'Desactivado');
+      setStatusPill('#stravaAutoPill', auto.enabled ? 'ok' : 'neutral', 'Sincronización automática', auto.enabled ? 'Activa' : 'Apagada');
       setText('#stravaConnectionDetail', connectionDetail);
-      setText('#stravaRateSummary', rateText(diagnostics.rate));
-      setText('#stravaLastSync', auto.last_success_at ? `Última sincronización: ${auto.last_success_at}` : 'Todavía sin sincronización automática');
+      const main = document.querySelector('#stravaMain');
+      if (main && !status.connected) { main.textContent = 'Conectar'; main.onclick = connectStrava; }
+      setText('#stravaLastSync', auto.last_success_at ? when(auto.last_success_at) : 'Nunca');
 
       const idInput = document.querySelector('#stravaClientId');
       const redirectInput = document.querySelector('#stravaRedirectUri');
@@ -117,7 +115,7 @@
       if (idInput) idInput.value = config.client_id || '';
       if (redirectInput) redirectInput.value = config.redirect_uri || config.suggested_redirect_uri || currentCallback();
       if (domain) domain.textContent = config.callback_domain || new URL(config.suggested_redirect_uri || currentCallback()).hostname;
-      if (storage) storage.textContent = config.storage === 'data/integrations.json' ? 'Guardado local' : 'Usando .env';
+      if (storage) storage.textContent = config.storage === 'data/integrations.json' ? 'archivo local' : 'archivo .env';
 
       const secretInput = document.querySelector('#stravaClientSecret');
       if (secretInput) secretInput.placeholder = config.client_secret_set ? 'Secreto guardado · dejar vacío para conservar' : 'Pega el Client Secret';
@@ -125,12 +123,10 @@
       const diagnosticBox = document.querySelector('#stravaDiagnostics');
       if (diagnosticBox) {
         diagnosticBox.innerHTML = `
-          <div class="strava-diagnostic-grid">
             <div><span>Credenciales</span><b>${diagnostics.configured ? 'Correctas' : 'Incompletas'}</b></div>
             <div><span>Autorización</span><b>${diagnostics.connected ? 'Activa' : 'Pendiente'}</b></div>
-            <div><span>Permisos</span><b>${esc(diagnostics.scope || 'Sin token')}</b></div>
-            <div><span>Uso API</span><b>${esc(rateText(diagnostics.rate))}</b></div>
-          </div>`;
+            <div><span>Permisos</span><b>${esc(diagnostics.scope || '—')}</b></div>
+            <div><span>Consultas a Strava</span><b>${esc(rateText(diagnostics.rate))}</b></div>`;
       }
 
       const settingsPanel = document.querySelector('#stravaSettingsPanel');
@@ -139,12 +135,7 @@
       const result = auto.last_result || {};
       const autoBox = document.querySelector('#stravaAutoStatus');
       if (autoBox) {
-        autoBox.innerHTML = `
-          <div class="strava-auto-result">
-            <b>${auto.enabled ? 'Sincronización automática activa' : 'Sincronización automática desactivada'}</b>
-            <span>${esc(auto.last_message || 'Sin actividad todavía')}</span>
-            <small>${fmt(result.imported || 0)} nuevas · ${fmt(result.skipped || 0)} ya existentes · ${fmt(result.details_requested || 0)} detalles</small>
-          </div>`;
+        autoBox.textContent = `${auto.last_message || 'Aún sin sincronizar'}${result.imported ? ` (${fmt(result.imported)} nuevos)` : ''}`;
       }
 
       const enabled = document.querySelector('#stravaAutoEnabled');
@@ -222,9 +213,9 @@
     const stateClass = activity.already_imported ? 'done' : 'new';
     return `
       <article class="strava-activity-row ${stateClass}">
-        <div class="strava-activity-date"><b>${esc(activity.date || '')}</b><span>${esc(activity.time || '')}</span></div>
+        <div class="strava-activity-date"><b>${esc(activity.date ? shortDate(activity.date) : '')}</b><span>${esc(activity.time || '')}</span></div>
         <div class="strava-activity-main"><b>${esc(title)}</b><span>${esc(sport)} · ${fmt(activity.minutes)} min${Number(activity.distance_km || 0) ? ` · ${fmt(activity.distance_km)} km` : ''}</span></div>
-        <div class="strava-activity-energy"><b>~${fmt(activity.kcal)} kcal</b><span>vista rápida</span></div>
+        <div class="strava-activity-energy"><b>~${fmt(activity.kcal)} kcal</b><span>aprox.</span></div>
         <div class="strava-activity-state"><span class="strava-state ${stateClass}">${state}</span>${selectable ? `<input type="checkbox" data-strava-id="${esc(activity.id)}" checked aria-label="Seleccionar ${esc(title)}">` : ''}</div>
       </article>`;
   }
@@ -244,7 +235,7 @@
     list.innerHTML = `
       <div class="strava-list-head">
         <div><b>${pending.length ? `${pending.length} actividades nuevas` : 'Todo al día'}</b><span>${activities.length} encontradas en total</span></div>
-        ${pending.length ? `<button class="btn" onclick="importSelectedStrava()">Importar ${pending.length}</button>` : ''}
+        ${pending.length ? `<button class="btn" type="button" onclick="importSelectedStrava(this)">Importar ${pending.length}</button>` : ''}
       </div>
       ${pending.length ? `<div class="strava-activity-list">${pending.map((activity) => activityRow(activity, true)).join('')}</div>` : '<div class="strava-empty-state success"><b>No hay nada pendiente</b><span>Las actividades de este intervalo ya están guardadas.</span></div>'}
       ${imported.length ? `<details class="strava-imported-details"><summary><span>Ya importadas</span><b>${imported.length}</b></summary><div class="strava-activity-list imported">${imported.map((activity) => activityRow(activity, false)).join('')}</div></details>` : ''}`;
@@ -253,11 +244,11 @@
   window.renderStravaPreview = renderPreviewV018;
   try { renderStravaPreview = renderPreviewV018; } catch (error) {}
 
-  window.previewStrava = async function () {
+  window.previewStrava = (btn) => busy(btn, async () => {
     const afterDate = document.querySelector('#stravaFrom')?.value;
     const beforeDate = document.querySelector('#stravaTo')?.value;
     const list = document.querySelector('#stravaList');
-    if (list) list.innerHTML = '<div class="strava-empty-state loading"><b>Consultando Strava</b><span>La búsqueda usa una sola llamada y no descarga detalles.</span></div>';
+    if (list) list.innerHTML = '<div class="strava-empty-state loading"><b>Consultando Strava</b><span>Un momento…</span></div>';
     try {
       const result = await api('/api/strava/preview', {
         method: 'POST',
@@ -265,131 +256,91 @@
       });
       __stravaPreview = result.activities || [];
       renderPreviewV018();
-      setText('#stravaRequestInfo', `${result.received || 0} actividades · ${result.details_requested || 0} detalles · ${rateText(result.rate)}`);
-      setStatusPill('#stravaApiPill', 'neutral', 'Consumo', rateShort(result.rate));
-      setText('#stravaRateSummary', rateText(result.rate));
+      setText('#stravaRequestInfo', `${result.received || 0} entrenos en esas fechas. Las kcal son aproximadas hasta importarlos.`);
     } catch (error) {
       if (list) list.innerHTML = `<div class="strava-empty-state error"><b>No se pudo consultar Strava</b><span>${esc(error.message)}</span></div>`;
     }
-  };
+  });
 
-  window.importSelectedStrava = async function () {
+  window.importSelectedStrava = (btn) => busy(btn, async () => {
     const ids = [...document.querySelectorAll('[data-strava-id]:checked')].map((input) => input.dataset.stravaId);
-    if (!ids.length) {
-      toast('No seleccionaste actividades nuevas');
-      return;
-    }
-    try {
-      const result = await api('/api/strava/import', {
-        method: 'POST',
-        body: JSON.stringify({
-          after_date: document.querySelector('#stravaFrom')?.value,
-          before_date: document.querySelector('#stravaTo')?.value,
-          ids
-        })
-      });
-      toast(`Importadas: ${result.imported || 0} · detalles consultados: ${result.details_requested || 0}`);
-      await load();
-      page = 'integrations';
-      renderNav();
-      render();
-    } catch (error) {
-      toast('Strava: ' + error.message);
-    }
-  };
+    if (!ids.length) throw new Error('No has marcado ningún entreno');
+    const result = await api('/api/strava/import', {
+      method: 'POST',
+      body: JSON.stringify({after_date: document.querySelector('#stravaFrom')?.value, before_date: document.querySelector('#stravaTo')?.value, ids})
+    });
+    toast(`Importados: ${result.imported || 0}`);
+    await load();
+  });
 
-  window.saveStravaAutoConfig = async function () {
-    try {
-      const result = await api('/api/strava/auto-config', {
-        method: 'POST',
-        body: JSON.stringify({
-          enabled: !!document.querySelector('#stravaAutoEnabled')?.checked,
-          after_date: document.querySelector('#stravaAutoFrom')?.value,
-          interval_minutes: document.querySelector('#stravaAutoInterval')?.value || 180
-        })
-      });
-      toast(result.last_message || 'Auto-sync guardado');
-      await loadStravaV018();
-    } catch (error) {
-      toast('Auto-sync: ' + error.message);
-    }
-  };
+  window.saveStravaAutoConfig = (btn) => busy(btn, async () => {
+    await api('/api/strava/auto-config', {
+      method: 'POST',
+      body: JSON.stringify({
+        enabled: !!document.querySelector('#stravaAutoEnabled')?.checked,
+        after_date: document.querySelector('#stravaAutoFrom')?.value,
+        interval_minutes: document.querySelector('#stravaAutoInterval')?.value || 180
+      })
+    });
+    toast('Guardado');
+    await loadStravaV018();
+  });
 
-  window.runStravaAutoNow = async function () {
-    const box = document.querySelector('#stravaAutoStatus');
-    if (box) box.innerHTML = '<div class="strava-auto-result"><b>Sincronizando…</b><span>Solo se consultarán actividades recientes y nuevas.</span></div>';
+  window.runStravaAutoNow = (btn) => busy(btn, async () => {
+    setText('#stravaAutoStatus', 'Sincronizando…');
     try {
       const result = await api('/api/strava/auto-run', {method: 'POST', body: '{}'});
-      toast(result.message || `Importadas: ${result.imported || 0}`);
+      toast(result.message || `Importados: ${result.imported || 0}`);
       await load();
-      page = 'integrations';
-      renderNav();
-      render();
     } catch (error) {
-      toast('Auto-sync: ' + error.message);
       await loadStravaV018();
+      throw error;
     }
-  };
+  });
 
   function renderIntegrationsV018() {
     syncBodyClass();
     const to = today();
-    const from = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+    const from = DPPWeek.addDays(to, -7);
 
     document.querySelector('#view').innerHTML = `
-      <section class="strava-overview">
-        <div class="strava-overview-title">
-          <div class="strava-mark">S</div>
-          <div><span>Integración deportiva</span><h2>Strava</h2><p id="stravaConnectionDetail">Comprobando conexión…</p></div>
-        </div>
-        <div class="strava-overview-status">
-          <div id="stravaConnectionPill" class="strava-status-pill neutral"><span>Conexión</span><b>Comprobando</b></div>
-          <div id="stravaApiPill" class="strava-status-pill neutral"><span>Consumo</span><b>API sin medir</b></div>
-          <div id="stravaAutoPill" class="strava-status-pill neutral"><span>Auto-sync</span><b>Comprobando</b></div>
-        </div>
-      </section>
-
-      <div class="strava-workspace">
-        <section class="card strava-activities-card">
-          <header class="strava-card-head">
-            <div><span class="strava-section-kicker">ACTIVIDADES</span><h3>Importar desde Strava</h3><p>Busca primero; el detalle exacto solo se consulta al importar una actividad nueva.</p></div>
-          </header>
-          <div class="strava-searchbar">
-            <label><span>Desde</span><input id="stravaFrom" type="date" value="${from}"></label>
-            <label><span>Hasta</span><input id="stravaTo" type="date" value="${to}"></label>
-            <button class="btn" onclick="previewStrava()">Buscar</button>
-          </div>
-          <div class="strava-request-line"><span id="stravaRequestInfo">Sin consulta reciente</span><small>Las kcal de la búsqueda son una vista rápida; al importar se guarda el detalle de Strava.</small></div>
-          <div id="stravaList"><div class="strava-empty-state"><b>Listo para buscar</b><span>Selecciona un intervalo corto para revisar actividades.</span></div></div>
-        </section>
-
-        <section class="card strava-auto-card">
-          <header class="strava-card-head compact"><div><span class="strava-section-kicker">AUTOMATIZACIÓN</span><h3>Auto-sync</h3><p id="stravaLastSync">Comprobando…</p></div></header>
-          <div id="stravaAutoStatus" class="strava-auto-status"></div>
-          <label class="strava-switch-row"><span><b>Sincronizar automáticamente</b><small>Solo actividades nuevas</small></span><input id="stravaAutoEnabled" type="checkbox"></label>
-          <div class="strava-auto-fields">
-            <label><span>Cada</span><select id="stravaAutoInterval"><option value="30">30 min</option><option value="60">1 hora</option><option value="180" selected>3 horas</option><option value="360">6 horas</option><option value="720">12 horas</option></select></label>
-            <label><span>Desde</span><input id="stravaAutoFrom" type="date" value="${from}"></label>
-          </div>
-          <div class="strava-auto-actions"><button class="btn" onclick="saveStravaAutoConfig()">Guardar</button><button class="btn secondary" onclick="runStravaAutoNow()">Sincronizar ahora</button></div>
-          <div class="strava-api-meter"><span id="stravaRateSummary">Consumo disponible después de consultar</span></div>
-        </section>
+      <div class="page-bar"><p><b>Strava</b><br><span id="stravaConnectionDetail">Comprobando…</span></p><button id="stravaMain" class="btn" type="button" onclick="runStravaAutoNow(this)">Sincronizar ahora</button></div>
+      <div class="kv">
+        <div id="stravaConnectionPill"><span>Conexión</span><b>…</b></div>
+        <div id="stravaAutoPill"><span>Sincronización automática</span><b>…</b></div>
+        <div><span>Última vez</span><b id="stravaLastSync">…</b></div>
+        <div><span>Resultado</span><b id="stravaAutoStatus">…</b></div>
       </div>
 
-      <details id="stravaSettingsPanel" class="card strava-settings-panel">
-        <summary><div><span class="strava-settings-icon">⚙</span><span><b>Configuración y diagnóstico</b><small>Credenciales, callback, permisos y conexión</small></span></div><em id="stravaStorage">Solo red local</em></summary>
-        <div class="strava-settings-body">
-          <section class="strava-settings-form">
-            <div class="strava-settings-intro"><h3>Credenciales de la aplicación</h3><p>Se guardan únicamente en la Raspberry. El secreto no vuelve a mostrarse después de guardarlo.</p></div>
-            <div class="row">
-              <div class="field span-4"><label>Client ID</label><input id="stravaClientId" inputmode="numeric" autocomplete="off" placeholder="ID numérico"></div>
-              <div class="field span-8"><label>Client Secret</label><div class="strava-secret-row"><input id="stravaClientSecret" type="password" autocomplete="new-password"><button id="stravaSecretToggle" class="btn secondary small" type="button" onclick="toggleStravaSecret()">Mostrar</button></div></div>
-              <div class="field span-12"><label>Callback URL</label><input id="stravaRedirectUri" autocomplete="off"><div class="strava-inline-help"><button class="btn secondary small" type="button" onclick="useCurrentStravaCallback()">Usar dirección actual</button><span>En Strava configura como Callback Domain: <b id="stravaCallbackDomain">—</b></span></div></div>
-            </div>
-            <div class="action-row strava-settings-actions"><button class="btn" onclick="saveStravaWebConfig()">Guardar</button><button class="btn secondary" onclick="connectStrava()">Conectar / renovar</button><button id="stravaTestButton" class="btn secondary" onclick="testStravaConnection()">Probar</button><button class="btn danger" onclick="disconnectStravaWeb()">Desconectar</button></div>
-          </section>
-          <section class="strava-diagnostics-panel"><h3>Diagnóstico</h3><div id="stravaDiagnostics" class="empty">Leyendo estado…</div><p>Archivo privado: <code>data/integrations.json</code>. No se sube al repositorio.</p></section>
+      <details class="card"><summary>Sincronización automática</summary>
+        <div class="row">
+          <div class="field span-12"><label class="check"><input id="stravaAutoEnabled" type="checkbox"> Traer solos los entrenos nuevos</label></div>
+          <div class="field span-6"><label>Cada</label><select id="stravaAutoInterval"><option value="30">30 min</option><option value="60">1 hora</option><option value="180" selected>3 horas</option><option value="360">6 horas</option><option value="720">12 horas</option></select></div>
+          <div class="field span-6"><label>Desde el día</label><input id="stravaAutoFrom" type="date" value="${from}"></div>
         </div>
+        <button class="btn" type="button" onclick="saveStravaAutoConfig(this)">Guardar</button>
+      </details>
+
+      <details class="card"><summary>Buscar entrenos antiguos</summary>
+        <div class="row">
+          <div class="field span-6"><label>Desde</label><input id="stravaFrom" type="date" value="${from}"></div>
+          <div class="field span-6"><label>Hasta</label><input id="stravaTo" type="date" value="${to}"></div>
+        </div>
+        <button class="btn" type="button" onclick="previewStrava(this)">Buscar</button>
+        <p class="muted page-hint" id="stravaRequestInfo">Las kcal de la búsqueda son aproximadas; al importar se guarda el dato exacto.</p>
+        <div id="stravaList"></div>
+      </details>
+
+      <details id="stravaSettingsPanel" class="card"><summary>Cuenta y credenciales</summary>
+        <p class="muted page-hint">Se guardan solo en tu servidor (<span id="stravaStorage">…</span>). El secreto no se vuelve a mostrar.</p>
+        <div class="row">
+          <div class="field span-4"><label>Client ID</label><input id="stravaClientId" inputmode="numeric" autocomplete="off"></div>
+          <div class="field span-8"><label>Client Secret</label><div class="strava-secret-row"><input id="stravaClientSecret" type="password" autocomplete="new-password"><button id="stravaSecretToggle" class="btn secondary small" type="button" onclick="toggleStravaSecret()">Mostrar</button></div></div>
+          <div class="field span-12"><label>Dirección de vuelta (Callback URL)</label><input id="stravaRedirectUri" autocomplete="off"></div>
+        </div>
+        <p class="muted page-hint">En Strava, en «Authorization Callback Domain», pon <b id="stravaCallbackDomain">—</b>. <button class="btn secondary small" type="button" onclick="useCurrentStravaCallback()">Usar la dirección actual</button></p>
+        <div class="btn-row"><button class="btn" type="button" onclick="saveStravaWebConfig(this)">Guardar</button><button class="btn secondary" type="button" onclick="connectStrava()">Conectar o renovar</button><button id="stravaTestButton" class="btn secondary" type="button" onclick="testStravaConnection()">Probar</button><button class="btn danger" type="button" onclick="disconnectStravaWeb()">Desconectar</button></div>
+        <div id="stravaDiagnostics" class="kv"></div>
       </details>`;
 
     loadStravaV018();

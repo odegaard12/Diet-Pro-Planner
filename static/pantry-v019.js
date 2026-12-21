@@ -29,7 +29,6 @@
   let pantry = {items: []};
   let stats = {};
   let pantryFilter = 'all';
-  let alternativeOffset = 0;
   let lastAlternativeUsed = [];
 
   const esc = (value) => String(value ?? '')
@@ -161,7 +160,7 @@
     setTitle('Despensa');
     document.querySelector('#view').innerHTML = `
       <section class="pantry-hero">
-        <div><span class="pantry-kicker">COACH LOCAL</span><h2>Tu despensa real</h2><p>Marca lo que tienes ahora. El Coach solo propondrá comidas con alimentos disponibles.</p></div>
+        <div><h2>Tu despensa real</h2><p>Marca lo que tienes ahora. El Coach solo propondrá comidas con alimentos disponibles.</p></div>
         <div id="pantryStats" class="pantry-stats"></div>
       </section>
 
@@ -169,22 +168,22 @@
         <header><div><h3>Añadir o reactivar rápido</h3><p>Un toque activa los alimentos habituales.</p></div><small id="pantryUpdated"></small></header>
         <div id="pantryQuick" class="pantry-quick-list"></div>
         <div class="pantry-add-row">
-          <input id="pantryNewName" placeholder="Otro alimento…" onkeydown="if(event.key==='Enter') pantryAddCustom()">
-          <select id="pantryNewCategory">${categoryOptions('other')}</select>
+          <input id="pantryNewName" aria-label="Nombre del alimento" placeholder="Otro alimento…" onkeydown="if(event.key==='Enter') pantryAddCustom()">
+          <select id="pantryNewCategory" aria-label="Categoría">${categoryOptions('other')}</select>
           <button class="btn secondary" onclick="pantryAddCustom()">Añadir</button>
         </div>
       </section>
 
       <section class="pantry-toolbar">
-        <div class="pantry-search"><span>⌕</span><input id="pantrySearch" placeholder="Buscar alimento…" oninput="pantryRefreshItems()"></div>
+        <div class="pantry-search"><span>⌕</span><input id="pantrySearch" aria-label="Buscar en la despensa" placeholder="Buscar alimento…" oninput="pantryRefreshItems()"></div>
         <div class="pantry-filters">
           ${[['all','Todos'],['available','Disponibles'],['low','Queda poco'],['out','No hay'],['avoid','Evitar']].map(([id,label]) => `<button class="${id === pantryFilter ? 'active' : ''}" onclick="pantrySetFilter('${id}',this)">${label}</button>`).join('')}
         </div>
-        <button class="btn pantry-save" onclick="pantrySave()">Guardar despensa</button>
+        <button class="btn pantry-save" onclick="pantrySave(this)">Guardar despensa</button>
       </section>
 
       <section id="pantryItems" class="pantry-items-grid"><div class="pantry-empty"><b>Cargando despensa…</b></div></section>
-      <div class="pantry-mobile-save"><button class="btn" onclick="pantrySave()">Guardar cambios</button></div>`;
+      <div class="pantry-mobile-save"><button class="btn" onclick="pantrySave(this)">Guardar cambios</button></div>`;
     loadPantry().catch((error) => toast(`Despensa: ${error.message}`));
   }
 
@@ -246,20 +245,16 @@
     pantry.items = pantry.items.filter((item) => item.id !== id);
     renderItems();
   };
-  window.pantrySave = async function () {
-    try {
-      const result = await api(ENDPOINT, {method: 'POST', body: JSON.stringify({items: readItemsFromDom()})});
-      pantry = result.pantry;
-      stats = result.stats || {};
-      toast('Despensa guardada');
-      renderStats();
-      document.querySelector('#pantryQuick').innerHTML = COMMON.map(quickChip).join('');
-      renderItems();
-      document.querySelector('#pantryUpdated').textContent = `Actualizada ${pantry.updated_at.replace('T', ' ')}`;
-    } catch (error) {
-      toast(`Despensa: ${error.message}`);
-    }
-  };
+  window.pantrySave = (btn) => busy(btn, async () => {
+    const result = await api(ENDPOINT, {method: 'POST', body: JSON.stringify({items: readItemsFromDom()})});
+    pantry = result.pantry;
+    stats = result.stats || {};
+    toast('Despensa guardada');
+    renderStats();
+    document.querySelector('#pantryQuick').innerHTML = COMMON.map(quickChip).join('');
+    renderItems();
+    document.querySelector('#pantryUpdated').textContent = `Actualizada ${pantry.updated_at.replace('T', ' ')}`;
+  });
 
   function applyAlternative(result) {
     const alternative = result.alternative || {};
@@ -281,20 +276,6 @@
     const result = await api(`/api/smart-coach/day?date=${encodeURIComponent(currentDay())}`);
     return result.coach?.pantry?.used || [];
   }
-
-  window.coachAnotherMeal = async function () {
-    try {
-      const used = await fetchCoachUsed();
-      alternativeOffset += 1;
-      const result = await api('/api/smart-coach/alternative', {
-        method: 'POST', body: JSON.stringify({date: currentDay(), exclude: used, offset: alternativeOffset})
-      });
-      applyAlternative(result);
-      toast('Nueva opción preparada');
-    } catch (error) {
-      toast(`Coach: ${error.message}`);
-    }
-  };
 
   function closeUnavailablePicker() {
     document.querySelector('#coachUnavailablePicker')?.remove();
@@ -328,7 +309,7 @@
     if (!names.length) return toast('Selecciona al menos un alimento');
     try {
       const result = await api('/api/smart-coach/unavailable', {
-        method: 'POST', body: JSON.stringify({date: currentDay(), names, offset: alternativeOffset})
+        method: 'POST', body: JSON.stringify({date: currentDay(), names, offset: 0})
       });
       lastAlternativeUsed = [];
       applyAlternative(result);
@@ -350,12 +331,6 @@
     visual.appendChild(actions);
     visual.querySelector('.dpp-coach-signals')?.classList.add('dpp-coach-signals-hidden');
   }
-
-  if (typeof PAGES !== 'undefined' && !PAGES.some((entry) => entry[0] === 'pantry')) {
-    const foodIndex = PAGES.findIndex((entry) => entry[0] === 'foods');
-    PAGES.splice(foodIndex >= 0 ? foodIndex + 1 : PAGES.length, 0, ['pantry', '🧺', 'Despensa']);
-  }
-  if (typeof UI5_NAV !== 'undefined') UI5_NAV.pantry = ['🧺', 'Despensa', 'Disponible ahora'];
 
   try {
     const previousRender = render;

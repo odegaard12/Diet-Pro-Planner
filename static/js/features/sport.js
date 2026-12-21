@@ -1,0 +1,72 @@
+/* Entrenos: last 7 days in one line and a plain table by week; the forms open on demand. */
+(function () {
+  'use strict';
+
+  const num = (n) => (Number(n) > 0 ? fmt(n) : '—');
+  const estimated = (w) => /estimación local/.test(w.notes || '');
+  const at = (iso) => new Date(iso + 'T12:00:00');
+  function addDays(iso, n) { const d = at(iso); d.setDate(d.getDate() + n); return localIso(d); }
+  function mondayOf(iso) { return addDays(iso, -((at(iso).getDay() + 6) % 7)); }
+  function weekLabel(monday) {
+    if (monday === mondayOf(today())) return 'Esta semana';
+    const a = at(monday), b = at(addDays(monday, 6)), year = a.getFullYear() !== at(today()).getFullYear() ? ' ' + a.getFullYear() : '';
+    const month = (d) => d.toLocaleDateString('es-ES', {month: 'short'});
+    return `${a.getDate()}${month(a) === month(b) ? '' : ' ' + month(a)} – ${b.getDate()} ${month(b)}${year}`;
+  }
+  window.DPPWeek = {addDays, mondayOf, weekLabel};
+
+  function row(w) {
+    const when = at(w.date).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric'});
+    const kcal = Number(w.kcal) > 0 ? (estimated(w) ? '≈ ' : '') + fmt(w.kcal) : '—';
+    const note = cleanWorkoutNote(w.notes);
+    return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)} kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
+      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}</p><button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
+  }
+
+  window.renderSport = function () {
+    const all = [...state.workouts].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    const last7 = all.filter((w) => w.date > addDays(today(), -7) && w.date <= today());
+    const sum = (k) => last7.reduce((a, w) => a + Number(w[k] || 0), 0);
+    const facts = [`${last7.length} ${last7.length === 1 ? 'sesión' : 'sesiones'}`, `${fmt(sum('minutes'))} min`, sum('distance_km') ? `${fmt(sum('distance_km'))} km` : '', `${fmt(sum('kcal'))} kcal`].filter(Boolean).join(' · ');
+    let week = '';
+    const rows = all.slice(0, listLimit('sport')).map((w) => {
+      const m = mondayOf(w.date), head = m === week ? '' : `<h3 class="t-week">${esc(weekLabel(m))}</h3>`;
+      week = m;
+      return head + row(w);
+    }).join('');
+    $('#view').innerHTML = `<div class="page-bar"><p><b>Últimos 7 días</b><br>${last7.length ? facts : 'Sin entrenos'}</p><button class="btn" type="button" onclick="openWorkoutForm()">+ Entreno</button></div>
+      ${rows ? `<div class="t-table t-sport"><div class="t-head" aria-hidden="true"><span>Día</span><span>Entreno</span><span class="n">min</span><span class="n">km</span><span class="n">kcal</span></div>${rows}</div>` : '<div class="empty">Aún no hay entrenos. Conecta Strava y entran solos, o añade uno a mano.</div>'}${moreButton('sport', all.length)}`;
+  };
+
+  window.openWorkoutForm = function () {
+    dppSheet('Añadir entreno', `<div class="row">
+      <div class="field span-6"><label>Fecha</label><input id="sDate" type="date" value="${esc(day())}"></div>
+      <div class="field span-6"><label>Hora</label><input id="sTime" type="time" value="${esc(nowHM())}"></div>
+      <div class="field span-12"><label>Ejercicio</label><select id="sName">${state.exercises.map((e) => `<option>${esc(e.name)}</option>`).join('')}</select></div>
+      <div class="field span-4"><label>Minutos</label><input id="sMin" type="number" min="0" inputmode="decimal"></div>
+      <div class="field span-4"><label>Distancia (km)</label><input id="sKm" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="field span-4"><label>Kcal del reloj</label><input id="sKcal" type="number" min="0" inputmode="decimal" placeholder="se estiman"></div>
+      <div class="field span-12"><label>Notas</label><input id="sNotes"></div></div>
+      <button class="btn block" type="button" onclick="saveWorkout(this)">Guardar entreno</button>
+      <details class="sheet-more"><summary>Falta un tipo de ejercicio</summary><div class="row">
+        <div class="field span-8"><label>Nombre</label><input id="eName" placeholder="Ej. Caminata suave"></div>
+        <div class="field span-4"><label>Esfuerzo (MET)</label><input id="eMet" type="number" min="1" max="25" value="5" inputmode="decimal"></div></div>
+        <button class="btn secondary" type="button" onclick="saveExercise(this)">Añadir tipo</button></details>`);
+  };
+
+  window.saveWorkout = (btn) => busy(btn, async () => {
+    const r = await apiQueued('/api/workouts', {date: $('#sDate').value, time: $('#sTime').value, name: $('#sName').value, minutes: $('#sMin').value, distance_km: $('#sKm').value, kcal: $('#sKcal').value, notes: $('#sNotes').value});
+    dppCloseSheet();
+    toast(r.id ? `Entreno guardado · ${fmt(r.kcal)} kcal` : r.queued ? 'Guardado en el móvil' : 'Ese entreno ya existía');
+    await load();
+  });
+
+  window.saveExercise = (btn) => busy(btn, async () => {
+    const name = $('#eName').value.trim();
+    await api('/api/exercises', {method: 'POST', body: JSON.stringify({name, met: $('#eMet').value})});
+    state.exercises = (await api('/api/state')).exercises;
+    $('#sName').innerHTML = state.exercises.map((e) => `<option${e.name === name ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
+    $('#eName').value = '';
+    toast('Tipo de ejercicio añadido');
+  });
+})();

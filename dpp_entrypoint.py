@@ -63,6 +63,32 @@ if os.environ.get("DPP_DISABLE_BACKGROUND_JOBS") != "1":
     start_background_jobs()
 
 
+def make_tls_server(host: str, port: int, cert: str, key: str | None):
+    """The TLS handshake runs in each connection's own thread and with a timeout: with Werkzeug's
+    ``ssl_context`` it runs in the accept loop, where one silent client blocks everybody else."""
+    import ssl
+    from werkzeug.serving import ThreadedWSGIServer
+
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+
+    class TLSServer(ThreadedWSGIServer):
+        def finish_request(self, request, client_address):
+            request.settimeout(20)
+            try:
+                secure = context.wrap_socket(request, server_side=True)
+            except OSError:  # includes ssl.SSLError and timeouts: not a browser, or it gave up
+                return
+            try:
+                super().finish_request(secure, client_address)
+            finally:
+                secure.close()
+
+    server = TLSServer(host, port, legacy.app)
+    server.ssl_context = context  # only read by Werkzeug to report wsgi.url_scheme = https
+    return server
+
+
 def serve() -> None:
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8099"))
@@ -71,10 +97,9 @@ def serve() -> None:
         # HTTPS on a second port so phones activate the service worker (offline app) on the home network.
         # ponytail: Werkzeug's threaded server, fine for one household; a TLS proxy if it ever serves more.
         import threading
-        from werkzeug.serving import make_server
 
         tls_port = int(os.environ.get("DPP_TLS_PORT", "8443"))
-        tls = make_server(host, tls_port, legacy.app, threaded=True, ssl_context=(cert, os.environ.get("DPP_TLS_KEY")))
+        tls = make_tls_server(host, tls_port, cert, os.environ.get("DPP_TLS_KEY"))
         threading.Thread(target=tls.serve_forever, daemon=True).start()
         print(f"[DPP] also on https://{host}:{tls_port}")
     if os.environ.get("DPP_SERVER", "waitress") != "flask":
@@ -84,7 +109,9 @@ def serve() -> None:
             waitress_serve = None
         if waitress_serve:
             print(f"[DPP] {legacy.config.APP_NAME} {legacy.config.VERSION} on http://{host}:{port} (waitress)")
-            waitress_serve(legacy.app, host=host, port=port, threads=int(os.environ.get("DPP_THREADS", "8")))
+            waitress_serve(legacy.app, host=host, port=port, threads=int(os.environ.get("DPP_THREADS", "8")),
+                           # waitress reads the whole body before the app can say no; its own default is 1 GB
+                           max_request_body_size=legacy.app.config["MAX_CONTENT_LENGTH"] + 1024 * 1024)
             return
     legacy.app.run(host=host, port=port, threaded=True, debug=False)
 

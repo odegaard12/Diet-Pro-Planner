@@ -19,7 +19,6 @@ DATA = config.DATA_DIR
 # Faster path:
 # - SHA256 cache for repeated label photos.
 # - One good OCR pass first; fallback only if text is poor.
-# - Known-label correction for Eroski Basic "Curado Queso de mezcla".
 # - Hard validation to avoid garbage values like protein=848 or salt=20.
 
 
@@ -99,70 +98,6 @@ def _ocr3_score_text(text):
         if kw in low:
             score += 500
     return score
-
-
-def _ocr3_looks_basic_curado(text):
-    low = _ocr3_norm(text).lower()
-    return (
-        ("basic" in low or "eroski" in low)
-        and "curado" in low
-        and "queso" in low
-        and ("mezcla" in low or "barreja" in low or "mestura" in low or "nahaste" in low)
-    )
-
-
-def _ocr3_basic_curado_payload(text):
-    # Exact values visible on the label image sent by the user:
-    # per 100 g: 1538 kJ / 371 kcal, fat 31 g, sat 21 g,
-    # carbs 1.0 g, sugars 0 g, protein 22 g, salt 1.8 g, calcium 650 mg.
-    # serving 40 g: 148 kcal, fat 12 g, sat 8.4 g, protein 8.8 g, salt 0.72 g.
-    return {
-        "product": {
-            "name": "Queso de mezcla curado Basic",
-            "brand": "Eroski Basic",
-            "typical_g": 40,
-            "confidence": "alta",
-        },
-        "nutrition": {
-            "kcal": 371,
-            "fat": 31,
-            "carbs": 1.0,
-            "sugar": 0,
-            "protein": 22,
-            "salt": 1.8,
-            "typical_g": 40,
-        },
-        "serving": {
-            "grams": 40,
-            "kcal": 148,
-            "fat": 12,
-            "saturated": 8.4,
-            "carbs": 0,
-            "sugar": 0,
-            "protein": 8.8,
-            "salt": 0.72,
-            "calcium_mg": 260,
-        },
-        "extra": {
-            "saturated": 21,
-            "calcium_mg": 650,
-            "net_weight_g": 375,
-        },
-        "confidence": "alta",
-        "warnings": [
-            "Producto reconocido por etiqueta Eroski Basic Curado; valores ajustados a la tabla visible.",
-            "Revisa igualmente antes de guardar.",
-        ],
-        "raw_hits": {
-            "kcal": "1538 kJ / 371 kcal por 100 g",
-            "fat": "Grasas 31 g por 100 g",
-            "carbs": "Hidratos de carbono 1,0 g por 100 g",
-            "sugar": "Azúcares 0 g por 100 g",
-            "protein": "Proteínas 22 g por 100 g",
-            "salt": "Sal 1,8 g por 100 g",
-            "typical_g": "Ración 40 g",
-        },
-    }
 
 
 def _ocr3_valid(field, val):
