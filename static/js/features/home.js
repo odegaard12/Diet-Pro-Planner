@@ -91,7 +91,7 @@
       : eaten < 1 ? `Aún no has apuntado nada. Tienes ${fmt(free)} kcal para el día.`
       : `Te quedan ${fmt(free)} kcal${left ? ` y ${fmt(left)} g de proteína` : ''} para ${slot} y lo que falte.`;
     const picks = proteinPicks(left, free);
-    const tip = picks.length ? `<p class="prot-tip">Para la proteína: ${picks.map((x) => `<strong>${fmt(x.g)} g de ${esc(x.name)}</strong> (+${fmt(Math.round(x.p))} g, ${fmt(Math.round(x.k))} kcal)`).join(' · ')}</p>` : '';
+    const tip = picks.length ? `<p class="prot-tip">Para la proteína:${picks.map((x) => `<span><strong>${fmt(x.g)} g de ${esc(x.name)}</strong> · +${fmt(Math.round(x.p))} g · ${fmt(Math.round(x.k))} kcal</span>`).join('')}</p>` : '';
     return `<div class="next-meal"><p>${esc(msg)}</p>${tip}<div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport')">Apuntar entreno</button></div></div>`;
   }
 

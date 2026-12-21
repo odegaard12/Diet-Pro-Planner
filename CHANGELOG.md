@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.9
+
+- Today header on phones: the date has its own row and the status pill and "Mark incomplete" button sit below on one line each, instead of wrapping into two-line chips. The protein suggestions now list one food per line.
+
 ## v0.9.8
 
 - Templates without their own photo now show the photo of their main ingredient (the one with most protein that has a photo) instead of a letter badge. Own photos still win.
