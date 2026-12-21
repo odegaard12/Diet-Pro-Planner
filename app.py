@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -10,7 +11,6 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
-import requests
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.utils import secure_filename
 from PIL import Image
@@ -21,14 +21,15 @@ import dpp_db
 import dpp_photos
 import dpp_profile
 import dpp_validate as v
+from dpp_strava_v018 import note_strava_ids
 from dpp_strava_legacy import (  # noqa: F401  (re-exported: dpp_strava_v018 and tests use legacy.<name>)
     STRAVA_TOKEN_FILE, STRAVA_STATE_FILE, strava_config, strava_configured, read_strava_tokens,
     write_private_text, write_strava_tokens, estimate_strava_kcal, refresh_strava_if_needed,
     STRAVA_STATE_TTL_SECONDS, issue_strava_oauth_state, consume_strava_oauth_state, _epoch_from_date,
-    _strava_fetch_activity_detail, _strava_fetch_range, _strava_card, STRAVA_AUTO_FILE, STRAVA_AUTO_LOCK,
+    _strava_card, STRAVA_AUTO_FILE,
     _auto_now_label, read_strava_auto_config, write_strava_auto_config,
-    _latest_strava_import_date, _strava_import_all_in_range, run_strava_auto_sync, _strava_auto_loop,
-    start_strava_auto_thread,
+    _latest_strava_import_date, run_strava_auto_sync, _strava_auto_loop, start_strava_auto_thread,
+    ignore_strava_ids, set_strava_auto_runner,
 )
 from dpp_state import (  # noqa: F401  (re-exported: other modules and tests use legacy.<name>)
     today_iso, now_hm, con, rows, ensure_schema, upsert_food, seed_food_if_missing, get_food, calc_item,
@@ -47,12 +48,11 @@ from dpp_nutrition import (  # noqa: F401  (re-exported: tests and routes use ap
     _fi_qident, _fi_float, _fi_round, _fi_dicts, _fi_cols, _fi_has_table, _fi_clean_text, _fi_get_rows,
     _fi_find_food, _fi_item_name, _fi_item_grams, _fi_macro_from_food, _fi_macro_from_item, _fi_item_macros,
     _fi_confidence, _fi_day_meals, _fi_day_workouts, _fi_sum_day, _fi_workout_totals, _fi_confidence_day,
-    _fi_score_day, _fi_build_day, _fimp_norm, _fimp_foods, _fimp_match_food, _fimp_food_macro,
-    _fimp_sum_items, _fimp_item, _fimp_pick, _fimp_plan_option, _fimp_make_options,
+    _fi_score_day, _fi_build_day,
 )
 from dpp_ocr import (  # noqa: F401  (re-exported: other modules and tests use app._ocr3_*)
-    _ocr3_basic_curado_payload, _ocr3_file_hash, _ocr3_generic_extract, _ocr3_load_cache,
-    _ocr3_looks_basic_curado, _ocr3_norm, _ocr3_preprocess_fast, _ocr3_save_cache, _ocr3_text_fast,
+    _ocr3_file_hash, _ocr3_generic_extract, _ocr3_load_cache,
+    _ocr3_norm, _ocr3_preprocess_fast, _ocr3_save_cache, _ocr3_text_fast,
 )
 from dpp_food_intel_rules import normalize_body_snapshot, normalize_food_intel_day
 from dpp_validate import ApiError
@@ -65,6 +65,26 @@ DB = config.DB_PATH
 
 app = Flask(__name__, static_folder=str(BASE / "static"), static_url_path="/static")
 app.config["MAX_CONTENT_LENGTH"] = config.MAX_UPLOAD_MB * 1024 * 1024
+
+
+@app.after_request
+def _compress(response):
+    """gzip for JSON and static text: /api/state is ~500 KB raw. Registered first, so it runs last."""
+    text = response.mimetype in {"application/json", "text/css", "text/javascript", "application/javascript", "image/svg+xml"}
+    if response.status_code != 200 or request.method == "HEAD" or not text or "Content-Encoding" in response.headers:
+        return response
+    response.vary.add("Accept-Encoding")
+    if not request.accept_encodings["gzip"]:
+        return response
+    response.direct_passthrough = False
+    body = response.get_data()
+    if len(body) > 1400:
+        tag, _weak = response.get_etag()
+        response.set_data(gzip.compress(body, compresslevel=5, mtime=0))
+        response.headers["Content-Encoding"] = "gzip"
+        if tag:
+            response.set_etag(tag, weak=True)
+    return response
 
 
 @app.get("/api/strava/status")
@@ -92,72 +112,6 @@ def api_strava_status():
     })
 
 
-@app.get("/api/strava/callback")
-def api_strava_callback():
-    if not strava_configured():
-        return "Strava no configurado en .env", 400
-    if not consume_strava_oauth_state(request.args.get("state", "")):
-        return "Estado OAuth no válido o caducado; vuelve a pulsar Conectar Strava", 400
-    code = request.args.get("code")
-    if not code:
-        return "Falta code de Strava", 400
-    cfg = strava_config()
-    r = requests.post(
-        "https://www.strava.com/oauth/token",
-        data={
-            "client_id": cfg["client_id"],
-            "client_secret": cfg["client_secret"],
-            "code": code,
-            "grant_type": "authorization_code",
-        },
-        timeout=20,
-    )
-    r.raise_for_status()
-    write_strava_tokens(r.json())
-    return "<h1>Strava conectado</h1><p>Ya puedes volver a Dieta Pro y pulsar Sincronizar Strava.</p>"
-
-
-@app.post("/api/strava/sync")
-def api_strava_sync():
-    tokens = read_strava_tokens()
-    if not tokens:
-        return jsonify({"error": "Strava no conectado"}), 400
-    tokens = refresh_strava_if_needed(tokens)
-    days = int(v.number(v.json_body().get("days"), "days", default=14, minimum=1, maximum=365))
-    after = int(time.time()) - days * 86400
-    r = requests.get(
-        "https://www.strava.com/api/v3/athlete/activities",
-        headers={"Authorization": f"Bearer {tokens['access_token']}"},
-        params={"after": after, "per_page": 50},
-        timeout=25,
-    )
-    r.raise_for_status()
-    activities = r.json()
-    imported = 0
-    with con() as db:
-        for a in activities:
-            start = (a.get("start_date_local") or a.get("start_date") or "")
-            if not start:
-                continue
-            d = start[:10]
-            tm = start[11:16] if len(start) >= 16 else "12:00"
-            minutes = round(float(a.get("moving_time") or a.get("elapsed_time") or 0) / 60, 1)
-            distance_km = round(float(a.get("distance") or 0) / 1000, 2)
-            name = a.get("type") or a.get("sport_type") or "Strava"
-            title = a.get("name") or name
-            kcal = float(a.get("calories") or 0)
-            if kcal <= 0 and minutes:
-                kcal = estimate_strava_kcal(name, minutes)
-            notes = f"Strava · {title} · id={a.get('id')}"
-            cur = db.execute(
-                "INSERT OR IGNORE INTO workouts(date,time,exercise_id,name,minutes,distance_km,kcal,notes) VALUES(?,?,?,?,?,?,?,?)",
-                (d, tm, None, name, minutes, distance_km, kcal, notes),
-            )
-            if cur.rowcount:
-                imported += 1
-    return jsonify({"ok": True, "imported": imported, "received": len(activities)})
-
-
 Image.MAX_IMAGE_PIXELS = 64_000_000  # above 2x this Pillow refuses to open (decompression bombs)
 
 
@@ -168,25 +122,13 @@ def save_uploaded_photo() -> tuple[Path, str]:
     file = request.files["photo"]
     if not file.filename:
         raise ApiError("Archivo vacío")
-    ext = Path(secure_filename(file.filename)).suffix.lower()
-    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+    if Path(secure_filename(file.filename)).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
         raise ApiError("Formato no soportado (usa JPG, PNG o WEBP)")
-    # Validate the content before anything is written to disk.
-    try:
-        with Image.open(file.stream) as img:
-            detected = img.format
-            img.verify()
-        # The content must really be one of the allowed formats (not just the extension).
-        if detected not in {"JPEG", "PNG", "WEBP", "MPO"}:
-            raise ValueError("unsupported image format")
-    except Image.DecompressionBombError:
-        raise ApiError("Imagen demasiado grande; reduce la resolución de la foto", 413) from None
-    except Exception:
-        raise ApiError("El archivo no es una imagen válida") from None
-    file.stream.seek(0)
-    name = f"food-{int(time.time())}-{secrets.token_hex(4)}{ext}"
+    # Re-encoded, never stored as received: EXIF (GPS, phone, dates) is gone. Large enough for the label OCR.
+    data = dpp_photos.to_clean_jpeg(file.stream.read(), max_side=2400, quality=90)
+    name = f"food-{int(time.time())}-{secrets.token_hex(4)}.jpg"
     path = UPLOADS / name
-    file.save(path)
+    path.write_bytes(data)
     return path, f"/uploads/{name}"
 
 
@@ -295,10 +237,15 @@ def api_weights():
 
 @app.put("/api/weights/<int:item_id>")
 def update_weight(item_id: int):
+    body = v.json_body()
     with con() as db:
-        cur = db.execute("UPDATE weights SET date=?,time=?,kg=?,official=?,context=? WHERE id=?", (*_weight_payload(v.json_body()), item_id))
-    if not cur.rowcount:
-        raise ApiError("Peso no encontrado", 404)
+        row = db.execute("SELECT date,time,kg,official,context FROM weights WHERE id=?", (item_id,)).fetchone()
+        if not row:
+            raise ApiError("Peso no encontrado", 404)
+        try:  # fields left out keep their value (a missing date used to move the record to today)
+            db.execute("UPDATE weights SET date=?,time=?,kg=?,official=?,context=? WHERE id=?", (*_weight_payload({**dict(row), **body}), item_id))
+        except sqlite3.IntegrityError:
+            raise ApiError("Ya hay un peso igual en esa fecha y hora", 409) from None
     return jsonify({"ok": True})
 
 
@@ -423,7 +370,10 @@ def api_workouts():
 @app.delete("/api/workouts/<int:item_id>")
 def delete_workout(item_id: int):
     with con() as db:
+        row = db.execute("SELECT source, external_id, notes FROM workouts WHERE id=?", (item_id,)).fetchone()
         db.execute("DELETE FROM workouts WHERE id=?", (item_id,))
+    if row and (row["source"] == "strava" or str(row["notes"] or "").startswith("Strava ·")):
+        ignore_strava_ids([str(row["external_id"])] if row["external_id"] else note_strava_ids(row["notes"])[:1])
     return jsonify({"ok": True})
 
 
@@ -453,7 +403,7 @@ def api_templates():
     if not isinstance(payload, dict):
         raise ApiError("Plantilla no válida")
     with con() as db:
-        db.execute("INSERT INTO templates(name,notes,kind,payload) VALUES(?,?,?,?) ON CONFLICT(name) DO UPDATE SET notes=excluded.notes,kind=excluded.kind,payload=excluded.payload", (name, v.text(d.get("notes"), 500), v.text(d.get("kind"), 20) or "meal", json.dumps(payload, ensure_ascii=False)))
+        db.execute("INSERT INTO templates(name,notes,kind,payload) VALUES(?,?,?,?) ON CONFLICT(name) DO UPDATE SET notes=excluded.notes,kind=excluded.kind,payload=excluded.payload", (name, v.text(d.get("notes"), 500), v.text(d.get("kind"), 20) or "meal", v.strict_json(payload)))
     return jsonify({"ok": True})
 
 
@@ -469,91 +419,13 @@ def api_plans():
         raise ApiError("El plan debe ser un objeto con una lista 'days'")
     name = v.text(payload.get("name"), 120) or "Plan semanal"
     with con() as db:
-        db.execute("INSERT INTO plans(name,payload) VALUES(?,?)", (name, json.dumps(payload, ensure_ascii=False)))
+        db.execute("INSERT INTO plans(name,payload) VALUES(?,?)", (name, v.strict_json(payload)))
     return jsonify({"ok": True})
 
 
 @app.get("/api/export")
 def api_export():
-    return jsonify(build_state())
-
-
-
-# V002_STRAVA_MANUAL_IMPORT
-
-@app.post("/api/strava/preview")
-def api_strava_preview():
-    d = v.json_body()
-    after_date = v.iso_date(d.get("after_date"), today_iso(), "after_date")
-    before_date = v.iso_date(d.get("before_date"), today_iso(), "before_date")
-    try:
-        raw = _strava_fetch_range(after_date, before_date)
-        acts = [_strava_card(a) for a in raw if a.get("id")]
-
-        with con() as db:
-            for a in acts:
-                found = db.execute(
-                    "SELECT id FROM workouts WHERE notes LIKE ? LIMIT 1",
-                    (f"%id={a['id']}%",),
-                ).fetchone()
-                a["already_imported"] = bool(found)
-
-        return jsonify({"ok": True, "activities": acts, "received": len(acts)})
-    except Exception as e:
-        return jsonify({"error": v.public_error(e)}), 400
-
-
-@app.post("/api/strava/import")
-def api_strava_import():
-    d = v.json_body()
-    raw_ids = d.get("ids") or []
-    if not isinstance(raw_ids, list) or len(raw_ids) > 500:
-        raise ApiError("ids debe ser una lista")
-    ids = {str(x) for x in raw_ids}
-    if not ids:
-        return jsonify({"error": "No seleccionaste actividades"}), 400
-
-    after_date = v.iso_date(d.get("after_date"), today_iso(), "after_date")
-    before_date = v.iso_date(d.get("before_date"), today_iso(), "before_date")
-
-    try:
-        raw = _strava_fetch_range(after_date, before_date)
-        imported = 0
-        skipped = 0
-
-        with con() as db:
-            for item in raw:
-                a = _strava_card(item)
-                if a["id"] not in ids:
-                    continue
-
-                notes = f"Strava · {a['title']} · id={a['id']}"
-                before = db.total_changes
-                db.execute(
-                    """
-                    INSERT OR IGNORE INTO workouts(date,time,exercise_id,name,minutes,distance_km,kcal,notes)
-                    VALUES(?,?,?,?,?,?,?,?)
-                    """,
-                    (
-                        a["date"],
-                        a["time"],
-                        None,
-                        a["sport_type"],
-                        a["minutes"],
-                        a["distance_km"],
-                        a["kcal"],
-                        notes,
-                    ),
-                )
-
-                if db.total_changes > before:
-                    imported += 1
-                else:
-                    skipped += 1
-
-        return jsonify({"ok": True, "imported": imported, "skipped": skipped})
-    except Exception as e:
-        return jsonify({"error": v.public_error(e)}), 400
+    return jsonify(build_state(limit=None))
 
 
 
@@ -612,7 +484,6 @@ def api_strava_auto_run():
 # Faster path:
 # - SHA256 cache for repeated label photos.
 # - One good OCR pass first; fallback only if text is poor.
-# - Known-label correction for Eroski Basic "Curado Queso de mezcla".
 # - Hard validation to avoid garbage values like protein=848 or salt=20.
 
 @app.post("/api/food-photo-ocr")
@@ -634,10 +505,7 @@ def api_food_photo_ocr():
         text, mode = _ocr3_text_fast(path)
         text = _ocr3_norm(text)
 
-        if _ocr3_looks_basic_curado(text):
-            parsed = _ocr3_basic_curado_payload(text)
-        else:
-            parsed = _ocr3_generic_extract(text)
+        parsed = _ocr3_generic_extract(text)
 
         response = {
             "ok": True,
@@ -760,7 +628,6 @@ def api_food_intel_health():
         "version": "v0.0.14.1",
         "endpoints": [
             "/api/food-intel/day",
-            "/api/food-intel/meal-plan",
             "/api/food-intel/health",
         ],
     })
@@ -770,37 +637,6 @@ def api_food_intel_health():
 
 
 
-# DPP_FOOD_INTEL_MEAL_PLAN_START
-# v0.0.14.1 - Food Intelligence Meal Planner
-# Backend only. Uses local foods + day analysis. No UI changes.
-
-@app.route("/api/food-intel/meal-plan", methods=["POST"])
-def api_food_intel_meal_plan():
-    payload = v.json_body()
-    d = v.iso_date(payload.get("date"), _fi_date.today().isoformat())
-    meal = v.text(payload.get("meal") or payload.get("slot"), 40) or "next"
-    available_foods = payload.get("available_foods") or payload.get("inventory") or []
-    if not isinstance(available_foods, list) or len(available_foods) > 1000:
-        raise ApiError("available_foods debe ser una lista")
-    if payload.get("planned_workout") is not None and not isinstance(payload.get("planned_workout"), dict):
-        raise ApiError("planned_workout no válido")
-    training_today = bool(payload.get("training_today") or payload.get("planned_workout"))
-
-    current_day = _fi_build_day(d, planned_workout=payload.get("planned_workout") if training_today else None)
-    return jsonify({
-        "ok": True,
-        "version": "v0.0.14.1-food-intel",
-        "engine": "heuristic_local",
-        "plan": _fimp_make_options(d, meal, available_foods, training_today, current_day),
-        "day_analysis": {
-            "score": current_day.get("analysis", {}).get("score"),
-            "semaphore": current_day.get("analysis", {}).get("semaphore"),
-            "confidence": current_day.get("confidence", {}),
-            "summary": current_day.get("summary", {}),
-        },
-    })
-
-# DPP_FOOD_INTEL_MEAL_PLAN_END
 
 
 

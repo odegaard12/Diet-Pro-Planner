@@ -120,22 +120,21 @@ def save_profile(payload: dict[str, Any]) -> dict[str, Any]:
     return profile
 
 
+def pick_weight(db, upto: str = "9999-12-31"):
+    """The one "current weight" of the whole app: the last official one, unless a reference weight is 14+ days newer."""
+    query = "SELECT * FROM weights WHERE date<=? {} ORDER BY date DESC, time DESC, id DESC LIMIT 1"
+    official = db.execute(query.format("AND official=1"), (upto,)).fetchone()
+    latest = db.execute(query.format(""), (upto,)).fetchone()
+    if official and latest and (date.fromisoformat(latest["date"]) - date.fromisoformat(official["date"])).days > 14:
+        return latest
+    return official or latest
+
+
 def current_weight(profile: dict[str, Any] | None = None) -> float:
     profile = profile or get_profile()
     try:
         with dpp_db.connect() as db:
-            latest_official = db.execute(
-                "SELECT kg, date FROM weights WHERE official=1 ORDER BY date DESC, time DESC, id DESC LIMIT 1"
-            ).fetchone()
-            latest_any = db.execute(
-                "SELECT kg, date FROM weights ORDER BY date DESC, time DESC, id DESC LIMIT 1"
-            ).fetchone()
-        # Prefer an official weight unless a reference weight is much more recent.
-        pick = latest_official or latest_any
-        if latest_official and latest_any and latest_any["date"] > latest_official["date"]:
-            days = (date.fromisoformat(latest_any["date"]) - date.fromisoformat(latest_official["date"])).days
-            if days > 14:
-                pick = latest_any
+            pick = pick_weight(db)
         if pick and float(pick["kg"] or 0) > 0:
             return float(pick["kg"])
     except Exception:

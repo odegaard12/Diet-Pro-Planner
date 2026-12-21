@@ -359,103 +359,41 @@ def meal_with_items(db: sqlite3.Connection, m: sqlite3.Row) -> dict[str, Any]:
     return d
 
 
-def build_state() -> dict[str, Any]:
+def build_state(limit: int | None = 300) -> dict[str, Any]:
+    """What the UI needs to draw everything; ``limit=None`` (export) returns the whole history."""
+    cut = -1 if limit is None else limit
     with con() as db:
         foods = rows(db.execute("SELECT * FROM foods ORDER BY purchased DESC, name COLLATE NOCASE"))
         exercises = rows(db.execute("SELECT * FROM exercises ORDER BY name COLLATE NOCASE"))
-        weights = rows(db.execute("SELECT * FROM weights ORDER BY date DESC, time DESC, id DESC LIMIT 300"))
+        weights = rows(db.execute("SELECT * FROM weights ORDER BY date DESC, time DESC, id DESC LIMIT ?", (cut,)))
         meals = []
         by_meal: dict[int, list[dict[str, Any]]] = {}
-        for r in db.execute("SELECT * FROM meals ORDER BY date DESC, time DESC, id DESC LIMIT 300").fetchall():
+        for r in db.execute("SELECT * FROM meals ORDER BY date DESC, time DESC, id DESC LIMIT ?", (cut,)).fetchall():
             d = dict(r)
             d["items"] = by_meal.setdefault(r["id"], [])
             meals.append(d)
         if by_meal:  # one query for all items instead of one per meal
-            marks = ",".join("?" * len(by_meal))
-            for it in rows(db.execute(f"SELECT * FROM meal_items WHERE meal_id IN ({marks}) ORDER BY id", list(by_meal))):
+            wanted = "SELECT id FROM meals ORDER BY date DESC, time DESC, id DESC LIMIT ?"
+            for it in rows(db.execute(f"SELECT * FROM meal_items WHERE meal_id IN ({wanted}) ORDER BY id", (cut,))):
                 by_meal[it["meal_id"]].append(it)
         for d in meals:
             d["totals"] = totals(d["items"])
-        workouts = rows(db.execute("SELECT * FROM workouts ORDER BY date DESC, time DESC, id DESC LIMIT 300"))
+        workouts = rows(db.execute("SELECT * FROM workouts ORDER BY date DESC, time DESC, id DESC LIMIT ?", (-1 if limit is None else 1000,)))
         templates = rows(db.execute("SELECT * FROM templates ORDER BY name COLLATE NOCASE"))
-        plans = rows(db.execute("SELECT * FROM plans ORDER BY id DESC LIMIT 20"))
+        plans = rows(db.execute("SELECT * FROM plans ORDER BY id DESC LIMIT ?", (-1 if limit is None else 1,)))
     return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans}
 
 
 # v0.0.14.1 safety net: sanitize legacy catalog aliases in /api/state.
 # This is intentionally response-level because some UI state can be built from
 # more than one source, not only the current foods table.
+# Only names: nutrition always comes from the row the user can edit.
 _DPP_V0141_CANONICAL_FOODS = {
-    "alpro protein cacao": {
-        "name": "Alpro Protein cacao",
-        "brand": "Alpro",
-        "kcal": 69,
-        "protein": 5.0,
-        "carbs": 5.3,
-        "fat": 2.8,
-        "sugar": 5.0,
-        "salt": 0.16,
-        "typical_g": 250,
-        "purchased": 1,
-        "source_note": "Etiqueta/ficha: 69 kcal, 5 g proteína, 5.3 g hidratos y 2.8 g grasa por 100 ml.",
-        "notes": "Bebida proteica sabor cacao. Vaso 250 ml = aprox. 172 kcal y 12.5 g proteína.",
-    },
-    "huevo entero": {
-        "name": "Huevo entero",
-        "brand": "Casa",
-        "kcal": 143,
-        "protein": 12.6,
-        "carbs": 0.7,
-        "fat": 9.5,
-        "sugar": 0,
-        "salt": 0.35,
-        "typical_g": 60,
-        "purchased": 1,
-        "source_note": "Valor medio por 100 g.",
-        "notes": "1 huevo mediano-grande aprox. 60 g. Para 2 huevos registrar 120 g.",
-    },
-    "plátano": {
-        "name": "Plátano",
-        "brand": "Fruta",
-        "kcal": 89,
-        "protein": 1.1,
-        "carbs": 23,
-        "fat": 0.3,
-        "sugar": 12,
-        "salt": 0.01,
-        "typical_g": 120,
-        "purchased": 1,
-        "source_note": "Valor medio por 100 g.",
-        "notes": "Peso comestible aproximado. Útil para desayuno/pre-entreno.",
-    },
-    "chocolate onzas estimado": {
-        "name": "Chocolate onzas estimado",
-        "brand": "Estimado",
-        "kcal": 550,
-        "protein": 6,
-        "carbs": 55,
-        "fat": 32,
-        "sugar": 48,
-        "salt": 0.05,
-        "typical_g": 20,
-        "purchased": 0,
-        "source_note": "4 onzas estimadas como 20 g.",
-        "notes": "Snack dulce estimado. Registrar solo si se consume.",
-    },
-    "café con edulcorante": {
-        "name": "Café con edulcorante",
-        "brand": "Casa",
-        "kcal": 0,
-        "protein": 0,
-        "carbs": 0,
-        "fat": 0,
-        "sugar": 0,
-        "salt": 0,
-        "typical_g": 200,
-        "purchased": 0,
-        "source_note": "Café sin azúcar.",
-        "notes": "Casi no suma.",
-    },
+    "alpro protein cacao": "Alpro Protein cacao",
+    "huevo entero": "Huevo entero",
+    "plátano": "Plátano",
+    "chocolate onzas estimado": "Chocolate onzas estimado",
+    "café con edulcorante": "Café con edulcorante",
 }
 
 _DPP_V0141_ALIASES = {
@@ -496,16 +434,10 @@ def _dpp_v0141_fix_food_dict(obj):
     fixed = dict(obj)
 
     if key in _DPP_V0141_CANONICAL_FOODS:
-        canonical = dict(_DPP_V0141_CANONICAL_FOODS[key])
-        # Preserve ids/photo paths if present, but force nutrition/name fields.
-        for preserve in ("id", "photo_path", "created_at", "barcode"):
-            if preserve in fixed and preserve not in canonical:
-                canonical[preserve] = fixed[preserve]
-
+        fixed["name"] = _DPP_V0141_CANONICAL_FOODS[key]
         if "food_name" in fixed:
-            canonical["food_name"] = canonical["name"]
-
-        return canonical
+            fixed["food_name"] = fixed["name"]
+        return fixed
 
     if "name" in fixed:
         fixed["name"] = str(name).strip()
@@ -542,17 +474,6 @@ def _dpp_v0141_sanitize_recursive(value):
 
     return _dpp_v0141_fix_strings(value)
 
-_DPP_V0141_ALIAS_NAMES = {
-    "huevos",
-    "chocolate",
-    "cacao",
-    "cacao onzas estimado",
-    "alpro protein chocolate",
-    "alpro protein chocolate onzas estimado",
-    "alpro protein chocolate onzas estimado onzas estimado",
-}
-
-
 def _dpp_v0141_sanitize_foods_list(foods):
     """Show legacy alias rows under their canonical name, one entry per name.
 
@@ -575,16 +496,6 @@ def _dpp_v0141_sanitize_foods_list(foods):
 
         raw_name = str(raw.get("name", "")).strip()
         fixed = _dpp_v0141_fix_food_dict(raw)
-        key = _dpp_v0141_canonical_key(fixed.get("name", ""))
-
-        if raw_name.lower() in _DPP_V0141_ALIAS_NAMES:
-            if key not in _DPP_V0141_CANONICAL_FOODS:
-                continue
-            fixed = dict(_DPP_V0141_CANONICAL_FOODS[key])
-            for preserve in ("id", "photo_path", "created_at", "barcode"):
-                if preserve in raw:
-                    fixed[preserve] = raw[preserve]
-
         dedupe = str(fixed.get("name", "")).strip().lower()
         if not dedupe:
             continue

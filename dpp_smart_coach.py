@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from flask import jsonify, request
 
 import dpp_config as config
+import dpp_profile
 
 
 DEFAULT_DB = str(config.DB_PATH)
@@ -211,40 +212,10 @@ def _fetch_workouts(cur: sqlite3.Cursor, day: str) -> List[Dict[str, Any]]:
 
 
 def _fetch_weight(cur: sqlite3.Cursor, day: str) -> Optional[Dict[str, Any]]:
-    if not _table_exists(cur, "weights"):
-        return None
-
-    wc = _cols(cur, "weights")
-    date_col = _pick(wc, ["date", "day"])
-    kg_col = _pick(wc, ["kg", "weight", "weight_kg", "value"])
-    time_col = _pick(wc, ["time", "hour"])
-    official_col = _pick(wc, ["official", "is_official"])
-    context_col = _pick(wc, ["context", "notes", "note"])
-
-    if not date_col or not kg_col:
-        return None
-
-    where = f"{_q(date_col)}<=?"
-    order = f"ORDER BY {_q(date_col)} DESC"
-    if official_col:
-        order += f", {_q(official_col)} DESC"
-    order += ", id DESC"
-
-    r = cur.execute(
-        f"SELECT * FROM weights WHERE {where} {order} LIMIT 1",
-        (day,),
-    ).fetchone()
-
+    r = dpp_profile.pick_weight(cur, day)
     if not r:
         return None
-
-    return {
-        "date": r[date_col],
-        "time": r[time_col] if time_col else "",
-        "kg": _num(r[kg_col]),
-        "official": bool(r[official_col]) if official_col else False,
-        "context": r[context_col] if context_col else "",
-    }
+    return {"date": r["date"], "time": r["time"], "kg": _num(r["kg"]), "official": bool(r["official"]), "context": r["context"] or ""}
 
 
 def _fetch_metric(cur: sqlite3.Cursor, day: str, metrics: List[str]) -> Optional[Dict[str, Any]]:

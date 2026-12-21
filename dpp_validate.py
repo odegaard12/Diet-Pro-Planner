@@ -6,6 +6,7 @@ with the given status instead of an HTML 500 page.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from datetime import date, datetime
@@ -31,6 +32,14 @@ def json_body() -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ApiError("El cuerpo debe ser un objeto JSON")
     return payload
+
+
+def strict_json(payload: Any) -> str:
+    """JSON text for the database; NaN/Infinity are rejected because no browser can parse them back."""
+    try:
+        return json.dumps(payload, ensure_ascii=False, allow_nan=False)
+    except ValueError:
+        raise ApiError("Hay un número no válido (NaN o infinito)") from None
 
 
 def integer_id(value: Any, field: str = "id") -> int | None:

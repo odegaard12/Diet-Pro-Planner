@@ -72,16 +72,16 @@ class StateLimitsTests(unittest.TestCase):
         dates = [w["date"] for w in weights]
         self.assertEqual(dates, sorted(dates, reverse=True))
 
-    def test_workouts_trim_to_300_newest_first(self) -> None:
+    def test_workouts_trim_to_1000_newest_first(self) -> None:
         with dpp_db.connect() as db:
-            for i in range(302):
+            for i in range(1002):
                 db.execute(
                     "INSERT INTO workouts(date,time,name,minutes,notes) VALUES(?,?,?,?,?)",
-                    (f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", "18:00", f"w{i}", 30, ""),
+                    (f"2026-{1 + i // 84:02d}-{1 + i // 3 % 28:02d}", f"{i % 3 + 10}:00", f"w{i}", 30, ""),
                 )
         workouts = self.state()["workouts"]
-        self.assertEqual(len(workouts), 300)
-        self.assertEqual(workouts[0]["name"], "w301")
+        self.assertEqual(len(workouts), 1000)
+        self.assertEqual(workouts[0]["name"], "w1001")
         self.assertNotIn("w0", {w["name"] for w in workouts})
 
 

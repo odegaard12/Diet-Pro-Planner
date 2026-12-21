@@ -10,7 +10,7 @@
   try { range = Number(localStorage.getItem('dppProgressRange')) || 60; } catch (e) { /* private mode */ }
 
   const C = () => window.DPPCharts.COLORS;
-  const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d});
+  const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
   const signed = (v, d = 2) => (v === null || v === undefined) ? '—' : `${v > 0 ? '+' : ''}${nf(v, d)}`;
   const longDate = (iso) => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 
@@ -25,8 +25,8 @@
     return `<section class="pg-tiles">
       ${tile('Peso tendencia', s.trend_weight ? `${nf(s.trend_weight, 1)} kg` : '—', `objetivo ${nf(s.goal_weight, 1)} kg`)}
       ${tile('Ritmo real', rate === null ? '—' : `${signed(rate)} kg/sem`, 'últimas 4 semanas', rateTone)}
-      ${tile('Objetivo alcanzado', s.eta ? longDate(s.eta) : '—', s.eta ? 'a ritmo actual' : 'sin ritmo de bajada suficiente')}
-      ${tile('Gasto real (TDEE)', t.tdee ? `${nf(t.tdee, 0)} kcal` : 'calibrando', t.tdee ? `confianza ${t.confidence}` : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
+      ${tile('Llegas al objetivo', s.eta ? longDate(s.eta) : '—', s.eta ? 'a ritmo actual' : 'sin ritmo de bajada suficiente')}
+      ${tile('Gasto real', t.tdee ? `${nf(t.tdee, 0)} kcal` : 'calculando', t.tdee ? `confianza ${t.confidence}` : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
       ${tile('Racha registro', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct}% días completos`, s.streak_days >= 7 ? 'good' : '')}
     </section>`;
   }

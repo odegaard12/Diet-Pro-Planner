@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import requests
 from flask import Response, request
 from PIL import Image, ImageOps
+from urllib3.exceptions import HTTPError
 
 import dpp_config as config
 import dpp_db
@@ -37,8 +38,8 @@ def photo_path(kind: str, item_id: int) -> Path:
     return photo_dir(kind) / f"{int(item_id)}.jpg"
 
 
-def to_clean_jpeg(raw: bytes) -> bytes:
-    """Decode ``raw`` as a real image and return a new JPEG (<= MAX_SIDE px, no metadata)."""
+def to_clean_jpeg(raw: bytes, max_side: int = MAX_SIDE, quality: int = 80) -> bytes:
+    """Decode ``raw`` as a real image and return a new JPEG (<= max_side px, no metadata)."""
     try:
         with Image.open(io.BytesIO(raw)) as probe:
             fmt = probe.format
@@ -54,9 +55,9 @@ def to_clean_jpeg(raw: bytes) -> bytes:
                 img = flat
             else:
                 img = img.convert("RGB")
-            img.thumbnail((MAX_SIDE, MAX_SIDE))
+            img.thumbnail((max_side, max_side))
             out = io.BytesIO()
-            img.save(out, format="JPEG", quality=80, optimize=True)  # no exif= argument: nothing is carried over
+            img.save(out, format="JPEG", quality=quality, optimize=True)  # no exif= argument: nothing is carried over
             return out.getvalue()
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise ApiError("Imagen demasiado grande; reduce la resolución de la foto", 413) from None
@@ -120,7 +121,7 @@ def save_off_image(url: object, food_id: int) -> bool:
             return False
         _write("foods", food_id, to_clean_jpeg(raw))
         return True
-    except (requests.RequestException, ApiError, OSError):
+    except (requests.RequestException, HTTPError, ApiError, OSError):  # raw.read() raises urllib3's own errors
         return False
 
 

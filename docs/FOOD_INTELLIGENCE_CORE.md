@@ -16,7 +16,6 @@ The next strategic step is not more UI. The next step is a deterministic, explai
 ## Initial endpoints
 
 - GET /api/food-intel/day?date=YYYY-MM-DD
-- POST /api/food-intel/meal-plan
 - GET /api/food-intel/barcode/<barcode>
 - POST /api/plans/<date>/materialize
 

@@ -10,7 +10,7 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   const COLORS = {s1: '#2a78d6', s2: '#eb6834', s3: '#1baf7a', muted: '#9aa5b1', ref: '#52514e', grid: '#e6e9ee', text: '#52514e'};
-  const nf = (v, d = 1) => Number(v).toLocaleString('es-ES', {maximumFractionDigits: d});
+  const nf = (v, d = 1) => Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
 
   function el(name, attrs, parent) {
     const node = document.createElementNS(NS, name);

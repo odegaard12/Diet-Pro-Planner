@@ -180,6 +180,7 @@ def _call(kind: str, *, system: str, text: str, schema: dict[str, Any], image: t
                 base_url=str(os.environ.get("DPP_AI_BASE_URL") or ""), api_key=str(os.environ.get("DPP_AI_API_KEY") or ""),
                 model=cfg["model"], system=system, text=text, schema=schema, image=image)
     except ProviderError as exc:
+        _record_usage(kind, {})  # failed calls count too: a broken setup must not retry without limit
         raise ApiError(str(exc), exc.status) from None
     _record_usage(kind, usage)
     _cache_put(key, kind, result)
@@ -205,7 +206,10 @@ def build_coach_context(day: str) -> dict[str, Any]:
                                "proteina_g": round(i["protein"], 1)} for i in items],
             })
         workouts = [{"tipo": w["name"], "min": round(w["minutes"]), "kcal": round(w["kcal"])}
-                    for w in db.execute("SELECT name, minutes, kcal FROM workouts WHERE date=? ORDER BY time", (day,))]
+                    for w in db.execute(
+                        # The app promises that Strava data never reaches the AI provider.
+                        "SELECT name, minutes, kcal FROM workouts WHERE date=? AND COALESCE(source,'')<>'strava' "
+                        "AND COALESCE(notes,'') NOT LIKE 'Strava ·%' ORDER BY time", (day,))]
         start = (date.fromisoformat(day) - timedelta(days=7)).isoformat()
         recent = db.execute(
             """SELECT COUNT(*) dias, ROUND(AVG(k)) kcal, ROUND(AVG(p),1) proteina FROM (

@@ -6,26 +6,31 @@
   const LABEL = Object.fromEntries(CATS);
   let cat = 'all';
   let open = null;
-  const GLYPH = {mine: 'Mía', desayuno: 'Des', comida: 'Com', cena: 'Cen', merienda: 'Mer', postre: 'Pos', deporte: 'Dep'};
   const maxBytes = 8 * 1024 * 1024;
 
-  /* Sin foto propia, la plantilla enseña la del ingrediente principal que sí tenga (el de más proteína): mejor eso que una sigla. */
-  function foodPhoto(t) {
-    try {
-      const items = (JSON.parse(t.payload || '{}').items || []).map((it) => {
-        const f = state.foods.find((x) => x.name === it.food);
-        return f && Number(f.photo_v) ? {f, p: Number(f.protein || 0) * Number(it.grams || 0) / 100} : null;
-      }).filter(Boolean).sort((a, b) => b.p - a.p);
-      return items.length ? items[0].f : null;
-    } catch (e) { return null; }
+  /* Sin foto propia, la plantilla enseña la de su ingrediente principal (el de más proteína). Los alimentos
+     genéricos no tienen foto: se usa la de un producto que sea lo mismo («Lentejas cocidas» → «Lentejas cocidas · Carrefour»). */
+  const SKIP = new Set('de del la el los las con sin en al a y o por para crudo cruda natural fresco fresca entero entera lata escurrido escurrida escurridas ya aprox'.split(' '));
+  const OTHER = /empanad|kebab|churrer|desecad|crispy|rebozad|frit[oa]|croqueta|pizza|relleno|salsa|sabor|galleta|helad|crema|bebida|barrita|chocolat|vegetal|crujiente|en tomate|escabeche|lonchas|ahumad|molde/; // otro producto, aunque empiece igual
+  const words = (name) => normText(name).split(/ · |\(/)[0].replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !SKIP.has(w)).map((w) => w.replace(/(?<=[aeiou])s$/, '').replace(/(?<=[lnrdj])es$/, ''));
+  let pool = null, poolOf = null;
+  function similarPhoto(f) {
+    if (poolOf !== state.foods) { poolOf = state.foods; pool = state.foods.filter((x) => Number(x.photo_v)).map((x) => ({f: x, w: words(x.name), n: normText(x.name)})); }
+    const w = words(f.name), n = normText(f.name);
+    if (!w.length) return null;
+    return pool.filter((c) => c.w[0] === w[0] && w.every((x) => c.w.includes(x)) && !(OTHER.test(c.n) && !OTHER.test(n)))
+      .sort((a, b) => a.w.length - b.w.length || a.n.length - b.n.length)[0]?.f || null;
   }
+  window.dppFoodPhoto = (t) => {
+    const items = templateItems(t).filter((i) => !/^\s*(aceite|aove|miel|sal|agua|especias)\b/i.test(i.food_name)).sort((a, b) => b.protein - a.protein);
+    const f = items.length ? foodById(items[0].food_id) : null; // only the main one: a hake recipe must not show a bag of crisps
+    return !f ? null : Number(f.photo_v) ? f : similarPhoto(f);
+  };
 
-  function thumb(t, m) {
-    const ff = Number(t.photo_v) ? null : foodPhoto(t);
-    if (ff) return `<img class="thumb thumb-tpl" src="${photoUrl('foods', ff)}" alt="" width="56" height="56" loading="lazy">`;
-    return Number(t.photo_v)
-      ? `<img class="thumb thumb-tpl" src="${photoUrl('templates', t)}" alt="Foto de ${esc(t.name)}" width="56" height="56" loading="lazy">`
-      : `<span class="thumb thumb-tpl thumb-cat cat-${esc(m.category)}" aria-hidden="true">${esc(GLYPH[m.category] || 'Rec')}</span>`;
+  function thumb(t) {
+    const own = Number(t.photo_v), ff = own ? null : window.dppFoodPhoto(t);
+    if (!own && !ff) return '<span class="thumb thumb-tpl thumb-none" aria-hidden="true"></span>';
+    return `<img class="thumb thumb-tpl" src="${own ? photoUrl('templates', t) : photoUrl('foods', ff)}" alt="${own ? `Foto de ${esc(t.name)}` : ''}" width="56" height="56" loading="lazy">`;
   }
 
   function photoBlock(t) {
@@ -56,12 +61,17 @@
     const m = meta(t); const s = totals(t); const isOpen = open === Number(t.id);
     const line = window.dppRecipeLine(info);
     return `<div class="food-row tpl-row has-thumb" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="dppToggleTpl(${Number(t.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();dppToggleTpl(${Number(t.id)})}">
-        ${thumb(t, m)}<div><b>${esc(t.name)}</b><small>${esc(LABEL[m.category] || m.category)} · ${line ? esc(line) : `${s.n} ingrediente${s.n === 1 ? '' : 's'}`}${info.ok && m.recipe ? ' · <span class="rv-chip">Sana</span>' : ''}</small></div>
+        ${thumb(t)}<div><b>${esc(t.name)}</b><small>${esc(LABEL[m.category] || m.category)} · ${line ? esc(line) : `${s.n} ingrediente${s.n === 1 ? '' : 's'}`}${info.ok && m.recipe ? ' · Sana' : ''}</small></div>
         <span class="food-kcal">${Math.round(s.kcal)}<small>kcal</small></span><span class="food-prot">${Math.round(s.protein)} g<small>prot</small></span></div>
       ${isOpen ? `<div class="tpl-open">${photoBlock(t)}${window.dppRecipePanel(info)}${templateCard(t)}</div>` : ''}`;
   }
 
   const val = (id) => document.querySelector(id)?.value || '';
+  /* The filters survive any redraw (reload, new photo, "Ver más", coming back to the tab). */
+  const FILTERS = ['tplFilter', 'tplTime', 'tplDiff', 'tplHome', 'tplSort', 'tplSana'];
+  const kept = {};
+  const keep = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el) kept[id] = el.type === 'checkbox' ? el.checked : el.value; });
+  const restore = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el && id in kept) { if (el.type === 'checkbox') el.checked = kept[id]; else el.value = kept[id]; } });
   const SORTS = {
     rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (b.i.per100 - a.i.per100),
     fast: (a, b) => (a.i.mins || 999) - (b.i.mins || 999),
@@ -90,7 +100,7 @@
 
   window.dppToggleTpl = (id) => { open = open === Number(id) ? null : Number(id); renderList(); };
   window.dppTplCat = (c) => { cat = c; open = null; renderTemplates(); };
-  window.dppTplFilter = () => { open = null; renderList(); };
+  window.dppTplFilter = () => { keep(); open = null; renderList(); };
 
   window.renderTemplates = function () {
     const recipes = state.templates.filter((t) => meta(t).recipe).length;
@@ -105,6 +115,7 @@
       </div>
       <p class="muted page-hint"><span id="tplCount">${state.templates.length} plantillas</span> (${recipes} recetas). «En casa» usa tu Despensa y los alimentos marcados como comprados; la sal, el agua y las especias cuentan siempre. Toca una receta para ver por qué es o no es sana.</p>
       <div id="tplList" class="food-rows"></div>`;
+    restore();
     renderList();
     window.dppLoadPantryNames().then(() => { if (document.querySelector('#tplList')) renderList(); });
   };

@@ -6,8 +6,7 @@
   let currentUsed = [];
 
   function selectedDay() {
-    const input = document.querySelector('#dashDate');
-    return input?.value || new Date().toISOString().slice(0, 10);
+    return day();
   }
 
   async function requestJson(url, options) {

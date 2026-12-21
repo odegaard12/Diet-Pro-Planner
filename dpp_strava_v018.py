@@ -464,6 +464,31 @@ def register_strava_v018(app, legacy) -> None:
         finally:
             _SYNC_LOCK.release()
 
+    def import_new(tokens: dict[str, Any], summaries: list[dict[str, Any]], done: set[str]) -> tuple[dict[str, int], int]:
+        """Download first, write after: the database is never locked while waiting for Strava.
+        When Strava cuts in halfway (rate limit), what was already downloaded is saved before raising."""
+        counts = {"imported": 0, "updated": 0, "skipped": 0}
+        ready: list[tuple[dict[str, Any], bool]] = []
+        failure: Exception | None = None
+        for summary in summaries:
+            activity_id = str(summary.get("id") or "")
+            if not activity_id or activity_id in done:
+                counts["skipped"] += 1
+                continue
+            try:
+                detail = fetch_detail(tokens["access_token"], activity_id)
+            except Exception as exc:
+                failure = exc
+                break
+            ready.append(({**summary, **(detail or {})}, bool(detail)))
+        if ready:
+            with legacy.con() as db:
+                for item, exact in ready:
+                    counts[upsert_activity(db, item, exact)] += 1
+        if failure:
+            raise failure
+        return counts, len(ready)
+
     def import_v018():
         if not _SYNC_LOCK.acquire(blocking=False):
             return jsonify({"error": "Ya hay otra operación Strava en curso"}), 409
@@ -481,20 +506,9 @@ def register_strava_v018(app, legacy) -> None:
             tokens = get_tokens()
             summaries = list_activities(tokens["access_token"], after_date, before_date)
             selected_items = [item for item in summaries if str(item.get("id") or "") in selected]
-            counts = {"imported": 0, "updated": 0, "skipped": 0}
-            details_requested = 0
             with legacy.con() as db:
                 done = imported_ids(db)
-                for summary in selected_items:
-                    activity_id = str(summary.get("id") or "")
-                    if activity_id in done:
-                        counts["skipped"] += 1
-                        continue
-                    detail = fetch_detail(tokens["access_token"], activity_id)
-                    details_requested += 1
-                    merged = {**summary, **(detail or {})}
-                    result = upsert_activity(db, merged, bool(detail))
-                    counts[result] = counts.get(result, 0) + 1
+            counts, details_requested = import_new(tokens, selected_items, done)
             return jsonify({
                 "ok": True,
                 **counts,
@@ -508,6 +522,10 @@ def register_strava_v018(app, legacy) -> None:
         finally:
             _SYNC_LOCK.release()
 
+    def save_auto_result(**changes: Any) -> None:
+        # Read again right before writing: the user may have switched auto-sync off while it was running.
+        legacy.write_strava_auto_config({**legacy.read_strava_auto_config(), **changes})
+
     def stable_auto_sync(force: bool = False) -> dict[str, Any]:
         if not _SYNC_LOCK.acquire(blocking=False):
             return {"ok": False, "error": "Ya hay otra operación Strava en curso"}
@@ -516,40 +534,28 @@ def register_strava_v018(app, legacy) -> None:
             if not force and not cfg.get("enabled"):
                 return {"ok": True, "enabled": False, "message": "Sincronización automática desactivada"}
             if not legacy.read_strava_tokens():
-                cfg["last_sync_at"] = legacy._auto_now_label()
-                cfg["last_message"] = "Strava no conectado"
-                legacy.write_strava_auto_config(cfg)
+                save_auto_result(last_sync_at=legacy._auto_now_label(), last_message="Strava no conectado",
+                                 _last_run_ts=int(time.time()))
                 return {"ok": False, "error": "Strava no conectado"}
 
             candidates = []
             try:
                 candidates.append(datetime.strptime(str(cfg.get("after_date") or ""), "%Y-%m-%d").date())
-            except Exception:
+            except ValueError:
                 pass
             try:
                 latest = datetime.strptime(str(legacy._latest_strava_import_date() or ""), "%Y-%m-%d").date()
                 candidates.append(latest - timedelta(days=1))
-            except Exception:
+            except ValueError:
                 pass
             after_day = max(candidates) if candidates else date.today() - timedelta(days=2)
             before_day = date.today()
 
             tokens = get_tokens()
             summaries = list_activities(tokens["access_token"], after_day.isoformat(), before_day.isoformat())
-            counts = {"imported": 0, "updated": 0, "skipped": 0}
-            details_requested = 0
             with legacy.con() as db:
                 done = imported_ids(db)
-                for summary in summaries:
-                    activity_id = str(summary.get("id") or "")
-                    if not activity_id or activity_id in done:
-                        counts["skipped"] += 1
-                        continue
-                    detail = fetch_detail(tokens["access_token"], activity_id)
-                    details_requested += 1
-                    merged = {**summary, **(detail or {})}
-                    result = upsert_activity(db, merged, bool(detail))
-                    counts[result] = counts.get(result, 0) + 1
+            counts, details_requested = import_new(tokens, summaries, done)
 
             label = legacy._auto_now_label()
             result = {
@@ -560,30 +566,22 @@ def register_strava_v018(app, legacy) -> None:
                 "before_date": before_day.isoformat(),
                 "rate": rate_snapshot(),
             }
-            cfg["last_sync_at"] = label
-            cfg["last_success_at"] = label
-            cfg["last_message"] = f"Sincronizado correctamente a {label}"
-            cfg["last_result"] = result
-            cfg["_last_run_ts"] = int(time.time())
-            legacy.write_strava_auto_config(cfg)
-            return {"ok": True, **result, "message": cfg["last_message"]}
+            message = f"Sincronizado correctamente a {label}"
+            save_auto_result(last_sync_at=label, last_success_at=label, last_message=message,
+                             last_result=result, _last_run_ts=int(time.time()))
+            return {"ok": True, **result, "message": message}
         except Exception as exc:
-            cfg = legacy.read_strava_auto_config()
-            label = legacy._auto_now_label()
-            cfg["last_sync_at"] = label
-            cfg["last_message"] = public_error(exc)
-            cfg["_last_run_ts"] = int(time.time())
-            legacy.write_strava_auto_config(cfg)
-            return {"ok": False, "error": public_error(exc), "message": cfg["last_message"], "rate": rate_snapshot()}
+            message = public_error(exc)
+            save_auto_result(last_sync_at=legacy._auto_now_label(), last_message=message, _last_run_ts=int(time.time()))
+            return {"ok": False, "error": message, "message": message, "rate": rate_snapshot()}
         finally:
             _SYNC_LOCK.release()
 
     legacy.run_strava_auto_sync = stable_auto_sync
 
-    if "api_strava_callback" in app.view_functions:
-        app.view_functions["api_strava_callback"] = callback_v018
-    if "api_strava_preview" in app.view_functions:
-        app.view_functions["api_strava_preview"] = preview_v018
-    if "api_strava_import" in app.view_functions:
-        app.view_functions["api_strava_import"] = import_v018
+    if hasattr(legacy, "set_strava_auto_runner"):
+        legacy.set_strava_auto_runner(stable_auto_sync)
 
+    app.add_url_rule("/api/strava/callback", "api_strava_callback", callback_v018, methods=["GET"])
+    app.add_url_rule("/api/strava/preview", "api_strava_preview", preview_v018, methods=["POST"])
+    app.add_url_rule("/api/strava/import", "api_strava_import", import_v018, methods=["POST"])

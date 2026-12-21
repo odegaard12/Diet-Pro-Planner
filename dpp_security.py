@@ -710,7 +710,9 @@ def register_security(app) -> None:
         headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
         headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
-        if cookie_secure or request.is_secure:
+        # HSTS covers every port of the host: sent from our own TLS port it would break http://host:8099.
+        own_tls = bool(os.environ.get("DPP_TLS_CERT")) and request.environ.get("SERVER_PORT") == os.environ.get("DPP_TLS_PORT", "8443")
+        if (cookie_secure or request.is_secure) and not own_tls:
             headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         path = request.path or ""
         if (path.startswith("/api/") or path.startswith("/uploads/")) and not getattr(response, "dpp_private_photo", False):

@@ -6,7 +6,7 @@
 
   const ACTIVITY = {sedentary: 'Sedentario (oficina)', light: 'Ligero (de pie a ratos)', moderate: 'Moderado (trabajo activo)', active: 'Muy activo (físico)'};
   const MODES = {manual: 'Manual: kcal fijas', auto: 'Automático: fórmula (Mifflin-St Jeor)', adaptive: 'Adaptativo: gasto real medido'};
-  const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d});
+  const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
 
   function field(id, label, value, attrs = '') {
     return `<div class="field span-3"><label for="${id}">${label}</label><input id="${id}" value="${esc(value ?? '')}" ${attrs}></div>`;
@@ -34,7 +34,7 @@
     const status = ai.enabled
       ? `<span class="pill good">Activa</span> ${esc(ai.provider === 'anthropic' ? 'Claude' : 'Compatible OpenAI')} · <code>${esc(ai.model)}</code> · ${ai.used_today}/${ai.daily_limit} usos hoy`
       : '<span class="pill warn">Desactivada</span> El Coach local por reglas sigue funcionando.';
-    return `<article class="card goals-card"><h3>IA opcional (BYOK)</h3><p>${status}</p>
+    return `<article class="card goals-card"><h3>IA opcional (con tu propia clave)</h3><p>${status}</p>
       <p class="muted">${esc(ai.privacy)}</p>
       ${ai.enabled ? '' : '<p class="muted">Para activarla añade <code>ANTHROPIC_API_KEY</code> a tu <code>.env</code> (o <code>DPP_AI_BASE_URL</code> + <code>DPP_AI_MODEL</code> para Ollama/compatibles) y reinicia. La clave nunca se guarda en la base de datos.</p>'}</article>`;
   }

@@ -39,7 +39,6 @@ the same `client_id` again returns the record already stored instead of creating
 ### Food Intelligence and Smart Coach
 
 - `GET /api/food-intel/day`
-- `POST /api/food-intel/meal-plan`
 - `GET /api/food-intel/health`
 - `GET /api/smart-coach/day`
 - `POST /api/smart-coach/alternative`

@@ -264,7 +264,8 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
         tone = "good" if -1.0 <= rate <= -0.2 else "warn" if rate < -1.0 else "info"
         text = f"Ritmo real {_fmt(rate, 2)} kg/semana (últimas 4 semanas)."
         if s["eta"]:
-            text += f" A este ritmo llegas a {_fmt(s['goal_weight'], 1)} kg hacia el {s['eta']}."
+            eta = "/".join(reversed(str(s["eta"]).split("-")))
+            text += f" A este ritmo llegas a {_fmt(s['goal_weight'], 1)} kg hacia el {eta}."
         if rate < -1.0:
             text += " Es rápido: protege proteína y descanso."
         out.append({"tone": tone, "title": "Ritmo de pérdida", "text": text})

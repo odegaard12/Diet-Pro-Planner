@@ -34,10 +34,17 @@ STRAVA_STATE_FILE = DATA / "strava_oauth_state.txt"
 
 
 def strava_config() -> dict[str, str]:
+    """Client ID and callback saved from the UI win over .env; the secret only ever comes from .env."""
+    local: dict[str, Any] = {}
+    try:
+        saved = json.loads((DATA / "integrations.json").read_text(encoding="utf-8")).get("strava")
+        local = saved if isinstance(saved, dict) else {}
+    except (OSError, ValueError, AttributeError):
+        pass
     return {
-        "client_id": os.environ.get("STRAVA_CLIENT_ID", "").strip(),
+        "client_id": str(local.get("client_id") or os.environ.get("STRAVA_CLIENT_ID", "")).strip(),
         "client_secret": os.environ.get("STRAVA_CLIENT_SECRET", "").strip(),
-        "redirect_uri": os.environ.get("STRAVA_REDIRECT_URI", "").strip(),
+        "redirect_uri": str(local.get("redirect_uri") or os.environ.get("STRAVA_REDIRECT_URI", "")).strip(),
     }
 
 
@@ -153,74 +160,6 @@ def _epoch_from_date(value: str, end: bool = False) -> int:
 
 
 
-def _strava_fetch_activity_detail(access_token: str, activity_id: str) -> dict[str, Any] | None:
-    """Fetch detailed activity data so calories match the Strava activity page when available."""
-    if not activity_id:
-        return None
-    r = requests.get(
-        f"https://www.strava.com/api/v3/activities/{activity_id}",
-        headers={"Authorization": f"Bearer {access_token}"},
-        params={"include_all_efforts": "false"},
-        timeout=25,
-    )
-    if r.status_code in {401, 403, 404}:
-        return None
-    r.raise_for_status()
-    data = r.json()
-    return data if isinstance(data, dict) else None
-
-
-def _strava_fetch_range(after_date: str, before_date: str, detailed: bool = True) -> list[dict[str, Any]]:
-    tokens = read_strava_tokens()
-    if not tokens:
-        raise RuntimeError("Strava no conectado")
-    tokens = refresh_strava_if_needed(tokens)
-    access_token = tokens["access_token"]
-
-    after = _epoch_from_date(after_date, False)
-    before = _epoch_from_date(before_date, True) if before_date else int(time.time())
-
-    out = []
-    for page in range(1, 6):
-        r = requests.get(
-            "https://www.strava.com/api/v3/athlete/activities",
-            headers={"Authorization": f"Bearer {access_token}"},
-            params={"after": after, "before": before, "page": page, "per_page": 100},
-            timeout=25,
-        )
-        r.raise_for_status()
-        batch = r.json()
-        if not batch:
-            break
-        out.extend(batch)
-        if len(batch) < 100:
-            break
-
-    if detailed:
-        detailed_out = []
-        for item in out:
-            sid = str(item.get("id") or "")
-            detail = None
-            if sid:
-                try:
-                    detail = _strava_fetch_activity_detail(access_token, sid)
-                except Exception:
-                    detail = None
-            if detail:
-                merged = {**item, **detail}
-                # Preserve local start fields if Strava detail omits them.
-                for k in ("start_date", "start_date_local"):
-                    if not merged.get(k) and item.get(k):
-                        merged[k] = item.get(k)
-                detailed_out.append(merged)
-            else:
-                detailed_out.append(item)
-        out = detailed_out
-
-    return out
-
-
-
 def _strava_card(a: dict[str, Any]) -> dict[str, Any]:
     start = a.get("start_date_local") or a.get("start_date") or ""
     sid = str(a.get("id") or "")
@@ -259,7 +198,6 @@ def _strava_card(a: dict[str, Any]) -> dict[str, Any]:
 # V004_STRAVA_AUTO_SYNC
 
 STRAVA_AUTO_FILE = DATA / "strava_auto_sync.json"
-STRAVA_AUTO_LOCK = threading.Lock()
 STRAVA_AUTO_THREAD_STARTED = False
 
 
@@ -290,7 +228,7 @@ def read_strava_auto_config() -> dict[str, Any]:
 
 
 def write_strava_auto_config(cfg: dict[str, Any]) -> None:
-    STRAVA_AUTO_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_private_text(STRAVA_AUTO_FILE, json.dumps(cfg, ensure_ascii=False, indent=2))
 
 
 def _latest_strava_import_date() -> str:
@@ -309,83 +247,40 @@ def _latest_strava_import_date() -> str:
         return ""
 
 
-def _strava_import_all_in_range(after_date: str, before_date: str) -> dict[str, Any]:
-    raw = _strava_fetch_range(after_date, before_date)
-    imported = 0
-    skipped = 0
+STRAVA_IGNORED_FILE = DATA / "strava_ignored_ids.json"
+_IGNORED_LOCK = threading.Lock()
 
-    with con() as db:
-        for item in raw:
-            a = _strava_card(item)
-            if not a.get("id"):
-                continue
 
-            found = db.execute(
-                "SELECT id FROM workouts WHERE notes LIKE ? LIMIT 1",
-                (f"%id={a['id']}%",),
-            ).fetchone()
-            notes = f"Strava · {a['title']} · id={a['id']} · kcal desde detalle Strava"
-            if found:
-                db.execute(
-                    "UPDATE workouts SET minutes=?, distance_km=?, kcal=?, notes=? WHERE id=?",
-                    (a["minutes"], a["distance_km"], a["kcal"], notes, found["id"]),
-                )
-                skipped += 1
-                continue
+def read_ignored_ids() -> set[str]:
+    try:
+        value = json.loads(STRAVA_IGNORED_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    if isinstance(value, dict):
+        value = value.get("ids", [])
+    return {str(item).strip() for item in value if str(item).strip()} if isinstance(value, list) else set()
 
-            db.execute(
-                """
-                INSERT OR IGNORE INTO workouts(date,time,exercise_id,name,minutes,distance_km,kcal,notes)
-                VALUES(?,?,?,?,?,?,?,?)
-                """,
-                (
-                    a["date"],
-                    a["time"],
-                    None,
-                    a["sport_type"],
-                    a["minutes"],
-                    a["distance_km"],
-                    a["kcal"],
-                    notes,
-                ),
-            )
-            imported += 1
 
-    return {"received": len(raw), "imported": imported, "skipped": skipped, "after_date": after_date, "before_date": before_date}
+def ignore_strava_ids(ids: list[str]) -> None:
+    """Deleted here = never imported again by the automatic sync."""
+    if ids:
+        with _IGNORED_LOCK:
+            write_private_text(STRAVA_IGNORED_FILE, json.dumps(sorted(read_ignored_ids() | set(ids))))
+
+
+_auto_runner = None
+
+
+def set_strava_auto_runner(runner) -> None:
+    """The importer lives in dpp_strava_v018; the background loop and the button must use the same one."""
+    global _auto_runner
+    _auto_runner = runner
 
 
 def run_strava_auto_sync(force: bool = False) -> dict[str, Any]:
-    with STRAVA_AUTO_LOCK:
-        cfg = read_strava_auto_config()
-        if not force and not cfg.get("enabled"):
-            return {"ok": True, "enabled": False, "message": "Sincronización automática desactivada"}
-
-        if not read_strava_tokens():
-            cfg["last_sync_at"] = _auto_now_label()
-            cfg["last_message"] = "Strava no conectado"
-            write_strava_auto_config(cfg)
-            return {"ok": False, "error": "Strava no conectado"}
-
-        after_date = (cfg.get("after_date") or _latest_strava_import_date() or date.fromtimestamp(time.time() - 14 * 86400).isoformat())
-        before_date = today_iso()
-
-        try:
-            result = _strava_import_all_in_range(after_date, before_date)
-            label = _auto_now_label()
-            cfg["last_sync_at"] = label
-            cfg["last_success_at"] = label
-            cfg["last_message"] = f"Sincronizado correctamente a {label}"
-            cfg["last_result"] = result
-            cfg["_last_run_ts"] = int(time.time())
-            write_strava_auto_config(cfg)
-            return {"ok": True, **result, "message": cfg["last_message"]}
-        except Exception as exc:
-            label = _auto_now_label()
-            cfg["last_sync_at"] = label
-            cfg["last_message"] = f"Error sincronizando a {label}: {v.public_error(exc)}"
-            cfg["_last_run_ts"] = int(time.time())
-            write_strava_auto_config(cfg)
-            return {"ok": False, "error": v.public_error(exc), "message": cfg["last_message"]}
+    if _auto_runner is None:
+        return {"ok": False, "error": "Sincronización de Strava no disponible"}
+    return _auto_runner(force=force)
 
 
 def _strava_auto_loop() -> None:

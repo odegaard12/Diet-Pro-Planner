@@ -37,7 +37,7 @@
       const kcal = kcalOf(iso);
       const dot = !kcal ? '' : incompleteDays().includes(iso) ? 'off' : (!t.kcal || Math.abs(kcal - t.kcal) <= t.kcal * 0.12) ? 'ok' : 'off';
       const cls = [iso === d ? 'is-selected' : '', iso > today() ? 'is-future' : '', iso === today() ? 'is-today' : ''].join(' ');
-      return `<button type="button" class="wk-day ${cls}" ${iso > today() ? 'disabled' : ''} onclick="setSelectedDate('${iso}');render()" aria-label="${esc(iso)}"><span>${l}</span><b>${Number(iso.slice(8))}</b><i class="wk-dot ${dot}"></i></button>`;
+      return `<button type="button" class="wk-day ${cls}" ${iso > today() ? 'disabled' : ''} onclick="setSelectedDate('${iso}');render()" aria-label="${esc(new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}))}"${iso === d ? ' aria-current="date"' : ''}><span>${l}</span><b>${Number(iso.slice(8))}</b><i class="wk-dot ${dot}"></i></button>`;
     }).join('');
     return `<div class="wk-strip"><button type="button" class="wk-nav" aria-label="Semana anterior" onclick="shiftDay(-7)">‹</button>${days}<button type="button" class="wk-nav" aria-label="Semana siguiente" onclick="shiftDay(7)" ${isoAdd(monday, 7) > today() ? 'disabled' : ''}>›</button></div>`;
   }
@@ -51,7 +51,7 @@
     render();
   };
 
-  function header(d, eaten, target) {
+  function header(d, eaten, target, loading) {
     const long = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}).toUpperCase();
     let pill = '<span class="pill">Sin registros</span>';
     if (eaten && target) {
@@ -59,10 +59,12 @@
       if (eaten > target * 1.1) pill = '<span class="pill bad">Te pasas</span>';
       else if (d === today()) pill = '<span class="pill">En curso</span>';
       else if (eaten < target * 0.6) pill = '<span class="pill warn" title="Muy pocas kcal: ¿faltan comidas por apuntar?">Día incompleto</span>';
+      else if (eaten < target * 0.85) pill = '<span class="pill">Por debajo</span>';
       else pill = '<span class="pill good">En objetivo</span>';
     }
     const marked = incompleteDays().includes(d);
     if (marked) pill = '<span class="pill warn" title="Marcado por ti: no cuenta como día en objetivo">Día incompleto</span>';
+    if (loading) pill = '';
     const pending = readQueue().length;
     if (pending) pill = `<span class="pill warn" title="Se enviarán al recuperar la conexión">${pending} sin enviar</span>` + pill;
     const raw = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
@@ -92,7 +94,7 @@
       : `Te quedan ${fmt(free)} kcal${left ? ` y ${fmt(left)} g de proteína` : ''} para ${slot} y lo que falte.`;
     const picks = proteinPicks(left, free);
     const tip = picks.length ? `<p class="prot-tip">Para la proteína:${picks.map((x) => `<span><strong>${fmt(x.g)} g de ${esc(x.name)}</strong> · +${fmt(Math.round(x.p))} g · ${fmt(Math.round(x.k))} kcal</span>`).join('')}</p>` : '';
-    return `<div class="next-meal"><p>${esc(msg)}</p>${tip}<div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport')">Apuntar entreno</button></div></div>`;
+    return `<div class="next-meal"><p>${esc(msg)}</p>${tip}<div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div></div>`;
   }
 
   /* ---------- big balance ---------- */
@@ -105,11 +107,11 @@
     const meals = byDate(state.meals, d).slice().sort((x, y) => String(x.time).localeCompare(String(y.time)));
     const scale = Math.max(target, eaten) || 1;
     const segs = meals.map((m, i) => `<i style="width:${(Number(m.totals?.kcal || 0) / scale * 100).toFixed(1)}%" class="seg ${i % 2 ? 'b' : 'a'}"></i>`).join('');
-    const legend = meals.map((m) => `<span>${esc(m.name)} ${fmt(m.totals?.kcal)}</span>`).join('') + (sport ? `<span class="accent">Entreno +${fmt(sport)}</span>` : '');
+    const legend = meals.map((m) => `<span>${esc(m.name)} ${fmt(Math.round(m.totals?.kcal || 0))}</span>`).join('') + (sport ? `<span class="accent">Entreno +${fmt(sport)}</span>` : '');
     return {eaten, target, html: `<section class="balance">
       <div class="balance-top"><span>Balance del día</span><span>objetivo ${fmt(target)}</span></div>
       <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : 'kcal libres'}</span></div>
-      <div class="balance-bar">${segs}${sport ? `<i class="seg sport" style="width:${Math.min(100, sport / scale * 100).toFixed(1)}%"></i>` : ''}</div>
+      <div class="balance-bar">${segs}</div>
       <div class="balance-legend">${legend || '<span>Aún no hay comidas este día</span>'}</div>
       ${nextMeal(d, eaten, target, free)}
     </section>`};
@@ -182,7 +184,7 @@
   /* ---------- "Tu día" timeline ---------- */
   function timeline(d) {
     const items = [
-      ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><div><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></div><strong>${fmt(m.totals?.kcal)}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
+      ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><div><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></div><strong>${fmt(Math.round(m.totals?.kcal || 0))}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
       ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)} min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong title="${/estimación local/.test(w.notes || '') ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${/estimación local/.test(w.notes || '') ? '≈' : ''}+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
     ].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
@@ -192,38 +194,27 @@
     </section>`;
   }
 
-  /* Big balance number counts up once (skipped with reduced motion). */
-  function countUp(el) {
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const text = el.textContent, sign = text.startsWith('+') ? '+' : '';
-    const target = Number(text.replace(/[^\d,]/g, '').replace(',', '.'));
-    if (!Number.isFinite(target) || target <= 0) return;
-    const t0 = performance.now(), dur = 600;
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = sign + fmt(Math.round(target * eased));
-      if (k < 1) requestAnimationFrame(step); else el.textContent = text;
-    };
-    requestAnimationFrame(step);
-  }
-
   function homeHtml(d, data) {
     const bal = balance(d, data);
     return `${header(d, bal.eaten, bal.target)}${window.DPPWelcome?.html() || ''}${weekStrip(d)}${bal.html}${tiles(d)}${timeline(d)}<div id="aiCoachSlot"></div>`;
   }
 
+  let shownDay = '';
   async function renderHome() {
     const token = ++renderToken;
     const d = day();
-    $('#view').innerHTML = `${weekStrip(d)}<section class="balance loading-card">Cargando el resumen del día…</section>`;
+    // Same day already on screen: refresh in place, without a blank flash.
+    const view = $('#view'), again = shownDay === d && !!view.querySelector('.day-head');
+    view.classList.toggle('no-rise', again);
+    if (!again) view.innerHTML = `${header(d, 0, 0, true)}${weekStrip(d)}<section class="balance" aria-busy="true"><div class="skel skel-s"></div><div class="skel skel-l"></div><div class="skel"></div></section>`;
     try {
       const [data] = await Promise.all([
         json(`/api/food-intel/day?date=${encodeURIComponent(d)}`),
         window.DPP_PROFILE ? null : window.DPP?.loadProfile?.(),
       ]);
       if (token !== renderToken || page !== 'home') return;
-      $('#view').innerHTML = homeHtml(d, data);
-      countUp(document.querySelector('.balance-big b'));
+      view.classList.add('no-rise'); // the skeleton already came in: the real figures just replace it
+      view.innerHTML = homeHtml(d, data); shownDay = d;
       window.DPPCoachV17?.load(d);
       window.DPPAICoach?.mountHome('#aiCoachSlot', d);
     } catch (e) {
@@ -233,5 +224,5 @@
   }
 
   window.renderHome = renderHome;
-  document.addEventListener('dpp:profile', () => { if (page === 'home' && document.querySelector('.balance')) render(); });
+  document.addEventListener('dpp:profile', () => { if (state && page === 'home' && document.querySelector('.balance')) render(); });
 })();

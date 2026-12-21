@@ -38,7 +38,7 @@ to eat next. Everything lives on your own server.
 | **Current version** | v0.9.6 (see [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
 | **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
-| **Quality** | 198 Python tests, 16 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Quality** | 215 Python tests, 19 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
 | **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
 | **Data** | Stays on your server; nothing leaves unless you switch an integration on |
 
@@ -66,8 +66,8 @@ Five sections, the same on desktop (sidebar) and phone (bottom bar); the pages i
 | Section | Tabs |
 | --- | --- |
 | **Hoy** | Day summary, timeline and Coach |
-| **Comidas** | Registrar · Plantillas y recetas · Alimentos · Despensa · Plan semanal |
-| **Deporte** | Entrenos · Plan · Strava |
+| **Comidas** | Registrar · Plantillas y recetas · Alimentos · Despensa · Menú |
+| **Deporte** | Entrenos · Semana · Strava |
 | **Progreso** | Tendencias · Peso · Historial (meals and workouts grouped by day, with daily totals) |
 | **Ajustes** | Objetivos, Ayuda, Exportar datos, Salir |
 
