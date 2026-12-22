@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.10.1
+
+Reliability with bad coverage, expired sessions and more than one device.
+
+**Fixed**
+- A meal, weight or workout logged while earlier ones were being sent was dropped from the offline queue.
+- A record saved just when the session had expired was lost. It is now queued and sent after signing in.
+- "Hoy" failed with "HTTP 503" offline on a day without a saved copy. It is now worked out on the phone with the same rule as the server.
+- An expired session at an access proxy in front of the app looked like a lost connection; it now goes to the sign-in page.
+- Changing day quickly could leave the Coach on "Calculando…" for good.
+
+**Improved**
+- With very slow coverage the app opens from the saved copy after a few seconds, and says so when the data shown is not live.
+- Tunnel errors (502, 504, 52x, 530), "too many requests" and requests that never answer wait in the queue.
+- Coming back to the app sends what was waiting and refreshes "Hoy" with changes from other devices.
+- Records refused by the server can be seen and cleared from "Hoy".
+
 ## v0.10.0
 
 Full review of the server and the interface.

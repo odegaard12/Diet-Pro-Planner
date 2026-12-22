@@ -31,24 +31,39 @@ function toast(msg, lock) { if (!lock && Date.now() < toastLockUntil) return; if
 const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts'];
 function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
 function writeQueue(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) { /* private mode */ } }
+function enqueue(path, body) { const q = readQueue(); q.push({path, body, at: Date.now()}); writeQueue(q); }
 function newClientId() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 }
+/* fetch() for our API. Redirects are never followed: only an access proxy in front of the app answers with one, when its own
+   session has expired, so it counts as "sign in again" instead of looking like a lost connection. */
+async function send(path, opts = {}, secs = 0) {
+  const limit = secs && typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? {signal: AbortSignal.timeout(secs * 1000)} : {};
+  const r = await fetch(path, {credentials: 'same-origin', redirect: 'manual', ...limit, ...opts});
+  return r.type === 'opaqueredirect' ? new Response('{"error":"Sesión caducada"}', {status: 401, headers: {'Content-Type': 'application/json'}}) : r;
+}
+const GATEWAY = (s) => s === 502 || s === 504 || (s >= 520 && s <= 530); // the tunnel answers but the Raspberry does not
+/* Records the server refused: kept on the device until you have seen them. */
+function openFailed() {
+  let l = []; try { l = JSON.parse(localStorage.getItem(FAILED_KEY) || '[]'); } catch (e) { /* unreadable */ }
+  const row = (j) => { let b = {}; try { b = JSON.parse(j.body); } catch (e) { /* unreadable */ } return `<li><b>${esc(b.name || (b.kg ? b.kg + ' kg' : 'Registro'))}</b> · ${esc(b.date || '')} ${esc(b.time || '')}<br><small>${esc(j.why)}</small></li>`; };
+  dppSheet('No se pudieron guardar', `<p class="muted">El servidor los rechazó al recuperar la conexión. Vuelve a apuntarlos corregidos y después quítalos de aquí.</p><ul class="failed-list">${l.map(row).join('')}</ul><button type="button" class="btn secondary" onclick="localStorage.removeItem(FAILED_KEY);dppCloseSheet();render()">Quitarlos</button>`);
+}
 let flushing = false;
 async function flushQueue() {
-  const q = readQueue();
-  if (flushing || !q.length || !navigator.onLine) return;
+  if (flushing || !readQueue().length || !navigator.onLine) return;
   flushing = true;
   let sent = 0;
   const failed = [];
   try {
-    while (q.length) {
-      const job = q[0];
+    for (let job; (job = readQueue()[0]);) {
       let r;
-      try { r = await fetch(job.path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: job.body}); } catch (e) { break; }
-      if (r.status === 401 || r.status >= 500) break; // keep it: sign in again / server busy
-      q.shift(); writeQueue(q); // 2xx sent
+      try { r = await send(job.path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: job.body}, 15); } catch (e) { break; }
+      if (r.status === 401 || r.status === 429 || r.status >= 500) break; // keep it: sign in again / server busy
+      // Read again: something else may have been queued while this one was on its way.
+      const q = readQueue(), at = q.findIndex((x) => x.body === job.body);
+      if (at >= 0) { q.splice(at, 1); writeQueue(q); }
       if (r.ok) sent += 1;
       else { // 4xx would never succeed: park it instead of losing it silently
         let why = `Error ${r.status}`; try { why = (await r.json()).error || why; } catch (x) { /* not JSON */ }
@@ -63,7 +78,9 @@ async function flushQueue() {
   if (sent) { toast(`${sent} registro${sent > 1 ? 's' : ''} guardado${sent > 1 ? 's' : ''} sin conexión ya enviado${sent > 1 ? 's' : ''}`); load().catch(() => {}); }
 }
 async function api(path, opts = {}) {
-  return handle(await fetch(path, {credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, ...opts}));
+  const r = await send(path, {headers: {'Content-Type': 'application/json'}, ...opts});
+  if (r.headers?.get?.('X-DPP-Saved')) toast('Sin conexión con la Raspberry: ves los últimos datos guardados'); // answered by sw.js
+  return handle(r);
 }
 /* Only meals, weights and workouts may wait offline; everything else (settings, secrets) goes through api() and is never stored. */
 async function apiQueued(path, payload) {
@@ -71,12 +88,13 @@ async function apiQueued(path, payload) {
   // client_id lets the server ignore a retry whose first response was lost
   const body = JSON.stringify({...payload, client_id: newClientId()});
   try {
-    const r = await fetch(path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body});
-    if (r.status === 503 && !navigator.onLine) throw new TypeError('offline');
-    return handle(r);
+    const r = await send(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body}, 15);
+    if ((r.status === 503 && !navigator.onLine) || GATEWAY(r.status)) throw new TypeError('offline');
+    if (r.status === 401) enqueue(path, body); // handle() reloads to sign in; it is sent right after
+    return await handle(r);
   } catch (e) {
-    if (!(e instanceof TypeError)) throw e; // a real API error, not a network failure
-    const q = readQueue(); q.push({path, body, at: Date.now()}); writeQueue(q);
+    if (!(e instanceof TypeError) && e?.name !== 'TimeoutError') throw e; // a real API error, not a network failure
+    enqueue(path, body);
     toast('Sin conexión: guardado en el móvil, se enviará al volver', true);
     return {ok: true, queued: true};
   }
@@ -93,9 +111,7 @@ async function handle(r) {
 /* Private photo of a recipe or food (?v= is the file's mtime, so a new photo is a new URL). */
 function photoUrl(kind, item) { return `/api/${kind}/${Number(item.id)}/photo?v=${Number(item.photo_v) || 0}`; }
 async function apiForm(path, form) {
-  const r = await fetch(path, {method: 'POST', body: form, credentials: 'same-origin'});
-  if (!r.ok) { let e = `Error ${r.status}`; try { e = (await r.json()).error || e; } catch (x) { /* not JSON */ } throw new Error(e); }
-  return r.json();
+  return handle(await send(path, {method: 'POST', body: form}));
 }
 /* Disable the clicked button while an async action runs (prevents double saves). */
 async function busy(btn, fn) {
@@ -460,15 +476,19 @@ if ('serviceWorker' in navigator) {
     .then(() => navigator.serviceWorker.controller || new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, {once: true}))).then(() => {
     if (controlled) return;
     document.querySelectorAll('script[src^="/static/"], link[rel="stylesheet"][href^="/static/"]').forEach((el) => fetch(el.src || el.href).catch(() => null));
-    fetch('/api/state').catch(() => null);
+    ['/api/state', '/api/profile'].forEach((u) => fetch(u).catch(() => null));
   }).catch(() => { /* http on some browsers */ });
 }
-/* Left open overnight: when the app comes back on a new day, show the new day (unless you were looking at another one). */
-let seenDay = today();
+/* Coming back to the app: send what was waiting (phones do not always fire "online") and, on Hoy, show what changed meanwhile:
+   a new day, a meal logged on another device, a synced workout. */
+let seenAt = Date.now(), seenDay = today();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || seenDay === today()) return;
+  if (document.visibilityState !== 'visible') { seenAt = Date.now(); return; }
+  flushQueue().catch(() => {});
+  const stale = seenDay !== today() || Date.now() - seenAt > 60000;
+  if (!stale || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
   seenDay = today();
-  if (state && !document.querySelector('dialog[open]') && page === 'home') load().catch(() => {});
+  load().catch(() => {});
 });
 window.addEventListener('offline', () => toast('Sin conexión: ves los últimos datos guardados'));
 window.addEventListener('online', () => { toast('Conexión recuperada'); flushQueue().then(() => load()).catch(() => {}); });

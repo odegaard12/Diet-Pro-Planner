@@ -7,7 +7,7 @@
   'use strict';
 
   const ENDPOINT = '/api/smart-coach/day';
-  let busy = false;
+  let turn = 0;
 
   const chip = (label, value) => `<span class="dpp-coach-chip"><b>${esc(value)}</b><small>${esc(label)}</small></span>`;
 
@@ -38,21 +38,19 @@
 
   async function load(forDate) {
     const slot = document.getElementById('coachSlot');
-    if (!slot || busy) return;
-    busy = true;
+    if (!slot) return;
+    const mine = ++turn; // changing day quickly: only the last request may draw
     const date = typeof forDate === 'string' && forDate ? forDate : day();
     try {
       const res = await fetch(`${ENDPOINT}?date=${encodeURIComponent(date)}`, {credentials: 'same-origin', cache: 'no-store'});
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (!document.body.contains(slot)) return;
+      if (mine !== turn || !document.body.contains(slot)) return;
       render(slot, data);
       document.dispatchEvent(new CustomEvent('dpp:coach-rendered', {detail: data}));
     } catch (err) {
       const body = slot.querySelector('.coach-body');
-      if (body && !body.querySelector('.dpp-coach-error')) body.insertAdjacentHTML('beforeend', `<div class="dpp-coach-avoid dpp-coach-error">No se pudo cargar el Coach: ${esc(err.message || err)}</div>`);
-    } finally {
-      busy = false;
+      if (mine === turn && body) body.innerHTML = '<span class="coach-kicker">COACH · SIGUIENTE COMIDA</span><p class="muted dpp-coach-error">Necesita conexión con la Raspberry para proponerte la siguiente comida.</p><button type="button" class="btn secondary sm" data-coach-refresh>Reintentar</button>';
     }
   }
 

@@ -12,6 +12,13 @@ const SHELL = ['/', '/static/manifest.webmanifest', '/static/icon-192.png', '/st
 const PHOTO_RE = /^\/api\/(templates|foods)\/\d+\/photo$/;
 const API_READS = ['/api/state', '/api/profile', '/api/food-intel/day', '/api/smart-coach/day', '/api/analytics/overview', '/api/body-snapshot/latest'];
 
+// With poor coverage do not wait forever: open the saved copy. The answer still refreshes the cache when it arrives.
+// Once one request proves slow, the rest hardly wait for a while; otherwise page + scripts + data would each take their turn.
+const SLOW_MS = 4000, QUICK_MS = 300, SLOW_FOR_MS = 20000;
+let slowUntil = 0;
+const inTime = (p) => Promise.race([p.then((r) => { slowUntil = 0; return r; }),
+  new Promise((_, no) => setTimeout(() => no(new Error('slow')), Date.now() < slowUntil ? QUICK_MS : SLOW_MS))]);
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => null).then(() => self.skipWaiting()));
 });
@@ -44,8 +51,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (!cacheable) return;
-  event.respondWith((async () => {
-    try {
+  const isApi = url.pathname.startsWith('/api/');
+  const net = (async () => {
       const res = await fetch(req);
       // Only keep real app responses (never the login page served for "/" while logged out).
       const isLogin = req.mode === 'navigate' && (res.headers.get('content-security-policy') || '').includes("default-src 'none'");
@@ -54,10 +61,17 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? '/' : req, copy));
       }
       return res;
+  })();
+  event.waitUntil(net.catch(() => null));
+  event.respondWith((async () => {
+    try {
+      return await inTime(net);
     } catch (err) {
+      if (err.message === 'slow' && Date.now() >= slowUntil) slowUntil = Date.now() + SLOW_FOR_MS;
       const hit = await caches.match(req.mode === 'navigate' ? '/' : req);
-      if (hit) return hit;
-      if (url.pathname.startsWith('/api/')) {
+      if (hit) return isApi ? new Response(hit.body, {status: 200, headers: {'Content-Type': 'application/json', 'X-DPP-Saved': '1'}}) : hit; // the page says it is a saved copy
+      if (err.message === 'slow') return net; // nothing saved: keep waiting
+      if (isApi) {
         return new Response(JSON.stringify({error: 'Sin conexión con la Raspberry'}), {status: 503, headers: {'Content-Type': 'application/json'}});
       }
       throw err;
