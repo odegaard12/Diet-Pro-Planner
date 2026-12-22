@@ -15,7 +15,16 @@
     const t = document.querySelector('#toast');
     // Only read-only sheets close when tapping outside: a form must not lose what was typed.
     d.addEventListener('click', (ev) => { if (ev.target === d && !d.querySelector('input, select, textarea')) d.close(); });
-    d.addEventListener('close', () => { if (t) document.body.appendChild(t); d.remove(); });
+    let tap = null;
+    d.addEventListener('click', (ev) => { tap = ev.detail ? [ev.clientX, ev.clientY] : null; }, true);
+    d.addEventListener('close', () => {
+      if (t) document.body.appendChild(t);
+      d.remove();
+      // The second tap of a double tap on "Guardar" must not land on what was under the sheet.
+      const stop = (ev) => { if (tap && Math.hypot(ev.clientX - tap[0], ev.clientY - tap[1]) < 40) { ev.preventDefault(); ev.stopPropagation(); } };
+      document.addEventListener('click', stop, true);
+      setTimeout(() => document.removeEventListener('click', stop, true), 350);
+    });
     document.body.appendChild(d);
     linkFieldLabels();
     d.showModal();

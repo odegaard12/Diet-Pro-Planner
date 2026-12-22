@@ -76,7 +76,6 @@ code { background: var(--surface-3); border-radius: 6px; padding: 1px 6px; font-
 .main { min-width: 0; padding: 24px 28px 48px; }
 .main > * { max-width: 1280px; margin-left: auto; margin-right: auto; }
 .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.eyebrow { font-size: 12px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
 .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .topbar-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .topbar-title h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -138,26 +137,26 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 /* ---------- Chips, pills, badges ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 12.5px; font-weight: 600; }
-.pill, .ui5-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-3); color: var(--text-2); }
+.pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-3); color: var(--text-2); }
 .good { --tone: var(--good); --tone-soft: var(--good-soft); }
 .warn, .watch { --tone: var(--warn); --tone-soft: var(--warn-soft); }
 .bad { --tone: var(--bad); --tone-soft: var(--bad-soft); }
 .info { --tone: var(--primary); --tone-soft: var(--primary-soft); }
-.pill.good, .pill.warn, .pill.bad, .pill.info, .ui5-chip.good, .ui5-chip.warn, .ui5-chip.bad, .ui5-chip.info { background: var(--tone-soft); color: var(--tone); }
+.pill.good, .pill.warn, .pill.bad, .pill.info { background: var(--tone-soft); color: var(--tone); }
 
 /* ---------- Toast, help ---------- */
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10001; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(92vw, 520px); padding: 11px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-pop); transition: opacity .2s, transform .2s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- Charts ---------- */
-.chart, .dpp-chart svg { width: 100%; height: auto; display: block; }
-.chart text, .dpp-chart text { fill: var(--text-2); }
-.dpp-chart line[stroke="#e6e9ee"], .chart line[stroke^="rgba(31"] { stroke: var(--border); }
+.dpp-chart svg { width: 100%; height: auto; display: block; }
+.dpp-chart text { fill: var(--text-2); stroke: var(--bg); stroke-width: 3px; paint-order: stroke; }
+.dpp-chart line[stroke="#e6e9ee"] { stroke: var(--border); }
 .dpp-chart [stroke="#52514e"], .dpp-chart [stroke="#0b1726"] { stroke: var(--text-2); }
 .dpp-chart [fill="#0b1726"] { fill: var(--text); }
 .dpp-chart { position: relative; }
 .dpp-chart-tip { position: absolute; top: 8px; z-index: 5; pointer-events: none; min-width: 150px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-pop); font-size: 13px; }
-.dpp-chart-tip-date { font-weight: 700; margin-bottom: 4px; text-transform: capitalize; }
+.dpp-chart-tip-date { font-weight: 700; margin-bottom: 4px; }
 .dpp-chart-tip-row { display: grid; grid-template-columns: 10px auto 1fr; gap: 6px; align-items: center; color: var(--text-2); }
 .dpp-chart-tip-row i { width: 10px; height: 10px; border-radius: 3px; }
 .dpp-chart-tip-row b { color: var(--text); font-variant-numeric: tabular-nums; }
@@ -170,8 +169,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .dpp-stack { display: flex; gap: 2px; height: 30px; border-radius: 8px; overflow: hidden; margin: 6px 0 10px; }
 .dpp-stack-seg { display: flex; align-items: center; justify-content: center; min-width: 4px; }
 .dpp-stack-seg span { color: #0d1117; font-weight: 700; font-size: 12.5px; }
-.ui5-chartbox { display: grid; gap: 10px; }
-.ui5-trend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
 
 /* ---------- Mobile bottom navigation (built by mobile-bottom-nav.js) ---------- */
 .dpp-mobile-nav { display: none; }
@@ -203,7 +200,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .sidebar, .top-actions { display: none; }
   .topbar { position: sticky; top: 0; z-index: 60; align-items: center; margin: -14px -14px 14px; padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
   .topbar-logo { display: block; }
-  .topbar .eyebrow { display: none; }
   /* 16px keeps iOS from zooming in on focus and getting stuck there. */
   input, select, textarea { font-size: 16px; min-height: 44px; }
 }
@@ -257,18 +253,18 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 /* v0.5.0 · Historial grouped by day */
 .hist-lead { margin: 0 0 12px; }
 .hist-day { padding: 0; margin-bottom: 12px; overflow: hidden; }
-.hist-day > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
-.hist-day h3 { margin: 0; text-transform: capitalize; }
+.hist-day > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 14px 0 10px; border-bottom: 1px solid var(--border); }
+.hist-day h3 { margin: 0; }
+.hist-day h3::first-letter, .dpp-chart-tip-date::first-letter { text-transform: uppercase; }
 .hist-total { color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
 .hist-total b { color: var(--text); }
-.hist-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.hist-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .hist-row:last-child { border-bottom: 0; }
 .hist-row time { color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 2px; }
-.hist-row.sport { border-left: 3px solid var(--primary); }
 .hist-main { min-width: 0; }
 .hist-main b { display: block; }
 .hist-kcal { color: var(--text-2); font-size: 13px; }
-.hist-main .chips { margin-top: 6px; }
+.hist-items { margin: 4px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .hist-actions { display: flex; gap: 2px; align-items: flex-start; }
 
 /* v0.5.1 · barcode in Registrar */

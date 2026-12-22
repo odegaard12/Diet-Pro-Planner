@@ -40,7 +40,7 @@
   }
 
   function dataPanel(b) {
-    const list = (b?.backups || []).slice(0, 6).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(x.created_at)} · ${nf(x.size_kb)} KB</small></li>`).join('');
+    const list = (b?.backups || []).slice(0, 6).map((x) => `<li title="${esc(x.name)}"><span>${esc(window.friendlyDate(String(x.created_at).slice(0, 10)))}, ${esc(String(x.created_at).slice(11, 16))}</span><small class="muted">${nf(x.size_kb)} KB</small></li>`).join('');
     return `<article class="card goals-card"><h3>Copias y exportación</h3>
       <p class="muted">Copia automática diaria (se guardan ${nf(b?.keep_daily)}) y antes de cada actualización de esquema. Esquema v${esc(b?.schema_version ?? '?')}.</p>
       <div class="goals-actions"><a class="btn" href="/api/backup/download">Descargar copia (.db)</a><button class="btn secondary" onclick="dppBackupNow(this)">Crear copia ahora</button></div>
@@ -50,7 +50,7 @@
 
   function view(data, ai, backups) {
     const p = data.profile;
-    return `<p class="muted page-hint">Coach, Progreso e IA usan estos valores. Nada sale de tu Raspberry.</p>
+    return `<p class="muted page-hint">Coach, Progreso e IA usan estos valores. Nada sale de tu servidor.</p>
       <article class="card goals-card">${computedPanel(data)}</article>
       <article class="card goals-card"><h3>Perfil y metas</h3>
         <div class="row">

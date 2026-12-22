@@ -47,7 +47,6 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 150px; }
 .origin { font-weight: 600; }
 .origin-label { color: #7ee2a8; }
 .origin-approx { color: #fbbf24; }
-.origin-mine { color: #58a6ff; }
 .tpl-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .tpl-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
 .tpl-filters select { min-height: 40px; }

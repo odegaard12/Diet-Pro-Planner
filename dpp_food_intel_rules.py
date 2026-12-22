@@ -1,259 +1,56 @@
-"""
-Pure Food Intelligence / body snapshot rules (no Flask, no I/O).
-
-Take the already built response dict and return the corrected one:
-- body snapshot BioCharge / Zepp Hybrid Charge aliases
-- Food Intelligence false positives:
-  - oil counted from non-pure-oil food names
-  - cacao/chocolate protein products
-  - galleta inside cheesecake wording
-  - protein advice when protein is already high
-
-Called directly by the view functions in app.py before jsonify.
-"""
+"""Food rules shared by the day analysis, the insights and the Coach: one definition of "extra", "fruit or vegetable" and "oil"."""
 
 from __future__ import annotations
 
 import re
+import unicodedata
 from copy import deepcopy
-from typing import Any
+from typing import Any, Iterable
 
-
-PURE_OIL_NAMES = {
-    "aceite",
-    "aceite oliva",
-    "aceite de oliva",
-    "aceite oliva virgen extra",
-    "aove",
-    "aceite oliva virgen",
-}
-
-PROTEIN_CHOCOLATE_PATTERNS = (
-    "alpro protein cacao",
-    "alpro protein chocolate",
-    "batido proteico chocolate",
-    "batido proteico 7 proteínas",
-    "batido proteico 7 proteinas",
-    "proteína cacao",
-    "proteina cacao",
+_EXTRAS = (
+    ("refresco", r"\b(refrescos?|coca[ -]?cola|pepsi|fanta)\b"),
+    ("chocolate", r"\bchocolat|\bnocilla\b|\bnutella\b|crema de cacao"),
+    ("galleta", r"\bgalletas?\b"),
+    ("helado", r"\bhelados?\b"),
+    ("bollería", r"\bboll(o|os|eria)\b|\bdonuts?\b|\bgofres?\b|\bcr(oi|ua)s+an|\bchurros?\b|\bmagdalenas?\b"),
+    ("dulces", r"\bpiruletas?\b|\bcaramelos?\b|\bgominolas?\b|\bgolosinas?\b|\bturron|\bpolvoron|\bdulce de leche\b"),
 )
-
-SAFE_GALLETA_CONTEXTS = (
-    "tarta queso con galleta",
-    "tarta de queso con galleta",
-    "base de galleta",
-    "queso con galleta",
+# Sugar-free drinks, protein products, dark chocolate from 70 % and cheesecake with a biscuit base are not flagged.
+_NOT_EXTRA = r"\bzero\b|\blight\b|\b0 ?%|\bsin azucar|\bprote(in|ic)|\bnegro [789]\d ?%|\bqueso con galleta|\bbase de galleta"
+_PRODUCE = (
+    r"\b(platano|manzana|naranja|mandarina|pera|uva|fresa|arandano|kiwi|melon|sandia|pina|mango|melocoton|nectarina|ciruela|cereza|frambuesa|granada|pomelo|higo"
+    r"|tomate|lechuga|ensalada|espinaca|acelga|brocoli|coliflor|repollo|col|berza|grelo|calabacin|calabaza|berenjena|pimiento|cebolla|puerro|zanahoria|pepino"
+    r"|champinon|seta|esparrago|alcachofa|judia|guisante|verdura|menestra|pisto|gazpacho|rucula|canonigo|aguacate|remolacha|apio)(e?s)?\b"
 )
+_NOT_PRODUCE = r"\b(yogur|mermelada|zumo|batido|gelatina|helado|refresco|bebida|salsa|chocolate|galletas?)\b"
 
 
-def _lower_text(value: Any) -> str:
-    if value is None:
-        return ""
-    return str(value).casefold()
+def _plain(value: Any) -> str:
+    return unicodedata.normalize("NFD", str(value or "").lower()).encode("ascii", "ignore").decode()
 
 
-def _num(value: Any, default: float = 0.0) -> float:
-    try:
-        if value is None:
-            return default
-        return float(value)
-    except Exception:
-        return default
+def is_oil(name: Any) -> bool:
+    return re.match(r"\s*(aceite|aove)\b", _plain(name)) is not None
 
 
-def _iter_meal_items(day: dict[str, Any]):
-    for meal in day.get("meals") or []:
-        if not isinstance(meal, dict):
-            continue
-        for item in meal.get("items") or []:
-            if isinstance(item, dict):
-                yield item
+def extras(names: Iterable[Any]) -> list[str]:
+    """Kinds of sweets and sugary drinks among these foods, without repeats."""
+    plain = [p for p in map(_plain, names) if not re.search(_NOT_EXTRA, p)]
+    return [label for label, pattern in _EXTRAS if any(re.search(pattern, p) for p in plain)]
 
 
-def _item_name(item: dict[str, Any]) -> str:
-    return str(
-        item.get("food_name")
-        or item.get("food")
-        or item.get("name")
-        or item.get("label")
-        or ""
-    )
-
-
-def _item_grams(item: dict[str, Any]) -> float:
-    return _num(item.get("grams", item.get("g", item.get("amount_g"))), 0.0)
-
-
-def _is_pure_oil_item(item: dict[str, Any]) -> bool:
-    name = _lower_text(_item_name(item)).strip()
-    normalized = re.sub(r"\s+", " ", name)
-
-    if normalized in PURE_OIL_NAMES:
-        return True
-
-    # Allow specific pure-oil names with brand/detail, but reject dishes where
-    # oil is only a cooking method or ingredient phrase.
-    if normalized.startswith("aceite oliva ") or normalized.startswith("aceite de oliva "):
-        return True
-
-    return False
-
-
-def _recompute_pure_oil_grams(day: dict[str, Any]) -> float:
-    return round(sum(_item_grams(item) for item in _iter_meal_items(day) if _is_pure_oil_item(item)), 1)
-
-
-def _all_food_text(day: dict[str, Any]) -> str:
-    chunks: list[str] = []
-    for meal in day.get("meals") or []:
-        if not isinstance(meal, dict):
-            continue
-        chunks.append(str(meal.get("name") or ""))
-        chunks.append(str(meal.get("notes") or ""))
-        for item in meal.get("items") or []:
-            if isinstance(item, dict):
-                chunks.append(_item_name(item))
-    return " ".join(chunks).casefold()
-
-
-def _has_only_safe_galleta(text: str) -> bool:
-    if "galleta" not in text:
-        return False
-
-    cleaned = text
-    for ctx in SAFE_GALLETA_CONTEXTS:
-        cleaned = cleaned.replace(ctx, " ")
-
-    return "galleta" not in cleaned
-
-
-def _has_only_safe_chocolate(text: str) -> bool:
-    if "chocolate" not in text and "cacao" not in text:
-        return False
-
-    cleaned = text
-    for pat in PROTEIN_CHOCOLATE_PATTERNS:
-        cleaned = cleaned.replace(pat, " ")
-
-    # Real chocolate item names should still count.
-    real_chocolate = (
-        "chocolate onzas",
-        "onzas chocolate",
-        "chocolate pre",
-        "chocolate post",
-        "churro con chocolate",
-        "churros con chocolate",
-    )
-    if any(p in cleaned for p in real_chocolate):
-        return False
-
-    return "chocolate" not in cleaned and "cacao" not in cleaned
-
-
-def _protein_total(day: dict[str, Any]) -> float:
-    totals = day.get("totals")
-    if isinstance(totals, dict):
-        p = totals.get("protein", totals.get("protein_g"))
-        if p is not None:
-            return _num(p)
-
-    total = 0.0
-    for meal in day.get("meals") or []:
-        if not isinstance(meal, dict):
-            continue
-        mt = meal.get("totals")
-        if isinstance(mt, dict):
-            total += _num(mt.get("protein", mt.get("protein_g")))
-    return total
-
-
-def _clean_string(value: str, *, protein_g: float, text_blob: str) -> str:
-    out = value
-
-    # Remove/soften protein advice when the day already has enough protein.
-    if protein_g >= 130:
-        if "Cierra con 20-30 g de proteína" in out:
-            return ""
-        out = out.replace("Falta proteína útil", "Proteína en objetivo")
-        out = out.replace("objetivo 130-150 g", "Proteína en objetivo")
-
-    if _has_only_safe_galleta(text_blob):
-        out = re.sub(r"No añadas más extras hoy:\s*galleta\.?", "", out, flags=re.I).strip()
-        out = re.sub(r"Extras detectados:\s*galleta\.?", "Sin extras relevantes", out, flags=re.I).strip()
-
-    if _has_only_safe_chocolate(text_blob):
-        out = re.sub(r"No añadas más extras hoy:\s*chocolate\.?", "", out, flags=re.I).strip()
-        out = re.sub(r"Extras detectados:\s*chocolate\.?", "Sin extras relevantes", out, flags=re.I).strip()
-
-    out = re.sub(r"\s{2,}", " ", out).strip()
-    return out
-
-
-def _walk_clean(obj: Any, *, protein_g: float, text_blob: str) -> Any:
-    if isinstance(obj, str):
-        return _clean_string(obj, protein_g=protein_g, text_blob=text_blob)
-
-    if isinstance(obj, list):
-        cleaned = [_walk_clean(x, protein_g=protein_g, text_blob=text_blob) for x in obj]
-        return [x for x in cleaned if x not in ("", None)]
-
-    if isinstance(obj, dict):
-        return {k: _walk_clean(v, protein_g=protein_g, text_blob=text_blob) for k, v in obj.items()}
-
-    return obj
-
-
-def _set_oil_keys(obj: Any, oil_g: float) -> Any:
-    if isinstance(obj, list):
-        return [_set_oil_keys(x, oil_g) for x in obj]
-
-    if isinstance(obj, dict):
-        for key in list(obj.keys()):
-            lk = str(key).casefold()
-            if lk in {"oil_g", "oil_grams", "oilgrams", "olive_oil_g", "aceite_g"}:
-                obj[key] = oil_g
-            elif lk == "oil" and isinstance(obj.get(key), (int, float)):
-                obj[key] = oil_g
-            else:
-                obj[key] = _set_oil_keys(obj[key], oil_g)
-    return obj
+def produce_count(names: Iterable[Any]) -> int:
+    """How many different fruits and vegetables were eaten."""
+    return len({m.group(1) for p in map(_plain, names) if not re.search(_NOT_PRODUCE, p) and (m := re.search(_PRODUCE, p))})
 
 
 def normalize_body_snapshot(data: dict[str, Any]) -> dict[str, Any]:
     metrics = data.get("metrics")
     if not isinstance(metrics, dict):
         return data
-
-    source = None
-    for key in ("biocharge_current", "biocharge_wakeup", "biocharge", "hybrid_charge", "hybird_charge"):
-        if isinstance(metrics.get(key), dict):
-            source = metrics[key]
-            break
-
+    aliases = ("biocharge_current", "biocharge_wakeup", "biocharge", "hybrid_charge", "hybird_charge")
+    source = next((metrics[key] for key in aliases if isinstance(metrics.get(key), dict)), None)
     if source:
-        for alias in ("biocharge_current", "biocharge_wakeup", "biocharge", "hybrid_charge", "hybird_charge"):
+        for alias in aliases:
             metrics.setdefault(alias, deepcopy(source))
-
-    return data
-
-
-def normalize_food_intel_day(data: dict[str, Any]) -> dict[str, Any]:
-    text_blob = _all_food_text(data)
-    protein_g = _protein_total(data)
-    oil_g = _recompute_pure_oil_grams(data)
-
-    data = _walk_clean(data, protein_g=protein_g, text_blob=text_blob)
-    data = _set_oil_keys(data, oil_g)
-
-    # Explicit top-level/back-compat keys for dashboard consumers.
-    data["oil_g"] = oil_g
-    if isinstance(data.get("analysis"), dict):
-        data["analysis"]["oil_g"] = oil_g
-
-    # If protein is clearly enough, do not leave contradictory message fields.
-    if protein_g >= 130 and isinstance(data.get("analysis"), dict):
-        for key in ("protein_label", "protein_status", "protein_message"):
-            if key in data["analysis"] and isinstance(data["analysis"][key], str):
-                data["analysis"][key] = _clean_string(data["analysis"][key], protein_g=protein_g, text_blob=text_blob)
-
     return data

@@ -4,8 +4,8 @@ Extracted from app.py without behaviour changes (routes stay in app.py). It must
 """
 from __future__ import annotations
 
-import re
 
+import dpp_food_intel_rules as food_rules
 import dpp_profile
 from dpp_state import con
 
@@ -202,11 +202,10 @@ def _fi_day_meals(db, d):
             for k in totals:
                 totals[k] += macros.get(k, 0.0)
 
-            lower = name.lower()
-            if re.match(r"\s*(aceite|aove)\b", lower):
+            if food_rules.is_oil(name):
                 oil_g += grams
 
-            if any(x in lower for x in ["pepsi normal", "gofre", "helado", "galleta", "chocolate", "tirma", "piruleta"]):
+            if food_rules.extras([name]):
                 flags.append("extra_or_sweet")
 
             if conf["label"] in ("media", "baja"):
@@ -359,7 +358,7 @@ def _fi_score_day(totals, meals, workouts, planned_workout=None):
     rules["protein"] = {
         "score": round(p_score, 1),
         "status": "ok" if p_score >= 27 else "watch" if p_score >= 20 else "bad",
-        "message": "Proteína en objetivo" if p_score >= 27 else "Falta proteína útil",
+        "message": "Proteína en objetivo" if protein >= targets["protein_target_min_g"] else "Falta proteína útil",
     }
 
     if -450 <= kcal_margin <= 350:
@@ -378,10 +377,10 @@ def _fi_score_day(totals, meals, workouts, planned_workout=None):
     }
 
     if training_today:
-        if protein >= 120 and carbs >= 140:
+        if protein >= targets["protein_min_g"] and carbs >= 140:
             t_score = 15 if workout_totals["count"] > 0 else 14
             t_msg = "Bien alineado con entreno real" if workout_totals["count"] > 0 else "Bien alineado con entreno planificado"
-        elif protein >= 100 and carbs >= 90:
+        elif protein >= targets["protein_min_g"] * 0.8 and carbs >= 90:
             t_score = 10
             t_msg = "Aceptable para entreno"
         else:
@@ -412,12 +411,8 @@ def _fi_score_day(totals, meals, workouts, planned_workout=None):
         "message": "Aceite controlado" if o_score >= 7 else "Aceite alto",
     }
 
-    text_blob = " ".join([
-        m.get("name", "") + " " + m.get("notes", "") + " " + " ".join([it.get("name", "") for it in m.get("items", [])])
-        for m in meals
-    ]).lower()
-
-    extra_hits = [x for x in ["pepsi normal", "gofre", "helado", "galleta", "chocolate", "tirma", "piruleta"] if x in text_blob]
+    eaten = [it.get("name", "") for m in meals for it in m.get("items", [])]
+    extra_hits = food_rules.extras(eaten)
 
     if not extra_hits:
         x_score = 10
@@ -448,12 +443,11 @@ def _fi_score_day(totals, meals, workouts, planned_workout=None):
         "message": "Sal correcta" if s_score >= 5 else "Sal alta: posible retención de agua",
     }
 
-    fv_terms = ["platano", "plátano", "guisantes", "judia", "judía", "verdura", "patata", "manzana", "naranja", "champi"]
-    fv_hits = [x for x in fv_terms if x in text_blob]
+    produce = food_rules.produce_count(eaten)
 
-    if len(set(fv_hits)) >= 2:
+    if produce >= 2:
         f_score = 10
-    elif fv_hits:
+    elif produce:
         f_score = 5
     else:
         f_score = 0
@@ -477,12 +471,12 @@ def _fi_score_day(totals, meals, workouts, planned_workout=None):
         label = "Corregir"
 
     recs = []
-    if protein < 130:
-        recs.append("Cierra con 20-30 g de proteína: merluza, huevo, jamón, atún, Alpro o yogur proteico.")
+    if protein < targets["protein_target_min_g"]:
+        recs.append("Cierra con 20-30 g de proteína: merluza, huevo, jamón, atún o yogur proteico.")
     if kcal_margin > 450 and training_today:
         recs.append("No recortes más: respeta la comida post-entreno.")
     if kcal_margin < -250:
-        recs.append("Cierre limpio: sin Pepsi normal, dulce ni aceite extra.")
+        recs.append("Cierra con algo ligero: sin dulces, refrescos ni aceite de más.")
     if salt > 5:
         recs.append("Bebe agua y no interpretes el peso de mañana como grasa.")
     if extra_hits:
@@ -507,6 +501,7 @@ def _fi_build_day(d, planned_workout=None):
         workouts = _fi_day_workouts(db, d)
 
     totals, items = _fi_sum_day(meals)
+    oil_g = totals["oil_g"]
     confidence = _fi_confidence_day(items)
     workout_totals = _fi_workout_totals(workouts)
     score = _fi_score_day(totals, meals, workouts, planned_workout)
@@ -520,6 +515,7 @@ def _fi_build_day(d, planned_workout=None):
         "items_count": len(items),
         "workouts": workout_totals,
         "confidence": confidence,
-        "analysis": score,
+        "analysis": {**score, "oil_g": oil_g},
+        "oil_g": oil_g,
         "meals": meals,
     }

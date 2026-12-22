@@ -10,7 +10,7 @@
     ['Jamón cocido', 'protein', 'normal'],
     ['Queso light', 'dairy', 'normal'],
     ['Yogur proteico', 'dairy', 'prefer'],
-    ['Alpro Protein cacao', 'protein_drink', 'normal'],
+    ['Batido proteico', 'protein_drink', 'normal'],
     ['Judías verdes', 'vegetable', 'prefer'],
     ['Brócoli', 'vegetable', 'normal'],
     ['Arroz', 'carb', 'normal'],
@@ -151,7 +151,7 @@
     if (quick) quick.innerHTML = COMMON.map(quickChip).join('');
     renderItems();
     const updated = document.querySelector('#pantryUpdated');
-    if (updated) updated.textContent = pantry.updated_at ? `Actualizada ${pantry.updated_at.replace('T', ' ')}` : 'Todavía sin guardar desde la web';
+    if (updated) updated.textContent = pantry.updated_at ? `Guardada: ${window.friendlyDate(pantry.updated_at.slice(0, 10)).toLowerCase()}, ${pantry.updated_at.slice(11, 16)}` : '';
   }
 
   function renderPantry() {
@@ -325,11 +325,10 @@
     const actions = document.createElement('div');
     actions.className = 'dpp-coach-actions-v019';
     actions.innerHTML = `
-      <button class="coach-action unavailable" onclick="coachUnavailablePicker()"><span>−</span><b>No tengo esto</b></button>
-      <button class="coach-action alternative" onclick="coachAnotherMeal()"><span>↻</span><b>Dame otra comida</b></button>
-      <button class="coach-action pantry" onclick="go('pantry')"><span>▦</span><b>Editar despensa</b></button>`;
+      <button class="btn small secondary" onclick="coachUnavailablePicker()">No tengo esto</button>
+      <button class="btn small secondary" onclick="coachAnotherMeal()">Otra comida</button>
+      <button class="btn small secondary" onclick="go('pantry')">Mi despensa</button>`;
     visual.appendChild(actions);
-    visual.querySelector('.dpp-coach-signals')?.classList.add('dpp-coach-signals-hidden');
   }
 
   try {

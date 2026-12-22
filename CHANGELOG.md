@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.11.0
+
+Correct numbers, one rule for each thing, and calmer screens.
+
+**Fixed**
+- The weight trend stayed almost 1 kg behind a steady loss. It is now a line fitted around each day, so the trend, the goal date and the weekly table match the scale.
+- "Hoy", "Peso" and "Progreso" showed three different weekly rates. All of them now use the line through the last 28 days.
+- An omelette ("tortilla") counted as sweets, and broccoli, tomato or salad did not count as vegetables. Sweets, vegetables and oil now have one shared rule.
+- Protein advice used a fixed 130 g; it now follows the target in your profile.
+- The Coach described a breakfast you had not eaten. It now only says what is recorded.
+- With slow coverage, saving a meal, weight or food took you back to another screen even if you had already moved on; a double tap on "Guardar" could open the tab under the sheet.
+- Notes written by the user could be rewritten in the day analysis, and foods named "Chocolate" or "Huevos" were hidden from the lists.
+
+**Improved**
+- Foods you eat most come first when logging a meal and in "Alimentos"; recipes with a photo come first among equals.
+- The weight chart uses real dates, with values on touch. Chart labels no longer cover the data.
+- History, Coach, pantry filters and backups use plain text and lines instead of pills, boxes and emoji. Weights always show one decimal.
+- Example foods, templates and targets of a new installation are neutral.
+
+**Removed**
+- Old working notes (`reports/`), a one-off import script and the start-up renames of very old databases.
+
 ## v0.10.1
 
 Reliability with bad coverage, expired sessions and more than one device.

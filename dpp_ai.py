@@ -1,6 +1,6 @@
 """Optional AI coach and AI label reading (BYOK, disabled by default).
 
-Policy (see reports/v017c-pantry-ai-byok-plan.md): no central key, keys only in
+Policy: no central key, keys only in
 the local environment, daily limit, response cache and local fallback. The
 rule-based Smart Coach keeps working when AI is off or fails.
 

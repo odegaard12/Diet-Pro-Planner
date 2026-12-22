@@ -4,10 +4,11 @@ Extracted from app.py without behaviour changes. It must not import ``app``.
 """
 from __future__ import annotations
 
-import re
 from datetime import date, datetime
 from datetime import timedelta as _dpp_v012_timedelta
 
+import dpp_food_intel_rules as food_rules
+from dpp_analytics import _slope_per_day
 import dpp_profile
 from dpp_state import con, rows, totals
 
@@ -46,7 +47,6 @@ def _v012_meal_totals(meals):
         "text_blob": "",
     }
     names = []
-    sweet_re = re.compile(r"chocolate|galleta|piruleta|dulce|tirma|helado|boll|donut|postre|nutella", re.I)
     for m in meals:
         t = m.get("totals") or {}
         out["kcal"] += _v012_safe_float(t.get("kcal"))
@@ -59,9 +59,9 @@ def _v012_meal_totals(meals):
         for it in m.get("items") or []:
             fn = str(it.get("food_name",""))
             names.append(fn)
-            if re.search(r"^\s*(aceite|aove)\b", fn, re.I):
+            if food_rules.is_oil(fn):
                 out["oil_g"] += _v012_safe_float(it.get("grams"))
-            if sweet_re.search(fn):
+            if food_rules.extras([fn]):
                 out["sweet_hits"].append(fn)
     out["text_blob"] = " ".join(names).lower()
     for k in ["kcal","protein","carbs","fat","sugar","salt","oil_g"]:
@@ -119,19 +119,23 @@ def _v012_weight_summary(db, targets=None):
         d1 = datetime.strptime(last["date"], "%Y-%m-%d").date()
         days = max(1, (d1 - d0).days)
         delta = _v012_safe_float(last["kg"]) - _v012_safe_float(first["kg"])
-        weekly = delta / days * 7.0
+        # Same rate as Progreso and Hoy: the line through the last 28 days, not first minus last.
+        since = date.today() - _dpp_v012_timedelta(days=28)
+        recent = [(datetime.strptime(w["date"], "%Y-%m-%d").date(), _v012_safe_float(w["kg"])) for w in ws]
+        slope = _slope_per_day([((d - since).days, kg) for d, kg in recent if d >= since])
+        weekly = None if slope is None else slope * 7
         trend.update({
-            "weekly_kg": round(weekly, 2),
+            "weekly_kg": None if weekly is None else round(weekly, 2),
             "delta_kg": round(delta, 2),
             "days": days,
         })
-        if days < 7 or len(ws) < 5:
+        if weekly is None:
             trend["label"] = "Bajada inicial" if delta < 0 else "Subida inicial" if delta > 0 else "Estable"
             trend["status"] = "info"
         elif weekly < -1.0:
             trend["label"] = "Bajada rápida"
             trend["status"] = "warn"
-        elif weekly < -0.35:
+        elif weekly <= -0.2:
             trend["label"] = "Bajada correcta"
             trend["status"] = "good"
         elif weekly > 0.15:
@@ -279,14 +283,14 @@ def _v012_build_insights(d: str):
         advice.append({
             "severity": "info",
             "title": "Todavía hay poco registrado",
-            "text": "Planifica comida/cena para no llegar con ansiedad por la noche.",
+            "text": "Planifica comida/cena para no llegar con demasiada hambre a la noche.",
         })
 
     if mt["sweet_hits"]:
         advice.append({
             "severity": "warn",
             "title": "Dulce detectado",
-            "text": "No pasa nada: el cierre debe ser limpio, alto en proteína y sin picoteo.",
+            "text": "No pasa nada: cierra el día con algo ligero y con proteína.",
         })
 
     if wt["kcal"] >= 900:

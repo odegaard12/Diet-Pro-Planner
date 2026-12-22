@@ -11,7 +11,7 @@ import os
 import secrets
 import threading
 import time
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ import requests
 import dpp_config as config
 import dpp_profile
 import dpp_validate as v
-from dpp_state import con, today_iso
+from dpp_state import con
 
 DATA = config.DATA_DIR
 

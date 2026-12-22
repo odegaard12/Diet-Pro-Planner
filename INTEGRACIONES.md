@@ -2,7 +2,7 @@
 
 ## Strava
 
-La app incluye soporte para conectar Strava con OAuth y sincronizar actividades manualmente, solo cuando el usuario pulse el botón de sincronizar.
+La app incluye soporte para conectar Strava con OAuth y traer las actividades: solas cada cierto tiempo (se activa en Deporte → Strava) o al pulsar «Sincronizar ahora».
 
 Variables locales en `.env`:
 
@@ -16,7 +16,7 @@ Los tokens se guardan en `data/strava_tokens.json` y no se suben al repositorio.
 
 ## Zepp / Amazfit
 
-La ruta práctica es sincronizar Zepp con Strava y que Dieta Pro importe desde Strava. No se guarda ninguna credencial de Zepp en esta app.
+La ruta práctica es sincronizar Zepp con Strava y que Diet Pro Planner importe desde Strava. No se guarda ninguna credencial de Zepp en esta app.
 
 ## Open Food Facts (base de datos de alimentos)
 

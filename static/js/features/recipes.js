@@ -73,7 +73,7 @@
   const keep = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el) kept[id] = el.type === 'checkbox' ? el.checked : el.value; });
   const restore = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el && id in kept) { if (el.type === 'checkbox') el.checked = kept[id]; else el.value = kept[id]; } });
   const SORTS = {
-    rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (b.i.per100 - a.i.per100),
+    rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (Boolean(b.t.photo_v) - Boolean(a.t.photo_v)) || (b.i.per100 - a.i.per100),
     fast: (a, b) => (a.i.mins || 999) - (b.i.mins || 999),
     prot: (a, b) => b.i.per100 - a.i.per100,
     kcal: (a, b) => a.i.kcal - b.i.kcal,

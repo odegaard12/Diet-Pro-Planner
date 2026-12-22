@@ -18,7 +18,6 @@ from pathlib import Path
 from unittest import mock
 
 import _env
-import app as legacy
 import dpp_ai
 import dpp_config as config
 import dpp_db

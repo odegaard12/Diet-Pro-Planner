@@ -19,9 +19,9 @@
   };
 
   function mealRow(m) {
-    const items = (m.items || []).map((i) => `<span class="chip">${esc(i.food_name)} ${fmt(i.grams)} g</span>`).join('');
-    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><b>${esc(m.name || 'Comida')}</b><span class="hist-kcal">${fmt(m.totals?.kcal || 0)} kcal · ${fmt(m.totals?.protein || 0)} g prot</span>
-      ${items ? `<div class="chips">${items}</div>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
+    const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)} g`).join(' · ');
+    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><b>${esc(m.name || 'Comida')}</b><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))} kcal · ${fmt(m.totals?.protein || 0)} g prot</span>
+      ${items ? `<p class="hist-items">${items}</p>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
   }
 
@@ -39,7 +39,7 @@
     const rows = [...meals.map((m) => [m.time || '', mealRow(m)]), ...workouts.map((w) => [w.time || '', workoutRow(w)])]
       .sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]).join('');
     return `<section class="card hist-day"><header><h3>${esc(window.friendlyDate(date))}</h3>
-      <span class="hist-total"><b>${fmt(kcal)}</b> kcal · <b>${fmt(prot)}</b> g prot${burn ? ` · <span class="good">+${fmt(burn)} entreno</span>` : ''}</span></header>${rows}</section>`;
+      <span class="hist-total"><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)} kcal de entreno` : ''}</span></header>${rows}</section>`;
   }
 
   window.renderHistory = function () {

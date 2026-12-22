@@ -161,7 +161,7 @@
     const age = lw ? Math.round((new Date(today() + 'T12:00:00') - new Date(lw.date + 'T12:00:00')) / DAY) : null;
     const delta = recent.length > 1 ? Number(recent[recent.length - 1].kg) - Number(recent[0].kg) : null;
     const weightTile = lw
-      ? tile('Peso', fmt(lw.kg), 'kg', spark(recent.map((w) => Number(w.kg))), age > 7 ? `último hace ${age} días` : (delta === null ? 'sigue pesándote' : `${delta > 0 ? '+' : ''}${fmt(delta)} kg en ${recent.length} pesajes`), age > 7 ? 'warn' : (delta !== null && delta <= 0 ? 'good' : ''))
+      ? tile('Peso', kgText(lw.kg), 'kg', spark(recent.map((w) => Number(w.kg))), age > 7 ? `último hace ${age} días` : (delta === null ? 'sigue pesándote' : `${delta > 0 ? '+' : ''}${fmt(delta)} kg en ${recent.length} pesajes`), age > 7 ? 'warn' : (delta !== null && delta <= 0 ? 'good' : ''))
       : tile('Peso', '—', 'kg', spark([]), 'registra tu peso de la mañana', 'warn');
 
     const sportDays = last7.map(sportOf);
@@ -169,20 +169,11 @@
     const sportTile = tile('Deporte 7 días', fmt(sportDays.reduce((a, b) => a + b, 0)), 'kcal', bars(sportDays, 's'), `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'}`);
 
     let rateTile;
-    const since = isoAdd(today(), -28);
-    const window4 = official.filter((w) => w.date >= since);
-    const span = window4.length ? (new Date(window4[window4.length - 1].date) - new Date(window4[0].date)) / DAY : 0;
-    if (window4.length >= 4 && span >= 10) {
-      // Pendiente de la recta que mejor ajusta todos los pesajes (no solo el primero y el último, que el agua del cuerpo desvía).
-      const t0 = new Date(window4[0].date + 'T12:00:00').getTime();
-      const xs = window4.map((w) => (new Date(w.date + 'T12:00:00').getTime() - t0) / DAY), ys = window4.map((w) => Number(w.kg));
-      const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
-      const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0) || 1;
-      const rate = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den * 7;
-      const tone = rate <= -0.2 && rate >= -1 ? 'good' : rate < -1 ? 'warn' : 'bad';
+    const {rate, tone, label} = window.dppWeightRate() || {};
+    if (tone) {
       const pos = Math.max(4, Math.min(136, 70 - rate * 60));
-      rateTile = tile('Ritmo', `${rate > 0 ? '+' : ''}${fmt(rate)}`, 'kg/sem', `<svg class="spark" viewBox="0 0 140 30" aria-hidden="true"><rect x="0" y="12" width="140" height="8" rx="4" class="track"/><rect x="82" y="12" width="48" height="8" rx="4" class="zone"/><circle cx="${pos.toFixed(1)}" cy="16" r="7" class="knob ${tone}"/></svg>`,
-        tone === 'good' ? 'bajada correcta' : tone === 'warn' ? 'bajada muy rápida' : 'sin bajada', tone);
+      rateTile = tile('Ritmo', `${rate > 0 ? '+' : ''}${rate.toLocaleString('es-ES', {maximumFractionDigits: 2})}`, 'kg/sem', `<svg class="spark" viewBox="0 0 140 30" aria-hidden="true"><rect x="0" y="12" width="140" height="8" rx="4" class="track"/><rect x="82" y="12" width="48" height="8" rx="4" class="zone"/><circle cx="${pos.toFixed(1)}" cy="16" r="7" class="knob ${tone}"/></svg>`,
+        label.toLowerCase(), tone);
     } else {
       rateTile = tile('Ritmo', '—', 'kg/sem', '<svg class="spark" viewBox="0 0 140 30" aria-hidden="true"><rect x="0" y="12" width="140" height="8" rx="4" class="track"/></svg>', 'faltan pesajes recientes', 'warn');
     }
@@ -196,7 +187,7 @@
       ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)} min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong title="${/estimación local/.test(w.notes || '') ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${/estimación local/.test(w.notes || '') ? '≈' : ''}+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
     ].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
-    const empty = items.length ? '' : '<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">Nada registrado este día. Pulsa <b>+ Comida</b> para añadir lo que comes; los entrenos de Strava entran solos.</div></div>';
+    const empty = items.length ? '' : '<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">Nada registrado este día. Pulsa «+ Comida» para añadir lo que comes; los entrenos de Strava entran solos.</div></div>';
     return `<div class="sec-head"><h2 class="sec-title">Tu día</h2><button class="btn small" type="button" onclick="go('register')">+ Comida</button></div><section class="timeline">${rows}${empty}
       <div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">COACH · SIGUIENTE COMIDA</span><p class="muted">Calculando…</p></div></section></div>
     </section>`;
