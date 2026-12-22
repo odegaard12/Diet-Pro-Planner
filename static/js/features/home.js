@@ -10,9 +10,9 @@
   const DAY = 86400000;
 
   async function json(path) {
-    const r = await fetch(path, {credentials: 'same-origin', cache: 'no-store'});
+    const r = await send(path, {cache: 'no-store'}, 8);
     if (r.status === 401) { location.reload(); throw new Error('Sesión caducada'); }
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok || r.headers.get('X-DPP-Saved')) return null; // unreachable: see localDay()
     return r.json();
   }
 
@@ -24,6 +24,13 @@
   function targets() {
     const c = window.DPP_PROFILE?.computed || {};
     return {kcal: Number(c.kcal_base_target || 0), protein: Number(c.protein?.target_g || 0)};
+  }
+
+  /* Without the Raspberry the day is worked out here, from the saved data and with the same rule as the server. */
+  function localDay(d) {
+    const p = window.DPP_PROFILE?.profile || {}, kcal = kcalOf(d), base = targets().kcal;
+    const bonus = Math.min(sportOf(d), Number(p.max_sport_bonus_kcal || 0)) * Number(p.sport_bonus_factor || 0);
+    return {summary: {kcal, protein: protOf(d)}, analysis: base ? {kcal_margin: base + bonus - kcal} : {}};
   }
 
   /* ---------- week strip ---------- */
@@ -67,6 +74,7 @@
     if (loading) pill = '';
     const pending = readQueue().length;
     if (pending) pill = `<span class="pill warn" title="Se enviarán al recuperar la conexión">${pending} sin enviar</span>` + pill;
+    if ((localStorage.getItem(FAILED_KEY) || '[]').length > 2) pill = '<button type="button" class="btn secondary sm" onclick="openFailed()">Registros rechazados</button>' + pill;
     const raw = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
     const big = raw.charAt(0).toUpperCase() + raw.slice(1);
     return `<div class="day-head"><label class="day-pick"><small>${d === today() ? 'HOY' : esc(long)}</small><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}<button class="btn small incomplete-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${marked ? 'Quitar marca' : 'Marcar incompleto'}</button></div>`;
@@ -209,12 +217,12 @@
     if (!again) view.innerHTML = `${header(d, 0, 0, true)}${weekStrip(d)}<section class="balance" aria-busy="true"><div class="skel skel-s"></div><div class="skel skel-l"></div><div class="skel"></div></section>`;
     try {
       const [data] = await Promise.all([
-        json(`/api/food-intel/day?date=${encodeURIComponent(d)}`),
+        json(`/api/food-intel/day?date=${encodeURIComponent(d)}`).catch((e) => { if (/caducada/.test(e.message)) throw e; return null; }),
         window.DPP_PROFILE ? null : window.DPP?.loadProfile?.(),
       ]);
       if (token !== renderToken || page !== 'home') return;
       view.classList.add('no-rise'); // the skeleton already came in: the real figures just replace it
-      view.innerHTML = homeHtml(d, data); shownDay = d;
+      view.innerHTML = homeHtml(d, data || localDay(d)); shownDay = d;
       window.DPPCoachV17?.load(d);
       window.DPPAICoach?.mountHome('#aiCoachSlot', d);
     } catch (e) {

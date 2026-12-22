@@ -227,3 +227,37 @@ test('handle: 401 reloads the page and throws, other errors use the JSON error',
   await assert.rejects(env.run("handle({status: 500, ok: false, json: async () => { throw new Error('x'); }})"), /Error 500/);
   assert.deepEqual(plain(await env.run("handle({status: 200, ok: true, json: async () => ({a: 1})})")), {a: 1});
 });
+
+test('a record queued while another one is being sent is not lost', async () => {
+  const env = makeEnv();
+  env.responder = offline;
+  await env.run("apiQueued('/api/meals', {name: 'a'})");
+  env.responder = async (c) => {
+    if (c.path === '/api/state') return ok({});
+    if (c.body.name === 'a') { env.responder = offline; await env.run("apiQueued('/api/meals', {name: 'b'})"); }
+    return ok();
+  };
+  await env.run('flushQueue()');
+  assert.deepEqual(env.queue().map((j) => JSON.parse(j.body).name), ['b']);
+});
+
+test('an expired session keeps the record and asks to sign in again', async () => {
+  for (const answer of [err(401, {error: 'x'}), {type: 'opaqueredirect', status: 0, ok: false}]) {
+    const env = makeEnv();
+    env.ctx.Response = function R(b, o) { return err(o.status, JSON.parse(b)); };
+    env.responder = () => answer;
+    await assert.rejects(env.run("apiQueued('/api/weights', {kg: 80})"), /Sesión caducada/);
+    assert.equal(env.queue().length, 1);
+    assert.equal(env.reloads, 1);
+  }
+});
+
+test('a tunnel error or a request that never answers waits in the queue', async () => {
+  const slow = () => { throw Object.assign(new Error('timed out'), {name: 'TimeoutError'}); };
+  for (const answer of [() => err(502), () => err(530), slow]) {
+    const env = makeEnv();
+    env.responder = answer;
+    assert.equal((await env.run("apiQueued('/api/meals', {name: 'x'})")).queued, true);
+    assert.equal(env.queue().length, 1);
+  }
+});

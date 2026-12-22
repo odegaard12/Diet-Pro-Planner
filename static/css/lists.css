@@ -100,3 +100,5 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 .row-card .btn.danger { background: transparent; color: var(--text-2); font-size: 20px; }
 .pantry-filters button { min-height: 44px; }
 #foodForm > summary > small { display: none; }
+.failed-list { margin: 0 0 16px; padding: 0; list-style: none; }
+.failed-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
