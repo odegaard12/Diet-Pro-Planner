@@ -94,15 +94,14 @@
   function nextMeal(d, eaten, target, free) {
     if (d !== today() || !target) return '';
     const left = Math.max(0, Math.round(targets().protein - protOf(d)));
-    const h = new Date().getHours();
-    const slot = h < 11 ? 'el desayuno' : h < 16 ? 'la comida' : h < 18 ? 'la merienda' : 'la cena';
+    const slot = ['el desayuno', 'la comida', 'la merienda', 'la cena'][window.DPPMenu.slotNow()], next = window.dppMenuNext();
     const msg = eaten > target
       ? 'Hoy ya te has pasado: no hace falta compensar, mañana vuelves al plan.'
       : eaten < 1 ? `Aún no has apuntado nada. Tienes ${fmt(free)} kcal para el día.`
       : `Te quedan ${fmt(free)} kcal${left ? ` y ${fmt(left)} g de proteína` : ''} para ${slot} y lo que falte.`;
     const picks = proteinPicks(left, free);
     const tip = picks.length ? `<p class="prot-tip">Para la proteína:${picks.map((x) => `<span><strong>${fmt(x.g)} g de ${esc(x.name)}</strong> · +${fmt(Math.round(x.p))} g · ${fmt(Math.round(x.k))} kcal</span>`).join('')}</p>` : '';
-    return `<div class="next-meal"><p>${esc(msg)}</p>${tip}<div><button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button><button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div></div>`;
+    return `<div class="next-meal"><p>${esc(msg)}</p>${next ? `<p class="menu-next">En tu menú, ${next.label.toLowerCase()}: <strong>${esc(next.d.t.name)}</strong> · ${fmt(Math.round(next.d.kcal))} kcal · ${fmt(Math.round(next.d.protein))} g de proteína</p>` : tip}<div>${next ? `<button class="btn primary" type="button" onclick="menuEat('${d}', '${next.id}', this)">Registrar este plato</button><button class="btn" type="button" onclick="go('register')">Otra comida</button><button class="btn" type="button" onclick="go('plan')">Ver menú</button>` : `<button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button>`}<button class="btn" type="button" onclick="go('weights')">Pesarme</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div></div>`;
   }
 
   /* ---------- big balance ---------- */

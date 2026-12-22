@@ -6,6 +6,8 @@
 
 **Your nutrition, weight and training cockpit — self-hosted, private, phone-first.**
 
+**[Try the demo](https://odegaard12.github.io/Diet-Pro-Planner/)** with invented data, no sign-in; nothing you do there is saved.
+
 [![CI](https://github.com/odegaard12/Diet-Pro-Planner/actions/workflows/ci.yml/badge.svg)](https://github.com/odegaard12/Diet-Pro-Planner/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/odegaard12/Diet-Pro-Planner?color=fb923c)](https://github.com/odegaard12/Diet-Pro-Planner/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -19,7 +21,9 @@
 <img src="docs/screenshots/historial.png" width="125" alt="History grouped by day with totals">&nbsp;
 <img src="docs/screenshots/recetas.png" width="125" alt="Recipes: filters, search and a recipe ready to log">&nbsp;
 <img src="docs/screenshots/recetas-filtros.png" width="125" alt="Recipe filters: time, difficulty, what you have at home and only healthy ones">&nbsp;
-<img src="docs/screenshots/recetas-lista.png" width="125" alt="Recipe list with photo, time, difficulty and the healthy badge">
+<img src="docs/screenshots/recetas-lista.png" width="125" alt="Recipe list with photo, time, difficulty and the healthy badge">&nbsp;
+<img src="docs/screenshots/menu.png" width="125" alt="Weekly menu with calories and protein per day">&nbsp;
+<img src="docs/screenshots/compra.png" width="125" alt="Shopping list grouped as in the shop">
 
 <sub>Screenshots use demo data. The interface is in Spanish.</sub>
 
@@ -35,10 +39,10 @@ to eat next. Everything lives on your own server.
 
 | | |
 | --- | --- |
-| **Current version** | v0.9.6 (see [`CHANGELOG.md`](CHANGELOG.md)) |
+| **Current version** | v0.11.0 (see [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
 | **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
-| **Quality** | 207 Python tests, 22 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Quality** | 211 Python tests, 29 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
 | **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
 | **Data** | Stays on your server; nothing leaves unless you switch an integration on |
 
@@ -51,11 +55,12 @@ to eat next. Everything lives on your own server.
 | **Spanish catalog** | About 150 generic ingredients plus ~490 own-brand products from Mercadona (Hacendado), Carrefour, Dia, Eroski, Alcampo, Consum and Lidl (Milbona), with barcode and label values. Search-first list with Todos / Míos / Supermercado / Genéricos filters. |
 | **Recipes** | 180+ guided recipes (steps, time, difficulty, kitchen timer) made of catalog ingredients. Filter by type, time, difficulty, **what you have at home** (your Pantry) and **only healthy ones**; every verdict shows its rules (per serving: ≤650 kcal, ≥15 g protein, ≤25 g sugar, ≤2.5 g salt, ≤15 g oil; indicative, not medical advice). Change the grams and save in two taps. Add your own photo from the phone camera. |
 | **Smart Coach** | Suggests the next meal from what is actually in your pantry and what the day still needs; works without AI. |
-| **Real progress** | Trend weight (EMA), real kg/week, goal date and measured TDEE from your own data; adherence and weekly tables. |
+| **Weekly menu and shopping list** | Proposes the next 7 days from the recipes: close to your calories and protein, without repeating dishes and sharing ingredients to buy less. Change, swap or resize any dish and log it with one tap. The shopping list adds up what is missing at home, grouped as in the shop; ticks also work without coverage, and what you bought goes to the Pantry. |
+| **Real progress** | Trend weight, real kg/week, goal date and measured TDEE from your own data; adherence and weekly tables. |
 | **Sport** | Strava import with auto-sync, manual workouts, planned vs real training week. |
 | **Goals** | Your own targets (manual, formula or adaptive calories) instead of hard-coded values. |
 | **Optional AI (BYOK)** | Claude or a local Ollama for coaching and label reading; off by default. |
-| **Web app** | Installable on the phone, dark theme, home-screen shortcuts. Offline it opens with the last data seen, and meals, weights and workouts you log without connection are sent when the server is reachable again (over HTTPS, see below). |
+| **Web app** | Installable on the phone, dark theme, home-screen shortcuts. Offline it opens with the last data seen, and meals, weights, workouts and menu or shopping changes made without connection are sent when the server is reachable again (over HTTPS, see below). |
 | **Safe data** | Versioned migrations with automatic backups, daily copies, SQLite download and CSV export. Recipe and product photos live in `data/photos/` (private, EXIF stripped) and are **not** included in the SQLite backups. |
 | **Data review** | A read-only check in Ajustes that spots typos (a weight that jumps, a 5000 g portion), foods whose macros do not add up, templates with missing foods and old backups. |
 
@@ -66,7 +71,7 @@ Five sections, the same on desktop (sidebar) and phone (bottom bar); the pages i
 | Section | Tabs |
 | --- | --- |
 | **Hoy** | Day summary, timeline and Coach |
-| **Comidas** | Registrar · Plantillas y recetas · Alimentos · Despensa · Menú |
+| **Comidas** | Registrar · Plantillas y recetas · Alimentos · Despensa · Menú (Semana, Compra, Menú escrito) |
 | **Deporte** | Entrenos · Semana · Strava |
 | **Progreso** | Tendencias · Peso · Historial (meals and workouts grouped by day, with daily totals) |
 | **Ajustes** | Objetivos, Ayuda, Exportar datos, Salir |

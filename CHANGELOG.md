@@ -11,6 +11,7 @@ Correct numbers, one rule for each thing, and calmer screens.
 - Protein advice used a fixed 130 g; it now follows the target in your profile.
 - The Coach described a breakfast you had not eaten. It now only says what is recorded.
 - With slow coverage, saving a meal, weight or food took you back to another screen even if you had already moved on; a double tap on "Guardar" could open the tab under the sheet.
+- Having "Tomate frito" or "Pollo" at home counted as having tomatoes or chicken stock, short names ("Ajo", "Pan") never matched, and recipes ignored pantry changes until the next reload.
 - Notes written by the user could be rewritten in the day analysis, and foods named "Chocolate" or "Huevos" were hidden from the lists.
 
 - The Strava cache kept whole activities for ever, with the route and the start point. It now keeps six plain fields for 7 days at most, and the old file is cleaned at start-up.
@@ -18,6 +19,9 @@ Correct numbers, one rule for each thing, and calmer screens.
 - Signing out left refused records and timers on the device, and said goodbye even when the server could not be reached.
 
 **Added**
+- Menú → Semana: the app proposes the next 7 days from the recipes, close to your calories and protein, without repeating dishes and sharing ingredients. Every dish can be swapped, chosen from the list, resized or logged; "Hoy" shows the next one.
+- Menú → Compra: the shopping list of those days without what you already have, grouped as in the shop, with quantities. It works without coverage, takes extra items, can be shared, and what you bought goes to the Pantry. The former menu is now "Menú escrito".
+- Public demo with invented data: https://odegaard12.github.io/Diet-Pro-Planner/
 - Ajustes → Privacidad: what is stored, the only cookie, what leaves the server and how to export or erase everything. It can also close the session on every device.
 - "View on Strava" link in imported workouts.
 

@@ -27,9 +27,9 @@ function setSelectedDate(value) { selectedDate = value === today() ? '' : value;
 
 let toastLockUntil = 0; // keeps "guardado en el móvil" visible over the caller's own "guardado" toast
 function toast(msg, lock) { if (!lock && Date.now() < toastLockUntil) return; if (lock) toastLockUntil = Date.now() + 2500; const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
-/* Offline queue: new meals, weights and workouts saved without connection wait on this device
+/* Offline queue: new meals, weights, workouts and menu or shopping changes saved without connection wait on this device
    (localStorage) and are sent in order as soon as the Raspberry is reachable again. */
-const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts'];
+const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts', '/api/week-menu'];
 function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
 function writeQueue(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) { /* private mode */ } }
 function enqueue(path, body) { const q = readQueue(); q.push({path, body, at: Date.now()}); writeQueue(q); }
@@ -83,7 +83,7 @@ async function api(path, opts = {}) {
   if (r.headers?.get?.('X-DPP-Saved')) toast('Sin conexión con la Raspberry: ves los últimos datos guardados'); // answered by sw.js
   return handle(r);
 }
-/* Only meals, weights and workouts may wait offline; everything else (settings, secrets) goes through api() and is never stored. */
+/* Only the paths in QUEUEABLE may wait offline; everything else (settings, secrets) goes through api() and is never stored. */
 async function apiQueued(path, payload) {
   if (!QUEUEABLE.includes(path)) throw new Error('Ruta no admitida sin conexión');
   // client_id lets the server ignore a retry whose first response was lost
@@ -121,7 +121,7 @@ async function busy(btn, fn) {
   try { return await fn(); } catch (e) { toast(e.message || 'Error'); } finally { if (btn) btn.disabled = false; }
 }
 
-async function load() { const again = !!state; state = await api('/api/state'); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
+async function load() { const again = !!state; state = await api('/api/state'); window.dppMenuPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
 /* Five sections (same on desktop sidebar and phone bottom bar); related pages are tabs inside one section. */
 const SECTIONS = [
   {id: 'hoy', label: 'Hoy', icon: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', tabs: [['home', 'Hoy']]},
@@ -472,7 +472,7 @@ function openHelpModal() {
   dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
 }
 function openPrivacy() {
-  dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>
+  dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos, menú, lista de la compra y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>
     <dt>En este dispositivo</dt><dd>Una copia de los últimos datos, para abrir sin cobertura, y lo que falte por enviar. Al salir se borra.</dd>
     <dt>Cookies</dt><dd>Solo una, la de tu sesión. Es imprescindible para entrar, por eso no hay aviso de cookies. Sin publicidad ni estadísticas de uso.</dd>
     <dt>Qué sale de tu servidor</dt><dd>Nada, salvo lo que uses: Open Food Facts recibe el código o el texto que buscas; Strava, las peticiones de tus entrenos si lo conectas; la IA, si pones tu clave, los alimentos y objetivos del día o la foto de la etiqueta, nunca tus notas ni lo de Strava. «Ver en YouTube» abre su web.</dd>

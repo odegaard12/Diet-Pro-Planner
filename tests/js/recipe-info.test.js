@@ -51,6 +51,12 @@ test('pantry words match catalog names; oil and bought foods count as at home', 
   assert.equal(c.dppRecipeLine(i), 'faltan 1 de 4');
 });
 
+test('a word in common is not enough: fried tomato, stock and short names', async () => {
+  const c = load({foods: FOODS, pantry: ['Pollo', 'Tomate frito', 'Ajo'].map((name) => ({name, available: true, stock: 'ok'}))});
+  await c.dppLoadPantryNames();
+  assert.deepEqual(['Muslo de pollo sin piel', 'Caldo de pollo', 'Tomate', 'Tomate frito', 'Ajo', 'Cebolla'].map(c.dppAtHome), [true, false, false, true, true, false]);
+});
+
 test('foods packed in oil do not count as oil', () => {
   const foods = [...FOODS, {name: 'Sardinas en aceite (escurridas)', kcal: 200, protein: 24, sugar: 0, salt: 1, purchased: 0}];
   const c = load({foods, pantry: []});

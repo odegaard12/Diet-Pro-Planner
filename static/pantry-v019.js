@@ -250,6 +250,7 @@
     pantry = result.pantry;
     stats = result.stats || {};
     toast('Despensa guardada');
+    window.dppLoadPantryNames?.(true); // recipes and the shopping list look at what is at home
     renderStats();
     document.querySelector('#pantryQuick').innerHTML = COMMON.map(quickChip).join('');
     renderItems();

@@ -12,6 +12,7 @@ from typing import Any
 import dpp_config as config
 import dpp_db
 import dpp_validate as v
+import dpp_week_menu
 from dpp_validate import ApiError
 
 DB = config.DB_PATH
@@ -363,6 +364,7 @@ def build_state(limit: int | None = 300) -> dict[str, Any]:
         workouts = rows(db.execute("SELECT * FROM workouts ORDER BY date DESC, time DESC, id DESC LIMIT ?", (-1 if limit is None else 1000,)))
         templates = rows(db.execute("SELECT * FROM templates ORDER BY name COLLATE NOCASE"))
         plans = rows(db.execute("SELECT * FROM plans ORDER BY id DESC LIMIT ?", (-1 if limit is None else 1,)))
-    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans}
+        week_menu = dpp_week_menu.read(db)
+    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans, "week_menu": week_menu}
 
 
