@@ -70,6 +70,10 @@ input, select, textarea { font-size: 16px; }
 .tabs { padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; gap: 0; }
 .tabs button, .tabs a { min-height: 48px; padding: 0 16px; border: 0; border-radius: 0; border-bottom: 3px solid transparent; font-size: 16px; }
 .tabs button.is-active { background: transparent; color: var(--primary); border-bottom-color: var(--primary); }
+@media (max-width: 480px) { /* the five sections fit without cutting the last one */
+  #sectionTabs .tabs button, #sectionTabs .tabs a { flex: 1 0 auto; justify-content: center; text-align: center; padding: 0 5px; font-size: 14.5px; }
+  #sectionTabs .tab-actions { flex: 1; flex-wrap: nowrap; gap: 0; }
+}
 
 /* ---------- blocks and rows: hairlines, no boxes ---------- */
 .kpi, .compact-card, .lookup-box, .pg-tile, .pg-insight, .pg-details, .pantry-hero, .pantry-stat { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }

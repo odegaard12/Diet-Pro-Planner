@@ -13,7 +13,16 @@ Correct numbers, one rule for each thing, and calmer screens.
 - With slow coverage, saving a meal, weight or food took you back to another screen even if you had already moved on; a double tap on "Guardar" could open the tab under the sheet.
 - Notes written by the user could be rewritten in the day analysis, and foods named "Chocolate" or "Huevos" were hidden from the lists.
 
+- The Strava cache kept whole activities for ever, with the route and the start point. It now keeps six plain fields for 7 days at most, and the old file is cleaned at start-up.
+- "Desconectar" kept a copy of the Strava token. It now revokes the permission at Strava, deletes tokens and cache, and offers to delete the imported workouts.
+- Signing out left refused records and timers on the device, and said goodbye even when the server could not be reached.
+
+**Added**
+- Ajustes → Privacidad: what is stored, the only cookie, what leaves the server and how to export or erase everything. It can also close the session on every device.
+- "View on Strava" link in imported workouts.
+
 **Improved**
+- On phones the five sections of "Comidas" fit without cutting the last one, and the save bar no longer covers an empty form.
 - Foods you eat most come first when logging a meal and in "Alimentos"; recipes with a photo come first among equals.
 - The weight chart uses real dates, with values on touch. Chart labels no longer cover the data.
 - History, Coach, pantry filters and backups use plain text and lines instead of pills, boxes and emoji. Weights always show one decimal.

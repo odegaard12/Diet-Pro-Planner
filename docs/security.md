@@ -18,7 +18,7 @@
 - Sessions are server-side (`data/auth_sessions.db`, only SHA-256 of the session id is stored): logout really
   invalidates the cookie, every login issues a new session id, and sessions expire after `DPP_SESSION_DAYS`
   (default 30) or `DPP_SESSION_IDLE_HOURS` without use (default 168). Changing the password, user or token logs
-  every session out; `python -m dpp_security revoke-sessions` does it on demand. The cookie signing key is
+  every session out; Ajustes → Privacidad → "Cerrar sesión en todos los dispositivos" or `python -m dpp_security revoke-sessions` does it on demand. The cookie signing key is
   generated once in `data/.session_secret` (mode 600) unless `FLASK_SECRET_KEY` is set.
 - Login attempts and wrong bearer tokens are rate limited per client address (8 per 15 min); sessions use an
   HttpOnly, SameSite=Lax cookie (`DPP_COOKIE_SECURE=1` behind HTTPS, which also enables HSTS).

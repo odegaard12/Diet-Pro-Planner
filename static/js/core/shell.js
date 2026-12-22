@@ -47,22 +47,28 @@
     } catch (e) { /* offline */ }
   }
 
+  /* Sign out here, or everywhere. The server goes first: if it cannot be reached the session would still be open. */
+  window.dppLogout = async (all) => {
+    const pending = readQueue().length;
+    const lost = pending ? ` Hay ${pending} registro${pending > 1 ? 's' : ''} sin enviar y se perderán.` : '';
+    if (!confirm((all ? '¿Cerrar la sesión en todos los dispositivos, también en este?' : '¿Cerrar sesión en este dispositivo?') + lost)) return;
+    try {
+      const r = await fetch('/api/auth/logout', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({all})});
+      if (!r.ok) throw new Error();
+    } catch (e) { toast('Sin conexión: la sesión sigue abierta. Prueba otra vez con cobertura.', true); return; }
+    // Nothing stays on this device: neither the offline copy nor what was waiting, refused or timed.
+    try { Object.keys(localStorage).filter((k) => k.startsWith('dpp')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
+    try { if (window.caches) await Promise.all((await caches.keys()).filter((k) => k.startsWith('dpp-')).map((k) => caches.delete(k))); } catch (e) { /* no Cache Storage */ }
+    location.reload();
+  };
+
   function addLogout() {
     const actions = document.querySelector('.top-actions');
     if (!actions || document.getElementById('btnLogout')) return;
     const btn = document.createElement('button');
     btn.id = 'btnLogout'; btn.className = 'ghost'; btn.type = 'button'; btn.textContent = 'Salir';
     btn.title = 'Cerrar sesión en este dispositivo';
-    btn.onclick = async () => {
-      const pending = readQueue().length;
-      if (!confirm(pending ? `Hay ${pending} registro${pending > 1 ? 's' : ''} sin enviar y se perderán si cierras sesión. ¿Cerrar sesión de todos modos?` : '¿Cerrar sesión en este dispositivo?')) return;
-      try { localStorage.removeItem(QUEUE_KEY); } catch (e) { /* storage blocked */ }
-      try {
-        // Drop the offline copy of the data on this device too.
-        if (window.caches) await Promise.all((await caches.keys()).filter((k) => k.startsWith('dpp-')).map((k) => caches.delete(k)));
-        await fetch('/api/auth/logout', {method: 'POST', credentials: 'same-origin'});
-      } finally { location.reload(); }
-    };
+    btn.onclick = () => dppLogout(false);
     actions.appendChild(btn);
   }
 

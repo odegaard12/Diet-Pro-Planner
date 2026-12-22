@@ -14,6 +14,14 @@ STRAVA_REDIRECT_URI=http://TU_HOST:8099/api/strava/callback
 
 Los tokens se guardan en `data/strava_tokens.json` y no se suben al repositorio.
 
+Qué se guarda de cada entreno: título, deporte, fecha, minutos, distancia y kcal. El recorrido, el punto de salida y el
+pulso no se guardan. La respuesta de Strava se conserva 7 días como mucho en `data/strava_activity_cache.json`.
+
+«Desconectar» retira el permiso en Strava, borra los tokens y esa caché, y pregunta si quieres borrar también los
+entrenos importados. Las [normas de la API de Strava](https://www.strava.com/legal/api_policy) (junio de 2026) limitan a
+7 días la conservación de sus datos y piden borrarlos al desconectar: los entrenos importados se quedan en tu servidor
+hasta que tú los borres, así que esa decisión es tuya. Los que apuntas a mano no dependen de Strava.
+
 ## Zepp / Amazfit
 
 La ruta práctica es sincronizar Zepp con Strava y que Diet Pro Planner importe desde Strava. No se guarda ninguna credencial de Zepp en esta app.

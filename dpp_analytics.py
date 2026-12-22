@@ -309,7 +309,7 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
     if s["streak_days"] >= 3:
         out.append({"tone": "good", "title": f"Racha de {s['streak_days']} días", "text": "Días seguidos registrando comida. La constancia es lo que hace fiables los datos."})
     elif s["logging_pct"] is not None and s["logging_pct"] < 60:
-        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']}% de días completos: las tendencias pierden precisión."})
+        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']} % de días completos: las tendencias pierden precisión."})
     return out
 
 

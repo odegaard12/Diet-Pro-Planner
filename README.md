@@ -38,7 +38,7 @@ to eat next. Everything lives on your own server.
 | **Current version** | v0.9.6 (see [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
 | **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
-| **Quality** | 203 Python tests, 22 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Quality** | 207 Python tests, 22 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
 | **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
 | **Data** | Stays on your server; nothing leaves unless you switch an integration on |
 
@@ -112,9 +112,17 @@ More: session lifetimes, request limits and Docker hardening in [`docs/security.
 
 - Food logs, weights, body composition, Strava tokens, photos and backups stay in `data/` on your server and are
   never committed (a CI guard blocks private files, private IPs, home paths and activity ids).
-- Integrations are opt-in: Open Food Facts receives only a barcode or search text; AI only gets the minimal context.
+- One cookie only, the login session. It is strictly necessary, so there is no consent banner. No ads, analytics,
+  external fonts or trackers.
+- Integrations are opt-in: Open Food Facts receives only a barcode or search text; AI only gets the minimal context
+  (never notes or Strava data); Strava answers with your workouts, and only title, sport, time, distance and kcal are
+  kept, never the route or the start point. Disconnecting revokes the permission at Strava and deletes the tokens, and
+  you choose whether the imported workouts go too. See [`INTEGRACIONES.md`](INTEGRACIONES.md).
+- Export everything from Ajustes (`.db`, CSV, JSON). To erase everything, stop the app and delete `data/`.
+- These are health data. Using the app for yourself at home is a personal activity; if you host it for other people,
+  you answer for their data (in the EU, as controller under the GDPR).
 - The installed web app keeps a read-only copy of the last data on your phone for offline use, plus the meals, weights
-  and workouts waiting to be sent (each with a `client_id`, so a retry never creates a duplicate). Signing out clears both.
+  and workouts waiting to be sent (each with a `client_id`, so a retry never creates a duplicate). Signing out clears both; "Cerrar sesión en todos los dispositivos" (Ajustes → Privacidad) also closes the other sessions.
 - Nothing here is medical advice; bioimpedance values are trends, not daily truth.
 
 ## Security

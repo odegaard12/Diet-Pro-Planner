@@ -145,6 +145,19 @@ class SessionLifecycleTests(_Base):
         replay.set_cookie("dpp_session", stolen)
         self.assertEqual(replay.get("/api/state").status_code, 401, "a copied cookie must die with logout")
 
+    def test_logout_everywhere_closes_the_other_sessions_and_needs_one(self) -> None:
+        self.login_token()
+        other = self.app.test_client()
+        other.set_cookie("dpp_session", self.cookie())
+        stranger = self.app.test_client()
+        stranger.post("/api/auth/logout", json={"all": True}, headers=ORIGIN)
+        self.assertEqual(other.get("/api/state").status_code, 200, "without a session nobody can close the others")
+        first = self.cookie()
+        self.login_token()
+        self.assertNotEqual(first, self.cookie())
+        self.client.post("/api/auth/logout", json={"all": True}, headers=ORIGIN)
+        self.assertEqual(other.get("/api/state").status_code, 401)
+
     def test_login_rotates_the_session_id(self) -> None:
         self.login_token()
         first = self.cookie()

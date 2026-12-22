@@ -142,7 +142,7 @@ function renderNav() {
   }
   const tabs = $('#sectionTabs');
   if (tabs) {
-    const actions = cur.id === 'ajustes' ? '<span class="tab-actions"><button type="button" onclick="openHelpModal()">Ayuda</button><a href="/api/backup/download">Exportar datos</a><button type="button" onclick="document.getElementById(\'btnLogout\')?.click()">Salir</button></span>' : '';
+    const actions = cur.id === 'ajustes' ? '<span class="tab-actions"><button type="button" onclick="openHelpModal()">Ayuda</button><button type="button" onclick="openPrivacy()">Privacidad</button><a href="/api/backup/download">Exportar</a><button type="button" onclick="document.getElementById(\'btnLogout\')?.click()">Salir</button></span>' : '';
     tabs.innerHTML = cur.tabs.length > 1 || actions ? `<div class="tabs" role="tablist">${cur.tabs.length > 1 ? cur.tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === page}" class="${id === page ? 'is-active' : ''}" onclick="go('${id}')">${esc(label)}</button>`).join('') : ''}${actions}</div>` : '';
     const row = tabs.querySelector('.tabs'), on = tabs.querySelector('.is-active');
     if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; // keep the open tab in view on phones
@@ -237,7 +237,7 @@ function renderSuggestions() {
     const starts = terms.length && normText(f.name).startsWith(terms[0]) ? 2 : 0;
     return {f, score: starts + (terms.length && Number(f.purchased) ? 1 : 0)};
   }).filter(Boolean).sort((a, b) => b.score - a.score || (uses.get(b.f.name) || 0) - (uses.get(a.f.name) || 0) || a.f.name.localeCompare(b.f.name, 'es')).slice(0, terms.length ? 12 : 6);
-  box.innerHTML = (terms.length ? '' : '<small class="muted">Frecuentes · escribe para buscar en todo el catálogo</small>') + (scored.length ? scored.map(({f}) => `<button type="button" onclick="addFood(${Number(f.id)})"><b>${esc(f.name)}</b><br><small class="muted">${fmt(f.kcal)} kcal · ${fmt(f.protein)} g prot /100 g · ración ${fmt(f.typical_g)} g${f.brand ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></button>`).join('')
+  box.innerHTML = (terms.length ? '' : '<small class="muted">Frecuentes · escribe para buscar en todo el catálogo</small>') + (scored.length ? scored.map(({f}) => `<button type="button" onclick="addFood(${Number(f.id)})"><b>${esc(f.name)}</b><br><small class="muted">${fmt(f.kcal)} kcal · ${fmt(f.protein)} g prot/100 g · ración ${fmt(f.typical_g)} g${f.brand ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></button>`).join('')
     : `<div class="empty">Sin resultados. Créalo en <a href="#" onclick="go('foods');return false">Alimentos</a> (OCR, código de barras o manual).</div>`);
 }
 function loadTemplateToMeal(id) {
@@ -345,7 +345,7 @@ function renderFoodList() {
   const q = normText($('#foodFilter')?.value);
   const uses = foodUses();
   const foods = state.foods.filter((f) => foodKindOf(f) && normText(`${f.name} ${f.brand} ${f.barcode || ''}`).includes(q)).sort((a, b) => (uses.get(b.name) || 0) - (uses.get(a.name) || 0));
-  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : '<span class="thumb thumb-none" aria-hidden="true"></span>'}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)} g`, foodOrigin(f)].filter(Boolean).join(' · ')}</small></div><span class="food-kcal">${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)} g<small>prot</small></span><button class="icon-btn" type="button" aria-label="Borrar ${esc(f.name)}" onclick="event.stopPropagation();deleteFood(${Number(f.id)})">×</button></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
+  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : '<span class="thumb thumb-none" aria-hidden="true"></span>'}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[f.brand === 'Genérico (aprox.)' ? 'Genérico' : esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)} g`, f.brand === 'Genérico (aprox.)' ? '' : foodOrigin(f)].filter(Boolean).join(' · ')}</small></div><span class="food-kcal">${f.brand === 'Genérico (aprox.)' ? '≈ ' : ''}${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)} g<small>prot</small></span><button class="icon-btn" type="button" aria-label="Borrar ${esc(f.name)}" onclick="event.stopPropagation();deleteFood(${Number(f.id)})">×</button></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
 }
 function fillFoodForm(food) {
   const set = (id, val) => { const el = $(id); if (el && val !== undefined && val !== null) el.value = String(val); };
@@ -469,7 +469,17 @@ function ui5ApplyShell() {
   const e = document.querySelector('.brand p'); if (e && window.DPP_VERSION) e.textContent = `En tu servidor · ${window.DPP_VERSION}`;
 }
 function openHelpModal() {
-  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Privacidad</dt><dd>Todo se guarda en tu servidor. La IA y Open Food Facts son opcionales.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
+  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
+}
+function openPrivacy() {
+  dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>
+    <dt>En este dispositivo</dt><dd>Una copia de los últimos datos, para abrir sin cobertura, y lo que falte por enviar. Al salir se borra.</dd>
+    <dt>Cookies</dt><dd>Solo una, la de tu sesión. Es imprescindible para entrar, por eso no hay aviso de cookies. Sin publicidad ni estadísticas de uso.</dd>
+    <dt>Qué sale de tu servidor</dt><dd>Nada, salvo lo que uses: Open Food Facts recibe el código o el texto que buscas; Strava, las peticiones de tus entrenos si lo conectas; la IA, si pones tu clave, los alimentos y objetivos del día o la foto de la etiqueta, nunca tus notas ni lo de Strava. «Ver en YouTube» abre su web.</dd>
+    <dt>Llevarte o borrar tus datos</dt><dd>En Ajustes puedes descargarlo todo (.db, CSV o JSON). Cada registro se borra con su ×; para borrarlo todo, para la app y elimina la carpeta <code>data</code>.</dd>
+    <dt>Si la usa más gente</dt><dd>Quien tiene el servidor responde de esos datos ante los demás.</dd>
+    <dt>Salud</dt><dd>Son cálculos orientativos. No es un producto sanitario ni consejo médico.</dd></dl>
+    <button type="button" class="btn secondary" onclick="dppLogout(true)">Cerrar sesión en todos los dispositivos</button>`);
 }
 
 $('#btnRefresh').onclick = () => load().then(() => toast('Datos actualizados')).catch((e) => toast(e.message));

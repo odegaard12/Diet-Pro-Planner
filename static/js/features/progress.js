@@ -27,7 +27,7 @@
       ${tile('Ritmo real', rate === null ? '—' : `${signed(rate)} kg/sem`, 'últimas 4 semanas', rateTone)}
       ${tile('Llegas al objetivo', s.eta ? longDate(s.eta) : '—', s.eta ? 'a ritmo actual' : 'sin ritmo de bajada suficiente')}
       ${tile('Gasto real', t.tdee ? `${nf(t.tdee, 0)} kcal` : 'calculando', t.tdee ? `confianza ${t.confidence}` : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
-      ${tile('Racha registro', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct}% días completos`, s.streak_days >= 7 ? 'good' : '')}
+      ${tile('Racha registro', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct} % días completos`, s.streak_days >= 7 ? 'good' : '')}
     </section>`;
   }
 
@@ -84,9 +84,9 @@
     if (d.macro_split) {
       const m = d.macro_split;
       charts.stackBar('#pgMacros', [
-        {label: 'Proteína', value: m.protein_pct, color: C().s1, display: `${nf(m.protein_g, 0)} g · ${m.protein_pct}%`},
-        {label: 'Hidratos', value: m.carbs_pct, color: C().s2, display: `${nf(m.carbs_g, 0)} g · ${m.carbs_pct}%`},
-        {label: 'Grasa', value: m.fat_pct, color: C().s3, display: `${nf(m.fat_g, 0)} g · ${m.fat_pct}%`},
+        {label: 'Proteína', value: m.protein_pct, color: C().s1, display: `${nf(m.protein_g, 0)} g · ${m.protein_pct} %`},
+        {label: 'Hidratos', value: m.carbs_pct, color: C().s2, display: `${nf(m.carbs_g, 0)} g · ${m.carbs_pct} %`},
+        {label: 'Grasa', value: m.fat_pct, color: C().s3, display: `${nf(m.fat_g, 0)} g · ${m.fat_pct} %`},
       ]);
     }
   }
@@ -97,7 +97,7 @@
     const hasWeights = d.series.some((x) => x.weight !== null);
     const hasDays = s.complete_days > 0;
     const nutrition = hasDays ? `
-        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)} kcal en días completos · dentro de ±10%: ${s.kcal_in_range_days}/${s.complete_days}</p></header><div id="pgEnergy"></div></article>
+        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)} kcal en días completos · dentro de ±10 %: ${s.kcal_in_range_days}/${s.complete_days}</p></header><div id="pgEnergy"></div></article>
         <article class="card pg-card"><header><h3>Proteína diaria</h3><p class="muted">Media ${nf(s.avg_protein, 0)} g · en objetivo ${s.protein_hit_days}/${s.complete_days} días</p></header><div id="pgProtein"></div></article>
         <article class="card pg-card"><header><h3>Reparto de macros</h3><p class="muted">Media de días completos (% de kcal)</p></header><div id="pgMacros"></div></article>
         <article class="card pg-card"><header><h3>Lo que más calorías aporta</h3></header>${foodsTable(d.top_foods_kcal, 'kcal', 'kcal')}</article>

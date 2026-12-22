@@ -185,11 +185,19 @@
     }
   };
 
-  window.disconnectStravaWeb = async function () {
-    if (!confirm('¿Desconectar Strava? Las credenciales se conservarán y se hará copia del token.')) return;
+  window.disconnectStravaWeb = function () {
+    const n = state.workouts.filter((w) => w.source === 'strava').length;
+    dppSheet('Desconectar Strava', `<p>Se retira el permiso en Strava y se borran de tu servidor las claves de acceso y los datos temporales.</p>
+      ${n ? `<p class="muted">Entrenos traídos de Strava: ${fmt(n)}. Sus normas piden borrarlos al desconectar. Si los borras, cambian las calorías de esos días y no se puede deshacer.</p>` : ''}
+      <div class="btn-row"><button class="btn" type="button" onclick="dppStravaOff(this, false)">Desconectar${n ? ' y conservarlos' : ''}</button>${n ? '<button class="btn danger" type="button" onclick="dppStravaOff(this, true)">Desconectar y borrarlos</button>' : ''}</div>`);
+  };
+  window.dppStravaOff = async function (button, deleteWorkouts) {
+    button.disabled = true;
     try {
-      const result = await api('/api/integrations/strava/disconnect', {method: 'POST', body: '{}'});
-      toast(result.message || 'Strava desconectado');
+      const result = await api('/api/integrations/strava/disconnect', {method: 'POST', body: JSON.stringify({delete_workouts: deleteWorkouts})});
+      dppCloseSheet();
+      toast(result.message || 'Strava desconectado', !result.revoked);
+      if (result.deleted) await load();
       await loadStravaV018();
     } catch (error) {
       toast('Strava: ' + error.message);

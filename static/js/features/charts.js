@@ -165,7 +165,7 @@
       const pct = Math.max(0, s.value) / total * 100;
       const seg = document.createElement('div'); seg.className = 'dpp-stack-seg'; seg.style.width = `${pct}%`; seg.style.background = s.color;
       seg.title = `${s.label}: ${s.display}`;
-      if (pct >= 14) { const t = document.createElement('span'); t.textContent = `${Math.round(pct)}%`; seg.appendChild(t); }
+      if (pct >= 14) { const t = document.createElement('span'); t.textContent = `${Math.round(pct)} %`; seg.appendChild(t); }
       bar.appendChild(seg);
       const item = document.createElement('span'); const key = document.createElement('i'); key.className = 'bar'; key.style.background = s.color;
       item.appendChild(key); item.appendChild(document.createTextNode(`${s.label} · ${s.display}`)); legend.appendChild(item);

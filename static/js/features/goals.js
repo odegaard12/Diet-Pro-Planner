@@ -50,7 +50,7 @@
 
   function view(data, ai, backups) {
     const p = data.profile;
-    return `<p class="muted page-hint">Coach, Progreso e IA usan estos valores. Nada sale de tu servidor.</p>
+    return `<p class="muted page-hint">Coach y Progreso usan estos valores. Se guardan en tu servidor.</p>
       <article class="card goals-card">${computedPanel(data)}</article>
       <article class="card goals-card"><h3>Perfil y metas</h3>
         <div class="row">

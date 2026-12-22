@@ -41,6 +41,12 @@ def find_workout_by_strava_id(db, activity_id: str, indexed: bool):
     return None
 
 
+# Strava's API policy (6.2) allows a cache of 7 days at most.
+CACHE_DAYS = 7
+CACHE_FIELDS = ("id", "name", "type", "sport_type", "start_date", "start_date_local", "moving_time", "elapsed_time",
+                "distance", "calories", "_cached_at")
+
+
 class StravaRateLimitError(RuntimeError):
     pass
 
@@ -168,19 +174,17 @@ def register_strava_v018(app, legacy) -> None:
         response.raise_for_status()
         return response
 
-    def read_cache() -> dict[str, Any]:
-        value = read_json(cache_file, {})
-        return value if isinstance(value, dict) else {}
+    def trim(value: Any) -> dict[str, Any]:
+        """Fresh entries only, and only the fields the app uses: never the route, the start point or the heart rate."""
+        limit = (datetime.now() - timedelta(days=CACHE_DAYS)).isoformat()
+        return {
+            key: {field: item[field] for field in CACHE_FIELDS if field in item}
+            for key, item in (value.items() if isinstance(value, dict) else ())
+            if isinstance(item, dict) and str(item.get("_cached_at") or "") > limit
+        }
 
-    def write_cache(value: dict[str, Any]) -> None:
-        if len(value) > 1000:
-            keys = sorted(
-                value,
-                key=lambda key: str((value.get(key) or {}).get("_cached_at") or ""),
-                reverse=True,
-            )[:750]
-            value = {key: value[key] for key in keys}
-        write_private_json(cache_file, value)
+    if cache_file.exists():
+        write_private_json(cache_file, trim(read_json(cache_file, {})))  # older versions kept whole activities for ever
 
     def read_ignored_ids() -> set[str]:
         value = read_json(ignored_ids_file, [])
@@ -193,7 +197,7 @@ def register_strava_v018(app, legacy) -> None:
     def fetch_detail(access_token: str, activity_id: str) -> dict[str, Any] | None:
         if not activity_id:
             return None
-        cache = read_cache()
+        cache = trim(read_json(cache_file, {}))
         cached = cache.get(str(activity_id))
         if isinstance(cached, dict):
             return dict(cached)
@@ -207,7 +211,7 @@ def register_strava_v018(app, legacy) -> None:
             return None
         value["_cached_at"] = datetime.now().isoformat(timespec="seconds")
         cache[str(activity_id)] = value
-        write_cache(cache)
+        write_private_json(cache_file, trim(cache))
         return dict(value)
 
     def list_activities(access_token: str, after_date: str, before_date: str) -> list[dict[str, Any]]:
@@ -354,17 +358,29 @@ def register_strava_v018(app, legacy) -> None:
     def strava_v018_disconnect():
         if not local_only():
             return jsonify({"error": "Acción disponible solo desde la red local"}), 403
-        if token_file.exists():
-            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            backup = token_file.with_name(f"{token_file.name}.bak-{stamp}")
-            backup.write_bytes(token_file.read_bytes())
+        tokens = legacy.read_strava_tokens() or {}
+        token = tokens.get("refresh_token") or tokens.get("access_token")
+        revoked = not token
+        if token:
+            cfg = effective_config()
             try:
-                backup.chmod(0o600)
-            except Exception:
+                revoked = requests.post("https://www.strava.com/oauth/revoke", data={"token": token},
+                                        auth=(cfg["client_id"], cfg["client_secret"]), timeout=20).ok
+            except requests.RequestException:
                 pass
-            token_file.unlink()
-        state_file.unlink(missing_ok=True)
-        return jsonify({"ok": True, "message": "Strava desconectado; credenciales conservadas"})
+        # Nothing that still opens the account may stay behind (older versions kept copies of the token).
+        for path in (token_file, state_file, cache_file, *token_file.parent.glob(f"{token_file.name}.bak-*")):
+            path.unlink(missing_ok=True)
+        body = request.get_json(silent=True)
+        deleted = 0
+        if isinstance(body, dict) and body.get("delete_workouts") is True:
+            with legacy.con() as db:
+                own = "source='strava' OR " if has_external_id(db) else ""
+                deleted = db.execute(f"DELETE FROM workouts WHERE {own}notes LIKE 'Strava · %· id=%'").rowcount
+        message = "Strava desconectado" + (f" y {deleted} entrenos borrados" if deleted else "")
+        if not revoked:
+            message += ". Strava no respondió: quita el permiso en strava.com → Ajustes → Mis aplicaciones"
+        return jsonify({"ok": True, "revoked": revoked, "deleted": deleted, "message": message})
 
     @app.get("/api/integrations/strava/diagnostics")
     def strava_v018_diagnostics():
