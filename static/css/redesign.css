@@ -76,8 +76,8 @@ input, select, textarea { font-size: 16px; }
 }
 
 /* ---------- blocks and rows: hairlines, no boxes ---------- */
-.kpi, .compact-card, .lookup-box, .pg-tile, .pg-insight, .pg-details, .pantry-hero, .pantry-stat { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
-.food-row, .lookup-item, .strava-activity-row, .pantry-item-card, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.kpi, .compact-card, .lookup-box, .pg-tile, .pg-insight, .pg-details { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.food-row, .lookup-item, .strava-activity-row, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
 .food-row, .tpl-row, .lookup-item { padding-top: 12px; padding-bottom: 12px; }
 .food-row small, .tpl-row small, .lookup-item small { font-size: 15px; }
 

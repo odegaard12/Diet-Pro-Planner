@@ -168,67 +168,20 @@
 .strava-state.new { background: color-mix(in srgb, var(--strava) 14%, var(--surface)); color: var(--strava); }
 .strava-imported-details { margin-top: 12px; border-top: 1px solid var(--border); }
 .strava-imported-details > summary { display: flex; justify-content: space-between; padding: 12px 2px 6px; cursor: pointer; color: var(--text-2); font-weight: 650; list-style: none; }
-.strava-empty-state, .pantry-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-column: 1 / -1; min-height: 120px; padding: 20px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text-2); text-align: center; }
+.strava-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-column: 1 / -1; min-height: 120px; padding: 20px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text-2); text-align: center; }
 .strava-empty-state.success b { color: var(--good); }
 .strava-empty-state.error b { color: var(--bad); }
 .strava-secret-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 
 /* ---------- Despensa ---------- */
-.pantry-hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: var(--gap); padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.pantry-hero h2 { margin: 4px 0 6px; font-size: 22px; }
-.pantry-hero p { color: var(--text-2); max-width: 760px; }
-.pantry-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); }
-.pantry-stats { display: grid; grid-template-columns: repeat(4, minmax(80px, 1fr)); gap: 8px; }
-.pantry-stat { display: grid; justify-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
-.pantry-stat b { font-size: 20px; color: var(--tone, var(--text)); }
-.pantry-stat small { color: var(--text-3); font-size: 11px; font-weight: 650; text-transform: uppercase; white-space: nowrap; }
-.pantry-quick-card { margin-bottom: 14px; }
-.pantry-quick-card > header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.pantry-quick-card p, .pantry-quick-card > header small { color: var(--text-2); font-size: 13px; }
-.pantry-quick-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.pantry-quick-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.pantry-quick-chip span { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--surface-3); font-size: 12px; }
-.pantry-quick-chip.active { border-color: var(--good); background: var(--good-soft); color: var(--good); }
-.pantry-quick-chip.active span { background: var(--good); color: var(--surface); }
-.pantry-add-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, .45fr) auto; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-.pantry-toolbar { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(0, 1.6fr) auto; align-items: center; gap: 12px; margin: 14px 0; }
-.pantry-search { display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); }
-.pantry-search input { border: 0; padding-left: 0; box-shadow: none; }
-.pantry-filters { display: flex; overflow-x: auto; border-bottom: 1px solid var(--border); }
-.pantry-filters button { padding: 7px 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-2); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
-.pantry-filters button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
-.pantry-items-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 24px; }
-.pantry-item-card { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
-.pantry-item-card.available { box-shadow: inset 3px 0 0 var(--good); }
-.pantry-item-card.out { background: var(--surface-2); opacity: .85; }
-.pantry-item-card > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-bottom: 12px; }
-.pantry-availability input { position: absolute; opacity: 0; pointer-events: none; }
-.pantry-availability span { display: block; position: relative; width: 36px; height: 21px; border-radius: 999px; background: var(--border-strong); cursor: pointer; transition: background .18s; }
-.pantry-availability span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .18s; }
-.pantry-availability input:checked + span { background: var(--good); }
-.pantry-availability input:checked + span::after { transform: translateX(15px); }
-.pantry-item-name { display: grid; min-width: 0; }
-.pantry-item-name input { min-height: 0; padding: 0; border: 0; background: transparent; font-weight: 700; box-shadow: none; }
-.pantry-item-name small { color: var(--text-3); font-size: 11.5px; }
-.pantry-remove { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: var(--surface-3); color: var(--text-2); cursor: pointer; }
-.pantry-remove:hover { background: var(--bad-soft); color: var(--bad); }
-.pantry-item-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.pantry-item-fields label, .pantry-notes { display: grid; gap: 4px; }
-.pantry-item-fields span, .pantry-notes span { font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; }
-.pantry-item-fields select, .pantry-notes input { min-height: 34px; padding: 5px 8px; font-size: 13px; }
-.pantry-notes { margin-top: 8px; }
-.pantry-mobile-save { display: none; }
 
 /* ---------- Responsive pages ---------- */
 @media (max-width: 1200px) {
   .home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tiles, .goals-computed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pantry-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .home-two, .dpp-coach-visual { grid-template-columns: 1fr; }
-  .pantry-toolbar { grid-template-columns: 1fr auto; }
-  .pantry-filters { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 760px) {
   .home-kpis { gap: 8px; }
@@ -240,10 +193,8 @@
   .pg-range { width: 100%; }
   .pg-card .pg-table th:nth-child(n+6), .pg-card .pg-table td:nth-child(n+6) { display: none; }
   .pg-range button { flex: 1; }
-  .pg-grid, .goals-two, .ai-grid, .pantry-items-grid { grid-template-columns: 1fr; }
-  .lookup-row, .pantry-add-row, .pantry-toolbar { grid-template-columns: 1fr; }
-  .pantry-hero { flex-direction: column; align-items: stretch; }
-  .pantry-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-grid, .goals-two, .ai-grid { grid-template-columns: 1fr; }
+  .lookup-row { grid-template-columns: 1fr; }
   .strava-activity-row { grid-template-columns: 72px minmax(0, 1fr) 80px; }
   .strava-activity-state { grid-column: 1 / -1; justify-content: flex-start; }
   .dpp-coach-main { padding: 14px; }

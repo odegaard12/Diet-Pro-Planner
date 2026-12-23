@@ -387,7 +387,7 @@ function linkFieldLabels() {
     l.htmlFor = c.id;
   });
   // Controls without a visible label still get an accessible name.
-  const named = {tplSelect: 'Plantilla', fPhoto: 'Foto de la etiqueta', pantryNewCategory: 'Categoría', planRaw: 'JSON del plan'};
+  const named = {tplSelect: 'Plantilla', fPhoto: 'Foto de la etiqueta', planRaw: 'JSON del plan'};
   document.querySelectorAll('#view input:not([type=hidden]), #view select, #view textarea').forEach((c) => {
     if (c.labels?.length || c.getAttribute('aria-label')) return;
     const name = c.dataset.food ? `Gramos de ${c.dataset.food}` : c.dataset.planField === 'day' ? 'Nombre del día' : c.dataset.planField === 'status' ? 'Estado del día' : (named[c.id] || c.placeholder || '');
