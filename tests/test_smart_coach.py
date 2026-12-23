@@ -38,6 +38,12 @@ class CoachTests(unittest.TestCase):
         self.assertNotIn("plátano", coach["next_meal"]["why"])
         self.assertIn("solo está el desayuno", coach["flags"])
 
+    def test_only_dry_carbs_are_weighed_dry(self) -> None:
+        import dpp_smart_coach as smart
+        for name, dry in (("Arroz blanco (crudo)", True), ("Pasta seca", True), ("Garbanzos cocidos", False), ("Patata", False), ("Pan integral", False)):
+            for active in (True, False):
+                self.assertEqual("en seco" in smart.carb_portion(name, active), dry, name)
+
 
 if __name__ == "__main__":
     unittest.main()

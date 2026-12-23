@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.11.2
+
+**Fixed**
+- The Coach asked for cooked chickpeas, potatoes or bread "en seco". Each food now has its portion the way it is weighed.
+- The minus sign was written in two ways. Numbers no longer separate from their unit at the end of a line.
+
+**Improved**
+- On the phone, the meals of "Tu día" have more room for their name.
+- The calories in the food list line up in a column on wide screens, and the recipe filters fit in one row.
+- "Ajustes" and "Progreso" use the same plain labels as the other screens.
+
 ## v0.11.1
 
 **Added**

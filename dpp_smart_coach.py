@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from datetime import date, timedelta
 from typing import Any, Dict, List, Optional
@@ -255,6 +256,18 @@ def _fetch_metric(cur: sqlite3.Cursor, day: str, metrics: List[str]) -> Optional
 
 
 
+def carb_portion(name: Any, active: bool) -> str:
+    """Portion of a carbohydrate the way that food is weighed: only pasta, rice and the like are weighed dry."""
+    text = _norm_text(name)
+    if re.search(r"\b(patatas?|boniatos?)\b", text):
+        return "200-250 g" if active else "150-200 g"
+    if re.search(r"\b(pan|tostadas?|tortillas?)\b", text):
+        return "70-90 g" if active else "50-70 g"
+    if re.search(r"\b(cocid[oa]s?|hech[oa]s?|bote)\b", text):
+        return "150-180 g" if active else "120-150 g"
+    return "50-60 g en seco" if active else "40-50 g en seco"
+
+
 def _norm_text(value: Any) -> str:
     s = str(value or "").lower()
     repl = {
@@ -435,7 +448,7 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
 
     protein_amount = "220-250 g" if _norm_text(protein_name).find("pollo") >= 0 else "1 ración alta"
     vegetable_amount = "250-300 g"
-    carb_amount = "50-60 g en seco" if training_type in ["padel", "entreno_fuerte", "carrera", "bici"] or breakfast_only else "40-50 g en seco"
+    carb_amount = carb_portion(carb_name, training_type in ["padel", "entreno_fuerte", "carrera", "bici"] or breakfast_only)
 
     primary = f"{protein_name} {protein_amount} + {vegetable_name} {vegetable_amount} + {carb_name} {carb_amount}."
 

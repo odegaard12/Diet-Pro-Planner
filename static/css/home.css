@@ -69,10 +69,10 @@
 .tl-card.sport strong { color: var(--primary); }
 .tl-card.empty-card { display: block; font-size: 14px; color: var(--text-2); }
 .tl-card.coach-card { display: block; margin-bottom: 0; border-style: dashed; border-color: #4a2c12; background: #15110d; }
-.coach-kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--primary); }
+.coach-kicker { font-size: 11px; font-weight: 700; color: var(--primary); }
 .coach-card .dpp-coach-visual { grid-template-columns: 1fr; gap: 10px; }
 .coach-card .dpp-coach-main { padding: 0; background: transparent; }
-.coach-card .dpp-coach-label { font-size: 11px; letter-spacing: .08em; color: var(--primary); }
+.coach-card .dpp-coach-label { font-size: 11px; color: var(--primary); }
 .coach-card .dpp-coach-decision { font-size: 16px; }
 @media (min-width: 900px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }

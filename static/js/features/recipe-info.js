@@ -50,11 +50,11 @@
   function healthy(t, cat) {
     const r = ['merienda', 'postre'].includes(cat) ? RULES.light : RULES.main;
     const fails = [];
-    if (t.kcal > r.kcal) fails.push(`${Math.round(t.kcal)} kcal (máx. ${r.kcal})`);
-    if (t.protein < r.protein) fails.push(`${d1(t.protein)} g de proteína (mín. ${r.protein})`);
-    if (t.sugar > r.sugar) fails.push(`${d1(t.sugar)} g de azúcar total (máx. ${r.sugar})`);
-    if (t.salt > r.salt) fails.push(`${d1(t.salt)} g de sal (máx. ${String(r.salt).replace('.', ',')})`);
-    if (t.oil > r.oil) fails.push(`${d1(t.oil)} g de aceite (máx. ${r.oil})`);
+    if (t.kcal > r.kcal) fails.push(`${Math.round(t.kcal)}\u00a0kcal (máx. ${r.kcal})`);
+    if (t.protein < r.protein) fails.push(`${d1(t.protein)}\u00a0g de proteína (mín. ${r.protein})`);
+    if (t.sugar > r.sugar) fails.push(`${d1(t.sugar)}\u00a0g de azúcar total (máx. ${r.sugar})`);
+    if (t.salt > r.salt) fails.push(`${d1(t.salt)}\u00a0g de sal (máx. ${String(r.salt).replace('.', ',')})`);
+    if (t.oil > r.oil) fails.push(`${d1(t.oil)}\u00a0g de aceite (máx. ${r.oil})`);
     return {ok: fails.length === 0, fails};
   }
 
@@ -76,10 +76,10 @@
   /* One line under the name: time · difficulty · at home. */
   window.dppRecipeLine = function (i) {
     const bits = [];
-    if (i.mins) bits.push(`${i.mins} min`);
+    if (i.mins) bits.push(`${i.mins}\u00a0min`);
     if (i.diff) bits.push(i.diff);
     if (i.total) bits.push(i.missing.length ? `faltan ${i.missing.length} de ${i.total}` : 'todo en casa');
-    return bits.join(' · ');
+    return bits.join('\u00a0· ');
   };
 
   /* Panel inside the opened recipe: verdict, rules failed and what is missing. */
