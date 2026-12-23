@@ -13,6 +13,8 @@
     return d ? reply(d) : reply({error: url.startsWith('/api/foods/') ? 'La búsqueda en internet no funciona en la demostración.' : 'La demostración no tiene datos de esas fechas.'}, 404);
   };
   addEventListener('click', (e) => { if (e.target.closest?.('a[href^="/api/"]')) { e.preventDefault(); toast(NO); } }, true);
+  // inside the presentation page the text next to it already says what this is, and the first picture has no notice
+  if (self !== top) document.documentElement.classList.add('embed');
   addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('afterbegin',
-    '<style>#btnLogout{display:none}.demo-note{margin:0;padding:8px 14px;text-align:center;font-size:14px;color:var(--text-2);border-bottom:1px solid var(--border)}.demo-note a{color:var(--primary)}</style><p class="demo-note">Demo con datos inventados · <a href="https://github.com/odegaard12/Diet-Pro-Planner">Ver en GitHub</a></p>'));
+    '<style>#btnLogout,.embed .demo-note{display:none}.demo-note{margin:0;padding:8px 14px;text-align:center;font-size:14px;color:var(--text-2);border-bottom:1px solid var(--border)}.demo-note a{color:var(--primary)}</style><p class="demo-note">Demo con datos inventados · <a href="https://github.com/odegaard12/Diet-Pro-Planner">Ver en GitHub</a></p>'));
 }
