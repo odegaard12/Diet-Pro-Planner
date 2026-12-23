@@ -99,22 +99,25 @@
           : 'Sin configurar';
       const connectionDetail = status.connected
         ? 'Los entrenos entran solos en tu historial.'
-        : status.configured ? 'Falta dar permiso: pulsa «Conectar».' : 'Rellena «Cuenta y credenciales» para conectarlo.';
+        : status.configured ? 'Falta dar permiso: pulsa «Conectar».' : 'Tus entrenos pueden entrar solos. Se prepara una vez, en tres pasos.';
 
       setStatusPill('#stravaConnectionPill', statusTone(status.configured, status.connected), 'Conexión', connectionLabel);
       setStatusPill('#stravaAutoPill', auto.enabled ? 'ok' : 'neutral', 'Sincronización automática', auto.enabled ? 'Activa' : 'Apagada');
       setText('#stravaConnectionDetail', connectionDetail);
       const main = document.querySelector('#stravaMain');
+      if (main) main.hidden = !status.configured;
       if (main && !status.connected) { main.textContent = 'Conectar'; main.onclick = connectStrava; }
       setText('#stravaLastSync', auto.last_success_at ? when(auto.last_success_at) : 'Nunca');
 
       const idInput = document.querySelector('#stravaClientId');
       const redirectInput = document.querySelector('#stravaRedirectUri');
-      const domain = document.querySelector('#stravaCallbackDomain');
       const storage = document.querySelector('#stravaStorage');
       if (idInput) idInput.value = config.client_id || '';
       if (redirectInput) redirectInput.value = config.redirect_uri || config.suggested_redirect_uri || currentCallback();
-      if (domain) domain.textContent = config.callback_domain || new URL(config.suggested_redirect_uri || currentCallback()).hostname;
+      const domain = config.callback_domain || new URL(config.suggested_redirect_uri || currentCallback()).hostname;
+      document.querySelectorAll('.stravaCallbackDomain').forEach((n) => { n.textContent = domain; });
+      document.querySelectorAll('[data-strava-on]').forEach((n) => { n.hidden = !status.connected; });
+      document.querySelectorAll('[data-strava-off]').forEach((n) => { n.hidden = !!status.connected; });
       if (storage) storage.textContent = config.storage === 'data/integrations.json' ? 'archivo local' : 'archivo .env';
 
       const secretInput = document.querySelector('#stravaClientSecret');
@@ -131,6 +134,7 @@
 
       const settingsPanel = document.querySelector('#stravaSettingsPanel');
       if (settingsPanel && !status.configured) settingsPanel.open = true;
+      if (diagnosticBox) diagnosticBox.hidden = !status.configured;
 
       const result = auto.last_result || {};
       const autoBox = document.querySelector('#stravaAutoStatus');
@@ -313,14 +317,19 @@
 
     document.querySelector('#view').innerHTML = `
       <div class="page-bar"><p><b>Strava</b><br><span id="stravaConnectionDetail">Comprobando…</span></p><button id="stravaMain" class="btn" type="button" onclick="runStravaAutoNow(this)">Sincronizar ahora</button></div>
-      <div class="kv">
+      <ol class="steps" data-strava-off hidden>
+        <li>En <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> crea tu aplicación. En «Authorization Callback Domain» pon <b class="stravaCallbackDomain">—</b>.</li>
+        <li>Copia aquí abajo su Client ID y su Client Secret, y guarda.</li>
+        <li>Pulsa «Conectar» y da permiso.</li>
+      </ol>
+      <div class="kv" data-strava-on hidden>
         <div id="stravaConnectionPill"><span>Conexión</span><b>…</b></div>
         <div id="stravaAutoPill"><span>Sincronización automática</span><b>…</b></div>
         <div><span>Última vez</span><b id="stravaLastSync">…</b></div>
         <div><span>Resultado</span><b id="stravaAutoStatus">…</b></div>
       </div>
 
-      <details class="card"><summary>Sincronización automática</summary>
+      <details class="card" data-strava-on hidden><summary>Sincronización automática</summary>
         <div class="row">
           <div class="field span-12"><label class="check"><input id="stravaAutoEnabled" type="checkbox"> Traer solos los entrenos nuevos</label></div>
           <div class="field span-6"><label>Cada</label><select id="stravaAutoInterval"><option value="30">30 min</option><option value="60">1 hora</option><option value="180" selected>3 horas</option><option value="360">6 horas</option><option value="720">12 horas</option></select></div>
@@ -329,7 +338,7 @@
         <button class="btn" type="button" onclick="saveStravaAutoConfig(this)">Guardar</button>
       </details>
 
-      <details class="card"><summary>Buscar entrenos antiguos</summary>
+      <details class="card" data-strava-on hidden><summary>Buscar entrenos antiguos</summary>
         <div class="row">
           <div class="field span-6"><label>Desde</label><input id="stravaFrom" type="date" value="${from}"></div>
           <div class="field span-6"><label>Hasta</label><input id="stravaTo" type="date" value="${to}"></div>
@@ -346,8 +355,9 @@
           <div class="field span-8"><label>Client Secret</label><div class="strava-secret-row"><input id="stravaClientSecret" type="password" autocomplete="new-password"><button id="stravaSecretToggle" class="btn secondary small" type="button" onclick="toggleStravaSecret()">Mostrar</button></div></div>
           <div class="field span-12"><label>Dirección de vuelta (Callback URL)</label><input id="stravaRedirectUri" autocomplete="off"></div>
         </div>
-        <p class="muted page-hint">En Strava, en «Authorization Callback Domain», pon <b id="stravaCallbackDomain">—</b>. <button class="btn secondary small" type="button" onclick="useCurrentStravaCallback()">Usar la dirección actual</button></p>
-        <div class="btn-row"><button class="btn" type="button" onclick="saveStravaWebConfig(this)">Guardar</button><button class="btn secondary" type="button" onclick="connectStrava()">Conectar o renovar</button><button id="stravaTestButton" class="btn secondary" type="button" onclick="testStravaConnection()">Probar</button><button class="btn danger" type="button" onclick="disconnectStravaWeb()">Desconectar</button></div>
+        <p class="muted page-hint" data-strava-on>En Strava, en «Authorization Callback Domain», pon <b class="stravaCallbackDomain">—</b>.</p>
+        <p class="page-hint"><button class="btn secondary small" type="button" onclick="useCurrentStravaCallback()">Usar la dirección actual</button></p>
+        <div class="btn-row"><button class="btn" type="button" onclick="saveStravaWebConfig(this)">Guardar</button><button class="btn secondary" type="button" data-strava-on onclick="connectStrava()">Renovar el permiso</button><button id="stravaTestButton" class="btn secondary" type="button" data-strava-on onclick="testStravaConnection()">Probar</button><button class="btn danger" type="button" data-strava-on onclick="disconnectStravaWeb()">Desconectar</button></div>
         <div id="stravaDiagnostics" class="kv"></div>
       </details>`;
 

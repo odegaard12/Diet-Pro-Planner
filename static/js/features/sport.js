@@ -48,9 +48,9 @@
       <div class="field span-4"><label>Kcal del reloj</label><input id="sKcal" type="number" min="0" inputmode="decimal" placeholder="se estiman"></div>
       <div class="field span-12"><label>Notas</label><input id="sNotes"></div></div>
       <button class="btn block" type="button" onclick="saveWorkout(this)">Guardar entreno</button>
-      <details class="sheet-more"><summary>Falta un tipo de ejercicio</summary><div class="row">
+      <details class="sheet-more"><summary>¿No está tu ejercicio? Añádelo</summary><div class="row">
         <div class="field span-8"><label>Nombre</label><input id="eName" placeholder="Ej. Caminata suave"></div>
-        <div class="field span-4"><label>Esfuerzo (MET)</label><input id="eMet" type="number" min="1" max="25" value="5" inputmode="decimal"></div></div>
+        <div class="field span-4"><label>Esfuerzo (MET, 1-25)</label><input id="eMet" type="number" min="1" max="25" value="5" inputmode="decimal"></div></div>
         <button class="btn secondary" type="button" onclick="saveExercise(this)">Añadir tipo</button></details>`);
   };
 

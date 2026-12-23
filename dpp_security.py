@@ -524,7 +524,8 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
             credentials: 'same-origin',
             headers: {{'Content-Type': 'application/json'}},
             body: JSON.stringify({{username: value('username'), password: value('password'), token: value('token'), next: value('next') || '/'}})
-          }});
+          }}).catch(() => null);
+          if (!response) {{ error.textContent = 'No hay conexión con tu servidor.'; return; }}
           const payload = await response.json().catch(() => ({{error: 'Error'}}));
           if (!response.ok || !payload.ok) {{
             error.textContent = payload.error || 'No se pudo iniciar sesión';
@@ -551,6 +552,8 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
     /* Same tokens as static/css/base.css (inline: this page's CSP only allows nonce styles). */
     :root {{ color-scheme: dark; --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-2: #8b949e;
       --primary: #fb923c; --primary-ink: #1c1510; --bad: #f87171; --ring: rgba(251, 146, 60, .25); }}
+    :root[data-theme="light"] {{ color-scheme: light; --bg: #ffffff; --surface: #ffffff; --border: #b3bcc7; --text: #14181d; --text-2: #4a5562;
+      --primary: #bf410b; --primary-ink: #ffffff; --bad: #c4292b; --ring: rgba(191, 65, 11, .25); }}
     *, *::before, *::after {{ box-sizing: border-box; }}
     body {{ margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px 16px;
       background: var(--bg); color: var(--text); font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }}
@@ -570,6 +573,10 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
     button {{ margin-top: 8px; border: 0; background: var(--primary); color: var(--primary-ink); font-weight: 700; cursor: pointer; }}
     #error {{ min-height: 1.4em; margin: 4px 0 0; color: var(--bad); font-size: 14px; }}
   </style>
+  <script nonce="{nonce}">
+  /* Same choice as static/js/core/theme.js. */
+  try {{ const t = localStorage.getItem('tema'); if (t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light'; }} catch (e) {{}}
+  </script>
 </head>
 <body>
   <main>
@@ -585,6 +592,7 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
         f"style-src 'nonce-{nonce}'",
         "connect-src 'self'",
         "img-src 'self'",
+        "manifest-src 'self'",
         "base-uri 'none'",
         "form-action 'self'",
         "frame-ancestors 'none'",

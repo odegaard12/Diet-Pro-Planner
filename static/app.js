@@ -273,8 +273,9 @@ function openFoodForm(food) {
   <div class="row">
     <div class="field span-6"><label>Nombre</label><input id="fName" placeholder="Ej. Yogur natural"></div>
     <div class="field span-6"><label>Marca</label><input id="fBrand" placeholder="Eroski, ElPozo..."></div>
-    <div class="field span-3"><label>Kcal por 100 g</label><input id="fKcal" type="number" inputmode="decimal"></div>
-    <div class="field span-3"><label>Proteína por 100 g</label><input id="fProt" type="number" inputmode="decimal"></div>
+    <p class="field span-12 form-part">Por cada 100 g</p>
+    <div class="field span-3"><label>Kcal</label><input id="fKcal" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Proteína</label><input id="fProt" type="number" inputmode="decimal"></div>
     <div class="field span-3"><label>Hidratos</label><input id="fCarbs" type="number" inputmode="decimal"></div>
     <div class="field span-3"><label>Grasa</label><input id="fFat" type="number" inputmode="decimal"></div>
     <div class="field span-3"><label>Azúcar</label><input id="fSugar" type="number" inputmode="decimal"></div>
@@ -360,7 +361,7 @@ function moreButton(key, total) { const shown = listLimit(key); return total > s
 /* Before noon it is the official weigh-in; later in the day, a reference. */
 function weightFields() {
   const last = latestWeight(), official = nowHM() < '12:00';
-  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Tipo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Oficial (mañana)</option><option value="0"${official ? '' : ' selected'}>Referencia</option></select></div></div>
+  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Tipo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Oficial (mañana)</option><option value="0"${official ? '' : ' selected'}>Referencia (otra hora)</option></select></div></div>
       <details class="more-fields"><summary>Fecha, hora y contexto</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Contexto</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
       <button class="btn block" type="button" onclick="saveWeight(this)">Guardar peso</button>`;
 }
@@ -400,7 +401,7 @@ function ui5ApplyShell() {
   const e = document.querySelector('.brand p'); if (e && window.DPP_VERSION) e.textContent = `En tu servidor · ${window.DPP_VERSION}`;
 }
 function openHelpModal() {
-  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
+  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Ajustes</dt><dd>Tu meta de peso, kcal y proteína, y los colores: oscuro o claro.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
 }
 function openPrivacy() {
   dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos, menú, lista de la compra y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>

@@ -1,6 +1,6 @@
 /* Recipe guide, kitchen timer, next-meal card, food origin labels (v0.8.0). */
 /* Recetas con guía (v0.8.0) */
-.recipe-meta { margin: 4px 0 8px; font-size: 13px; color: var(--muted, #9aa7b4); }
+.recipe-meta { margin: 4px 0 8px; font-size: 13px; color: var(--text-2); }
 .recipe-steps { margin: 0 0 8px; padding-left: 22px; line-height: 1.5; }
 .recipe-steps li { margin-bottom: 6px; }
 .recipe-note { font-size: 13px; }
@@ -8,12 +8,12 @@
 /* Temporizadores de cocina (v0.8.0) */
 .timers { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; flex-direction: column; gap: 8px; }
 .timers[hidden] { display: none; }
-.timer { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #161b22; border: 1px solid #2d3745; color: #e6edf3; }
+.timer { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
 .timer span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.timer b { font-size: 20px; font-variant-numeric: tabular-nums; color: #fb923c; }
-.timer.done { border-color: #7ee2a8; }
-.timer.done b { color: #7ee2a8; }
-.timer button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #2d3745; background: transparent; color: #e6edf3; }
+.timer b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--primary); }
+.timer.done { border-color: var(--good); }
+.timer.done b { color: var(--good); }
+.timer button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); }
 .recipe-timer { margin-left: 6px; }
 
 /* ---------- Fotos de recetas y alimentos ---------- */
@@ -31,8 +31,8 @@
 @media (max-width: 480px) { .food-row.has-thumb { grid-template-columns: 44px 1fr auto; } .tpl-row.has-thumb { grid-template-columns: 56px 1fr auto auto; } }
 
 /* Qué comer ahora (Hoy) */
-.next-meal { margin-top: 14px; padding-top: 14px; border-top: 1px solid #2d3745; }
-.next-meal p { margin: 0 0 10px; color: #e6edf3; }
+.next-meal { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-strong); }
+.next-meal p { margin: 0 0 10px; color: var(--text); }
 .next-meal div { display: flex; gap: 8px; flex-wrap: wrap; }
 .next-meal .btn { min-height: 44px; }
 
@@ -40,20 +40,20 @@
 body:has(#dppTimers:not([hidden])) main { padding-bottom: 150px; }
 
 .tile[role="link"] { cursor: pointer; }
-.tile[role="link"]:focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
+.tile[role="link"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Origen de los datos nutricionales */
 .origin { font-weight: 600; }
-.origin-label { color: #7ee2a8; }
-.origin-approx { color: #fbbf24; }
+.origin-label { color: var(--good); }
+.origin-approx { color: var(--warn); }
 .tpl-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .tpl-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
 .tpl-filters select { min-height: 40px; }
 @media (min-width: 1000px) { .tpl-filters { grid-template-columns: repeat(4, 1fr); } }
 .tpl-filters .tpl-check { flex-direction: row; align-items: center; gap: 8px; min-height: 40px; color: var(--text); }
-.rv-chip { color: #86efac; font-weight: 600; }
-.rv-ok { color: #86efac; }
-.rv-no { color: #fbbf24; }
+.rv-chip { color: var(--good); font-weight: 600; }
+.rv-ok { color: var(--good); }
+.rv-no { color: var(--warn); }
 .recipe-verdict small { color: var(--text-2); }
 
 /* Menú by dates and shopping list: rows with hairlines, the name takes the room. */

@@ -64,11 +64,11 @@
 .tl-card b { display: block; font-size: 15px; }
 .tl-card small { display: block; overflow: hidden; font-size: 12.5px; color: var(--text-2); white-space: nowrap; text-overflow: ellipsis; }
 .tl-card strong { font-size: 15px; font-variant-numeric: tabular-nums; }
-.tl-card.sport { border-color: #4a2c12; background: #1c1510; }
+.tl-card.sport { border-color: var(--border); background: transparent; }
 .tl-card.sport small { color: var(--warn); }
 .tl-card.sport strong { color: var(--primary); }
 .tl-card.empty-card { display: block; font-size: 14px; color: var(--text-2); }
-.tl-card.coach-card { display: block; margin-bottom: 0; border-style: dashed; border-color: #4a2c12; background: #15110d; }
+.tl-card.coach-card { display: block; margin-bottom: 0; border-style: dashed; border-color: var(--border); background: transparent; }
 .coach-kicker { font-size: 11px; font-weight: 700; color: var(--primary); }
 .coach-card .dpp-coach-visual { grid-template-columns: 1fr; gap: 10px; }
 .coach-card .dpp-coach-main { padding: 0; background: transparent; }
@@ -110,5 +110,5 @@
 .welcome li.next, .welcome li.done { opacity: 1; }
 .welcome li small { display: block; color: var(--text-2); font-size: 13px; }
 .welcome-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 700; }
-.welcome li.next .welcome-n { background: var(--primary); border-color: var(--primary); color: #111; }
-.welcome li.done .welcome-n { background: var(--good, #3fb68b); border-color: var(--good, #3fb68b); color: #0d1117; }
+.welcome li.next .welcome-n { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.welcome li.done .welcome-n { background: var(--good); border-color: var(--good); color: var(--bg); }
