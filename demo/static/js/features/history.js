@@ -19,14 +19,14 @@
   };
 
   function mealRow(m) {
-    const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)} g`).join(' · ');
-    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name || 'Comida')}</b></button><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))} kcal · ${fmt(m.totals?.protein || 0)} g prot</span>
+    const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)}\u00a0g`).join('\u00a0· ');
+    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name || 'Comida')}</b></button><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))}\u00a0kcal · ${fmt(m.totals?.protein || 0)}\u00a0g prot</span>
       ${items ? `<p class="hist-items">${items}</p>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
   }
 
   function workoutRow(w) {
-    const bits = [`${fmt(w.minutes)} min`, Number(w.distance_km) > 0 ? `${fmt(w.distance_km)} km` : '', `${fmt(w.kcal)} kcal`].filter(Boolean).join(' · ');
+    const bits = [`${fmt(w.minutes)}\u00a0min`, Number(w.distance_km) > 0 ? `${fmt(w.distance_km)}\u00a0km` : '', `${fmt(w.kcal)}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
     const note = cleanWorkoutNote(w.notes);
     return `<div class="hist-row sport"><time>${esc(w.time || '')}</time><div class="hist-main"><b>${esc(w.name || 'Entreno')}</b><span class="hist-kcal">${bits}</span>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Borrar entreno" onclick="deleteWorkout(${Number(w.id)})">×</button></div></div>`;
@@ -39,7 +39,7 @@
     const rows = [...meals.map((m) => [m.time || '', mealRow(m)]), ...workouts.map((w) => [w.time || '', workoutRow(w)])]
       .sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]).join('');
     return `<section class="card hist-day"><header><h3>${esc(window.friendlyDate(date))}</h3>
-      <span class="hist-total"><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)} kcal de entreno` : ''}</span></header>${rows}</section>`;
+      <span class="hist-total"><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
   }
 
   window.renderHistory = function () {

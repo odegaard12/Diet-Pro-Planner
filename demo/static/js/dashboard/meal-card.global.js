@@ -33,10 +33,10 @@
   function itemSummary(items) {
     const list = Array.isArray(items) ? items : [];
     const shown = list.slice(0, 3).map((item) => {
-      return `${escapeHtml(itemName(item))} ${fmtNumber(item.grams)} g`;
+      return `${escapeHtml(itemName(item))} ${fmtNumber(item.grams)}\u00a0g`;
     });
     const extra = list.length > 3 ? ` y ${list.length - 3} más` : '';
-    return shown.join(' · ') + extra;
+    return shown.join('\u00a0· ') + extra;
   }
 
   function mealCardCompact(meal) {
@@ -51,7 +51,7 @@
             <b>${escapeHtml(meal.time)} · ${escapeHtml(meal.name)}</b>
             <small>${itemSummary(meal.items)}</small>
           </div>
-          <strong>${fmtNumber(totals.kcal)} kcal<br><span>${fmtNumber(totals.protein)} g prot.</span></strong>
+          <strong>${fmtNumber(totals.kcal)}\u00a0kcal<br><span>${fmtNumber(totals.protein)}\u00a0g prot.</span></strong>
           <span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${id}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${id})">×</button></span>
         </div>
         ${note ? `<p class="compact-note">${escapeHtml(note)}</p>` : ''}

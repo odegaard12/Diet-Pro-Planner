@@ -38,7 +38,7 @@
 
   function row(i) {
     const s = stockOf(i);
-    const note = [i.priority && i.priority !== 'normal' ? USES[i.priority] : '', i.notes].filter(Boolean).join(' · ');
+    const note = [i.priority && i.priority !== 'normal' ? USES[i.priority] : '', i.notes].filter(Boolean).join('\u00a0· ');
     return `<li class="pantry-row${s === 'out' ? ' out' : ''}"><button type="button" class="pantry-name" data-edit="${esc(i.id)}"><b>${esc(i.name)}</b>${note ? `<small>${esc(note)}</small>` : ''}</button>
       <span class="pantry-stock" role="group" aria-label="${esc(i.name)}">${STOCK.map(([k, label]) => `<button type="button" class="${k}" data-stock="${k}" data-id="${esc(i.id)}" aria-pressed="${k === s}">${label}</button>`).join('')}</span></li>`;
   }

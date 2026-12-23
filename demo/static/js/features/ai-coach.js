@@ -15,7 +15,7 @@
 
   function adviceHtml(r) {
     const a = r.advice || {}, meal = a.next_meal || {};
-    const items = (meal.items || []).map((i) => `<li><b>${esc(i.food)}</b> · ${fmt(i.grams)} g</li>`).join('');
+    const items = (meal.items || []).map((i) => `<li><b>${esc(i.food)}</b> · ${fmt(i.grams)}\u00a0g</li>`).join('');
     const tips = (a.tips || []).slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join('');
     const warns = (a.warnings || []).map((w) => `<p class="ai-warn">⚠️ ${esc(w)}</p>`).join('');
     return `<div class="ai-body">

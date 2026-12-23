@@ -72,7 +72,7 @@ function renderSuggestions() {
   }).filter(Boolean).sort((a, b) => b.score - a.score || (uses.get(b.f.name) || 0) - (uses.get(a.f.name) || 0) || a.f.name.localeCompare(b.f.name, 'es')).slice(0, terms.length ? 12 : 6);
   const usual = terms.length || mealItems.length ? [] : usualMeals();
   box.innerHTML = (usual.length ? `<h3>Lo de siempre</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
-    + (scored.length ? scored.map(({f}) => { const g = grams || Number(f.typical_g) || 100; return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})"><span><b>${esc(f.name)}</b><small>${fmt(g)} g · ${fmt(f.protein * g / 100)} g prot.${f.brand && f.brand !== 'Genérico (aprox.)' ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></span><span class="n">${fmt(Math.round(f.kcal * g / 100))}<small>kcal</small></span></button>`; }).join('')
+    + (scored.length ? scored.map(({f}) => { const g = grams || Number(f.typical_g) || 100; return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})"><span><b>${esc(f.name)}</b><small>${fmt(g)}\u00a0g · ${fmt(f.protein * g / 100)}\u00a0g prot.${f.brand && f.brand !== 'Genérico (aprox.)' ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></span><span class="n">${fmt(Math.round(f.kcal * g / 100))}<small>kcal</small></span></button>`; }).join('')
       : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a></div>');
 }
 
@@ -110,9 +110,9 @@ function loadTemplateToMeal(id) {
 function renderMealBuilder() {
   const box = $('#mealBuilder'), save = $('#mealSave'); if (!box) return;
   const a = mealAdvice(mealItems), n = mealItems.length;
-  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${fmt(Math.round(it.kcal))} kcal · ${fmt(Math.round(it.protein))} g prot.</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" onchange="changeMealGram(${idx},this.value)"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice">${esc(a.text)}</p>`
+  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${fmt(Math.round(it.kcal))}\u00a0kcal · ${fmt(Math.round(it.protein))}\u00a0g prot.</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" onchange="changeMealGram(${idx},this.value)"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice">${esc(a.text)}</p>`
     : '<p class="muted">Toca un alimento de la lista para añadirlo.</p>';
-  save.innerHTML = n ? `<p><b>${fmt(Math.round(a.t.kcal))} kcal</b><small>${fmt(Math.round(a.t.protein))} g de proteína</small></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
+  save.innerHTML = n ? `<p><b>${fmt(Math.round(a.t.kcal))}\u00a0kcal</b><small>${fmt(Math.round(a.t.protein))}\u00a0g de proteína</small></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
     <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como plantilla</button></span>`
     : mealEdit ? '<span><button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button></span>' : '';
 }

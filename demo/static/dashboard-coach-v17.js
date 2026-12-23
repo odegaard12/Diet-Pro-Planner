@@ -19,7 +19,7 @@
     slot.querySelector('.coach-body').innerHTML = `
       <div class="dpp-coach-visual">
         <div class="dpp-coach-main">
-          <div class="dpp-coach-label">COACH · SIGUIENTE COMIDA</div>
+          <div class="dpp-coach-label">Coach: siguiente comida</div>
           <div class="dpp-coach-decision">${esc(next.primary || 'Registra comida real para afinar la recomendación.')}</div>
           <div class="dpp-coach-why">${esc(next.why || c.headline || '')}</div>
         </div>
@@ -45,7 +45,7 @@
       document.dispatchEvent(new CustomEvent('dpp:coach-rendered', {detail: data}));
     } catch (err) {
       const body = slot.querySelector('.coach-body');
-      if (mine === turn && body) body.innerHTML = '<span class="coach-kicker">COACH · SIGUIENTE COMIDA</span><p class="muted dpp-coach-error">Necesita conexión con la Raspberry para proponerte la siguiente comida.</p><button type="button" class="btn secondary sm" data-coach-refresh>Reintentar</button>';
+      if (mine === turn && body) body.innerHTML = '<span class="coach-kicker">Coach: siguiente comida</span><p class="muted dpp-coach-error">Necesita conexión con la Raspberry para proponerte la siguiente comida.</p><button type="button" class="btn secondary sm" data-coach-refresh>Reintentar</button>';
     }
   }
 

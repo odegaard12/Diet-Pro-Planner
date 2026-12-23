@@ -19,7 +19,7 @@
     const when = at(w.date).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric'});
     const kcal = Number(w.kcal) > 0 ? (estimated(w) ? '≈ ' : '') + fmt(w.kcal) : '—';
     const note = cleanWorkoutNote(w.notes);
-    return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)} kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
+    return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)}\u00a0kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
       <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p><button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
   }
 
@@ -27,7 +27,7 @@
     const all = [...state.workouts].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     const last7 = all.filter((w) => w.date > addDays(today(), -7) && w.date <= today());
     const sum = (k) => last7.reduce((a, w) => a + Number(w[k] || 0), 0);
-    const facts = [`${last7.length} ${last7.length === 1 ? 'sesión' : 'sesiones'}`, `${fmt(sum('minutes'))} min`, sum('distance_km') ? `${fmt(sum('distance_km'))} km` : '', `${fmt(sum('kcal'))} kcal`].filter(Boolean).join(' · ');
+    const facts = [`${last7.length} ${last7.length === 1 ? 'sesión' : 'sesiones'}`, `${fmt(sum('minutes'))}\u00a0min`, sum('distance_km') ? `${fmt(sum('distance_km'))}\u00a0km` : '', `${fmt(sum('kcal'))}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
     let week = '';
     const rows = all.slice(0, listLimit('sport')).map((w) => {
       const m = mondayOf(w.date), head = m === week ? '' : `<h3 class="t-week">${esc(weekLabel(m))}</h3>`;
@@ -57,7 +57,7 @@
   window.saveWorkout = (btn) => busy(btn, async () => {
     const r = await apiQueued('/api/workouts', {date: $('#sDate').value, time: $('#sTime').value, name: $('#sName').value, minutes: $('#sMin').value, distance_km: $('#sKm').value, kcal: $('#sKcal').value, notes: $('#sNotes').value});
     dppCloseSheet();
-    toast(r.id ? `Entreno guardado · ${fmt(r.kcal)} kcal` : r.queued ? 'Guardado en el móvil' : 'Ese entreno ya existía');
+    toast(r.id ? `Entreno guardado · ${fmt(r.kcal)}\u00a0kcal` : r.queued ? 'Guardado en el móvil' : 'Ese entreno ya existía');
     await load();
   });
 
