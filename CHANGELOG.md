@@ -5,6 +5,8 @@
 Correct numbers, one rule for each thing, and calmer screens.
 
 **Fixed**
+- Changing the name of a food created a second one. It is now renamed, also in recipes and logged meals.
+- The camera of the food form stayed on after closing it.
 - The weight trend stayed almost 1 kg behind a steady loss. It is now a line fitted around each day, so the trend, the goal date and the weekly table match the scale.
 - "Hoy", "Peso" and "Progreso" showed three different weekly rates. All of them now use the line through the last 28 days.
 - An omelette ("tortilla") counted as sweets, and broccoli, tomato or salad did not count as vegetables. Sweets, vegetables and oil now have one shared rule.
@@ -19,6 +21,9 @@ Correct numbers, one rule for each thing, and calmer screens.
 - Signing out left refused records and timers on the device, and said goodbye even when the server could not be reached.
 
 **Added**
+- A logged meal can be corrected: tap it in "Tu día" or in the history to change foods, grams, hour, date or name.
+- Deleting a meal, workout or weight no longer asks: "Deshacer" brings it back exactly as it was (10 minutes). A restored Strava workout is imported normally again.
+- Registrar starts with your usual meals for that time of day, one tap away, and understands "pollo 150" as 150 g.
 - Menú → Semana: the app proposes the next 7 days from the recipes, close to your calories and protein, without repeating dishes and sharing ingredients. Every dish can be swapped, chosen from the list, resized or logged; "Hoy" shows the next one.
 - Menú → Compra: the shopping list of those days without what you already have, grouped as in the shop, with quantities. It works without coverage, takes extra items, can be shared, and what you bought goes to the Pantry. The former menu is now "Menú escrito".
 - Public demo with invented data: https://odegaard12.github.io/Diet-Pro-Planner/
@@ -26,6 +31,10 @@ Correct numbers, one rule for each thing, and calmer screens.
 - "View on Strava" link in imported workouts.
 
 **Improved**
+- Registrar is one short screen on phones: the meal, the list to add from and the total with "Guardar" always at hand. Date, hour, type and notes are folded and already filled in.
+- "Pesarme" opens on "Hoy" without changing screen, and an afternoon weigh-in is a reference by default.
+- Recipes show from the first screen: the filters are folded. A recipe can be completed with more foods before logging it.
+- Foods open in their own sheet; an unknown barcode opens it with the code filled in, and deleting moved inside it.
 - On phones the five sections of "Comidas" fit without cutting the last one, and the save bar no longer covers an empty form.
 - Foods you eat most come first when logging a meal and in "Alimentos"; recipes with a photo come first among equals.
 - The weight chart uses real dates, with values on touch. Chart labels no longer cover the data.

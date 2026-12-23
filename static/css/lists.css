@@ -93,8 +93,8 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 .mini-actions button { min-width: 44px; min-height: 44px; }
 
 /* the last boxes become rows */
-.pg-insight, .list-card, .suggestions button { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; }
-.list, .suggestions { gap: 0; }
+.pg-insight, .list-card { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; }
+.list { gap: 0; }
 .pg-insight.good, .pg-insight.warn, .pg-insight.bad, .pg-insight.info { background: transparent; }
 .food-row, .pantry-hero { padding-left: 0; padding-right: 0; }
 .row-card .btn.danger { background: transparent; color: var(--text-2); font-size: 20px; }
@@ -104,7 +104,6 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 .failed-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
 /* "+ Nuevo" opens the food form; closed it would only repeat the button. */
 #foodForm:not([open]) { display: none; }
-.template-loader { background: transparent; border: 0; padding: 6px 0 0; }
 .hist-main p.muted { margin: 4px 0 0; font-size: 14px; }
 .dpp-coach-avoid { padding: 0; background: transparent; }
 .small-note b.good { color: var(--good); } .small-note b.warn { color: var(--warn); } .small-note b.bad { color: var(--bad); }

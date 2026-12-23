@@ -35,7 +35,7 @@
     const shown = list.slice(0, 3).map((item) => {
       return `${escapeHtml(itemName(item))} ${fmtNumber(item.grams)} g`;
     });
-    const extra = list.length > 3 ? ` +${list.length - 3}` : '';
+    const extra = list.length > 3 ? ` y ${list.length - 3} más` : '';
     return shown.join(' · ') + extra;
   }
 

@@ -14,6 +14,7 @@ from dpp_food_lookup import register_food_lookup_routes
 from dpp_pantry_v019_policy import apply_pantry_v019_policy
 from dpp_photos import register_photo_routes
 from dpp_profile import register_profile_routes
+from dpp_undo import register_undo_routes
 from dpp_week_menu import register_week_menu_routes
 from dpp_security import register_security
 from dpp_strava_v018 import register_strava_v018
@@ -26,6 +27,7 @@ pantry_v019.register_pantry_v019(legacy.app, legacy)
 activity_plan_v020.register_activity_plan_v020(legacy.app, legacy)
 register_profile_routes(legacy.app)
 register_week_menu_routes(legacy.app)
+register_undo_routes(legacy.app)
 register_analytics_routes(legacy.app)
 register_data_routes(legacy.app)
 register_data_audit_routes(legacy.app)

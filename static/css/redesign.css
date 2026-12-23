@@ -86,7 +86,7 @@ input, select, textarea { font-size: 16px; }
 .pg-mini > span, .goals-computed > article { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
 .pg-mini b { font-size: 22px; order: 2; }
 .goals-computed > article { flex-wrap: wrap; }
-.empty, .template-loader, .totals, .dpp-coach-avoid { border-radius: 0; }
+.empty, .totals, .dpp-coach-avoid { border-radius: 0; }
 .empty { border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: transparent; }
 .pg-range { display: flex; gap: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; overflow-x: auto; }
 .pg-range button { flex: 0 0 auto; white-space: nowrap; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-size: 16px; }
@@ -160,5 +160,5 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 .next-meal .prot-tip strong { color: var(--text, #e6edf3); font-weight: 600; }
 
 /* v0.9.9 Today header on phones: the date gets its own row, status pill and "mark incomplete" sit below on one line each */
-@media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill,.day-head .incomplete-btn{white-space:nowrap;margin-left:0} }
+@media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill{white-space:nowrap;margin-left:0} }
 .next-meal .prot-tip span { display: block; margin-top: 2px; }

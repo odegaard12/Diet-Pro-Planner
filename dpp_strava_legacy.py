@@ -268,6 +268,12 @@ def ignore_strava_ids(ids: list[str]) -> None:
             write_private_text(STRAVA_IGNORED_FILE, json.dumps(sorted(read_ignored_ids() | set(ids))))
 
 
+def unignore_strava_ids(ids: list[str]) -> None:
+    if ids:
+        with _IGNORED_LOCK:
+            write_private_text(STRAVA_IGNORED_FILE, json.dumps(sorted(read_ignored_ids() - set(ids))))
+
+
 _auto_runner = None
 
 

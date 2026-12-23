@@ -20,6 +20,7 @@ import dpp_config as config
 import dpp_db
 import dpp_photos
 import dpp_profile
+import dpp_undo
 import dpp_validate as v
 from dpp_strava_v018 import note_strava_ids
 from dpp_strava_legacy import (  # noqa: F401  (re-exported: dpp_strava_v018 and tests use legacy.<name>)
@@ -187,11 +188,35 @@ def _food_payload(d: dict[str, Any]) -> dict[str, Any]:
     return food
 
 
+def _rename_food(db: sqlite3.Connection, food_id: int, name: str) -> None:
+    """Recipes and logged meals name their foods: the new name goes everywhere the food was used."""
+    old = db.execute("SELECT name FROM foods WHERE id=?", (food_id,)).fetchone()
+    if not old or old["name"] == name:
+        return
+    if db.execute("SELECT 1 FROM foods WHERE name=?", (name,)).fetchone():
+        raise ApiError("Ya tienes otro alimento con ese nombre", 409)
+    db.execute("UPDATE foods SET name=? WHERE id=?", (name, food_id))
+    db.execute("UPDATE meal_items SET food_name=? WHERE food_id=?", (name, food_id))
+    for t in db.execute("SELECT id, payload FROM templates").fetchall():
+        try:
+            data = json.loads(t["payload"])
+            mine = [i for i in data["items"] if i.get("food") == old["name"]]
+        except (ValueError, TypeError, KeyError, AttributeError):
+            continue
+        for item in mine:
+            item["food"] = name
+        if mine:
+            db.execute("UPDATE templates SET payload=? WHERE id=?", (json.dumps(data, ensure_ascii=False), t["id"]))
+
+
 @app.post("/api/foods")
 def api_foods():
     d = v.json_body()
     food = _food_payload(d)
     with con() as db:
+        food_id = v.integer_id(d.get("id"), "id")
+        if food_id is not None:
+            _rename_food(db, food_id, food["name"])
         upsert_food(db, food)
         row = db.execute("SELECT id FROM foods WHERE name=?", (food["name"],)).fetchone()
     if row and d.get("image_url"):  # only products picked from Open Food Facts carry one
@@ -249,11 +274,11 @@ def update_weight(item_id: int):
 @app.delete("/api/weights/<int:item_id>")
 def delete_weight(item_id: int):
     with con() as db:
-        db.execute("DELETE FROM weights WHERE id=?", (item_id,))
-    return jsonify({"ok": True})
+        undo = dpp_undo.delete(db, "weights", item_id)
+    return jsonify({"ok": True, "undo": undo})
 
 
-def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any) -> list[dict[str, Any]]:
+def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any, meal_id: int | None = None) -> list[dict[str, Any]]:
     if not isinstance(items_in, list) or not items_in:
         raise ApiError("Añade alimentos")
     if len(items_in) > 60:
@@ -270,6 +295,9 @@ def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any) -> list[dict
         if not food and it.get("food_name"):
             r = db.execute("SELECT * FROM foods WHERE name=?", (v.text(it.get("food_name"), 160),)).fetchone()
             food = dict(r) if r else None
+        if not food and meal_id is not None:  # correcting a meal: a food deleted from the catalogue keeps the figures it was logged with
+            r = db.execute("SELECT * FROM meal_items WHERE meal_id=? AND food_name=? AND grams>0", (meal_id, v.text(it.get("food_name"), 160))).fetchone()
+            food = {**{k: r[k] * 100 / r["grams"] for k in ("kcal", "protein", "carbs", "fat", "sugar", "salt")}, "id": None, "name": r["food_name"], "typical_g": r["grams"]} if r else None
         if not food:
             raise ApiError(f"Alimento no encontrado: {v.text(it.get('food_name') or it.get('food_id'), 80)}")
         # Empty or 0 grams falls back to the typical portion (as before v0.1.0).
@@ -308,7 +336,7 @@ def update_meal(item_id: int):
         header = _meal_header(d)
         db.execute("UPDATE meals SET date=?,time=?,name=?,notes=? WHERE id=?", (header["date"], header["time"], header["name"], header["notes"], item_id))
         if "items" in d:
-            items = _meal_items_from_payload(db, d.get("items"))
+            items = _meal_items_from_payload(db, d.get("items"), item_id)
             db.execute("DELETE FROM meal_items WHERE meal_id=?", (item_id,))
             _insert_meal_items(db, item_id, items)
     return jsonify({"ok": True, "id": item_id})
@@ -336,8 +364,8 @@ def duplicate_meal(item_id: int):
 @app.delete("/api/meals/<int:item_id>")
 def delete_meal(item_id: int):
     with con() as db:
-        db.execute("DELETE FROM meals WHERE id=?", (item_id,))
-    return jsonify({"ok": True})
+        undo = dpp_undo.delete(db, "meals", item_id)
+    return jsonify({"ok": True, "undo": undo})
 
 
 @app.post("/api/workouts")
@@ -368,10 +396,12 @@ def api_workouts():
 def delete_workout(item_id: int):
     with con() as db:
         row = db.execute("SELECT source, external_id, notes FROM workouts WHERE id=?", (item_id,)).fetchone()
-        db.execute("DELETE FROM workouts WHERE id=?", (item_id,))
+        undo = dpp_undo.delete(db, "workouts", item_id)
     if row and (row["source"] == "strava" or str(row["notes"] or "").startswith("Strava ·")):
-        ignore_strava_ids([str(row["external_id"])] if row["external_id"] else note_strava_ids(row["notes"])[:1])
-    return jsonify({"ok": True})
+        ids = [str(row["external_id"])] if row["external_id"] else note_strava_ids(row["notes"])[:1]
+        ignore_strava_ids(ids)
+        dpp_undo.remember_strava(undo, ids)
+    return jsonify({"ok": True, "undo": undo})
 
 
 @app.post("/api/exercises")

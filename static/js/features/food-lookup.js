@@ -14,11 +14,11 @@
     if (!host) return;
     const canScan = 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
     host.innerHTML = `<div class="lookup-box">
-      <div><b>Buscar producto</b><small>Código de barras o nombre · Open Food Facts</small></div>
+      <div><b>Buscar un producto</b><small>Por código de barras o por nombre, en Open Food Facts</small></div>
       <div class="lookup-row">
         <input id="lookupQuery" placeholder="8410000000000 o “yogur proteico”" autocomplete="off" inputmode="search" onkeydown="if(event.key==='Enter'){event.preventDefault();dppLookup()}">
         <button class="btn secondary" type="button" onclick="dppLookup(this)">Buscar</button>
-        ${canScan ? '<button class="btn secondary" type="button" onclick="dppScan()" title="Escanear con la cámara">📷</button>' : ''}
+        ${canScan ? '<button class="btn secondary" type="button" onclick="dppScan()">Escanear</button>' : ''}
       </div>
       <div id="lookupScanner" hidden><video id="lookupVideo" playsinline muted></video><button class="btn small danger" type="button" onclick="dppStopScan()">Cerrar cámara</button></div>
       <div id="lookupResults" class="lookup-results"></div>
@@ -91,6 +91,7 @@
       const started = Date.now();
       const tick = async () => {
         if (!stream) return;
+        if (!video.isConnected) return window.dppStopScan(); // the sheet was closed: the camera goes off with it
         try {
           const codes = await detector.detect(video);
           if (codes.length) {

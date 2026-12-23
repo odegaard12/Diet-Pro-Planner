@@ -15,12 +15,12 @@
 
 <img src="docs/screenshots/resumen.png" width="125" alt="Hoy: week strip, daily balance and tiles">&nbsp;
 <img src="docs/screenshots/tu-dia.png" width="125" alt="The day as a timeline with the Coach">&nbsp;
+<img src="docs/screenshots/comidas.png" width="125" alt="Logging a meal: foods, grams and the total next to the save button">&nbsp;
 <img src="docs/screenshots/alimentos.png" width="125" alt="Foods: search, filters and Spanish supermarket products">&nbsp;
 <img src="docs/screenshots/deporte.png" width="125" alt="Sport: weekly totals and workout history">&nbsp;
 <img src="docs/screenshots/progreso.png" width="125" alt="Progress: trend, real rate and goal date">&nbsp;
 <img src="docs/screenshots/historial.png" width="125" alt="History grouped by day with totals">&nbsp;
 <img src="docs/screenshots/recetas.png" width="125" alt="Recipes: filters, search and a recipe ready to log">&nbsp;
-<img src="docs/screenshots/recetas-filtros.png" width="125" alt="Recipe filters: time, difficulty, what you have at home and only healthy ones">&nbsp;
 <img src="docs/screenshots/recetas-lista.png" width="125" alt="Recipe list with photo, time, difficulty and the healthy badge">&nbsp;
 <img src="docs/screenshots/menu.png" width="125" alt="Weekly menu with calories and protein per day">&nbsp;
 <img src="docs/screenshots/compra.png" width="125" alt="Shopping list grouped as in the shop">
@@ -42,7 +42,7 @@ to eat next. Everything lives on your own server.
 | **Current version** | v0.11.0 (see [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
 | **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
-| **Quality** | 211 Python tests, 29 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Quality** | 215 Python tests, 31 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
 | **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
 | **Data** | Stays on your server; nothing leaves unless you switch an integration on |
 
