@@ -24,3 +24,6 @@ graphify-out/
 *.bak
 *.bak-*
 *.log
+
+# Public presentation page: built by scripts/build_demo.py, not served by the app.
+landing/

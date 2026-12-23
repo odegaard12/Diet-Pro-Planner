@@ -1,8 +1,7 @@
 /* Diet Pro Planner v0.3.0 · Resumen: week strip, balance, tiles with mini charts, "Tu día" timeline. */
 .day-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .day-head .pill { margin-left: auto; }
-.day-pick { position: relative; display: grid; cursor: pointer; }
-.day-pick small { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--text-2); }
+.day-pick { position: relative; display: grid; align-items: center; min-height: 44px; cursor: pointer; }
 .day-pick b { font-size: 26px; font-weight: 700; line-height: 1.1; }
 .day-pick input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
 .wk-strip { display: grid; grid-template-columns: 26px repeat(7, minmax(0, 1fr)) 26px; gap: 6px; align-items: center; margin-bottom: 14px; }

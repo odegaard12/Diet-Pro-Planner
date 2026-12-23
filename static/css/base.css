@@ -100,7 +100,7 @@ code { background: var(--surface-3); border-radius: 6px; padding: 1px 6px; font-
 .list-card .chips { margin: 8px 0; }
 .empty { padding: 22px 16px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-2); color: var(--text-2); text-align: center; font-size: 14px; }
 .footer-space { height: 8px; }
-.empty-cta { margin-top: 10px; }
+.empty-cta { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 8px; margin-top: 10px; }
 .page-hint { margin: -6px 0 14px; font-size: 14px; }
 .kicker, .ui5-kicker { display: inline-block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--primary); }
 

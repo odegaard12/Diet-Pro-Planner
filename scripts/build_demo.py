@@ -1,4 +1,4 @@
-"""Build the public demo: the real web app with invented data, as static files that need no server.
+"""Build the public site: the presentation page (landing/) and, in demo/, the real web app with invented data. No server needed.
 
     python scripts/build_demo.py site
 
@@ -112,6 +112,9 @@ def build(out: Path) -> None:
     if leak:
         raise SystemExit(f"the demo would publish something local: {answers[max(0, leak.start() - 80):leak.end() + 40]}")
 
+    shutil.copytree(ROOT / "landing", out, dirs_exist_ok=True)
+    (out / ".nojekyll").touch()
+    out /= "demo"
     shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True, ignore=shutil.ignore_patterns("index.html", "sw.js", "weight-2.*", "*.webmanifest"))
     page = (ROOT / "static" / "index.html").read_text("utf-8")
     page = re.sub(r"\s*<link rel=\"manifest\"[^>]*>", "", page).replace('"/static/', '"static/')

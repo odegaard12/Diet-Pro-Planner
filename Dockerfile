@@ -1,5 +1,5 @@
-# Pinned base (patch + Debian release) so rebuilds are reproducible; bump deliberately.
-FROM python:3.15.0-slim-trixie
+# Python minor and Debian release are fixed; patches come with `docker compose build --pull`.
+FROM python:3.15-slim-trixie
 LABEL org.opencontainers.image.title="Diet Pro Planner"
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
