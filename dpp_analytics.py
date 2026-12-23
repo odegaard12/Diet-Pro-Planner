@@ -3,8 +3,8 @@
 ``GET /api/analytics/overview?days=60`` powers the "Progreso" page.
 
 Method notes (kept deliberately simple and explainable):
-- Trend weight: exponential moving average (alpha 0.1) of daily official
-  weights, which hides water/glycogen noise.
+- Trend weight: a line fitted around each day (nearer weigh-ins count more),
+  which hides water/glycogen noise without lagging behind a steady loss.
 - Rate: least-squares slope of the last 28 days of weights, in kg/week.
 - Adaptive TDEE: average intake on fully logged days minus the energy implied
   by the weight slope (7700 kcal/kg) over the last 28 complete days.
@@ -24,7 +24,7 @@ import dpp_db
 import dpp_profile
 
 KCAL_PER_KG = 7700.0
-EMA_ALPHA = 0.1
+TREND_REACH_DAYS = 14
 COMPLETE_DAY_MIN_KCAL = 800
 COMPLETE_DAY_MIN_MEALS = 2
 
@@ -81,13 +81,24 @@ def _load_days(start: date, end: date) -> dict[str, dict[str, Any]]:
     return days
 
 
-def _ema(values: list[float | None]) -> list[float | None]:
+def _trend(values: list[float | None]) -> list[float | None]:
+    points = [(i, v) for i, v in enumerate(values) if v is not None]
     out: list[float | None] = []
-    trend: float | None = None
-    for value in values:
-        if value is not None:
-            trend = value if trend is None else trend + EMA_ALPHA * (value - trend)
-        out.append(round(trend, 2) if trend is not None else None)
+    for day in range(len(values)):
+        if not points or day < points[0][0]:
+            out.append(None)
+            continue
+        near = [(x, y, (1 - (abs(x - day) / (TREND_REACH_DAYS + 1)) ** 3) ** 3) for x, y in points if abs(x - day) <= TREND_REACH_DAYS]
+        if not near:
+            out.append(out[-1])
+            continue
+        total = sum(w for _, _, w in near)
+        mx, my = sum(w * x for x, _, w in near) / total, sum(w * y for _, y, w in near) / total
+        first, last = near[0][0], near[-1][0]
+        den = sum(w * (x - mx) ** 2 for x, _, w in near)
+        # Too few weigh-ins for a direction: plain average. Never extrapolate past the last one.
+        slope = sum(w * (x - mx) * (y - my) for x, y, w in near) / den if len(near) >= 4 and last - first >= 7 else 0.0
+        out.append(round(my + slope * (min(max(day, first), last) - mx), 2))
     return out
 
 
@@ -157,11 +168,11 @@ def overview(days: int = 60) -> dict[str, Any]:
     today = date.today()
     days = max(7, min(365, int(days)))
     start = today - timedelta(days=days - 1)
-    # Extra history so the moving average is already settled at the range start.
+    # Extra history so the trend at the range start also sees the days before it.
     warmup = start - timedelta(days=30)
     all_days = _load_days(warmup, today)
     ordered = [all_days[d.isoformat()] for d in _daterange(warmup, today)]
-    trend = _ema([d["weight"] for d in ordered])
+    trend = _trend([d["weight"] for d in ordered])
     for day, value in zip(ordered, trend):
         day["trend"] = value
     series = [d for d in ordered if d["date"] >= start.isoformat()]
@@ -275,7 +286,8 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
             "tone": "info",
             "title": f"Gasto real ≈ {_fmt(tdee['tdee'])} kcal/día",
             "text": f"Calculado con {tdee['logged_days']} días registrados y {tdee['weigh_ins']} pesajes (confianza {tdee['confidence']}). "
-                    f"Tu objetivo base deja un margen de {_fmt(diff)} kcal.",
+                    + (f"Tu objetivo base queda {_fmt(diff)} kcal por debajo." if diff >= 0
+                       else f"Tu objetivo base está {_fmt(-diff)} kcal por encima: comiendo eso no bajarías."),
         })
     elif tdee:
         out.append({"tone": "info", "title": "Gasto real: aún calibrando", "text": tdee.get("message", "")})
@@ -297,7 +309,7 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
     if s["streak_days"] >= 3:
         out.append({"tone": "good", "title": f"Racha de {s['streak_days']} días", "text": "Días seguidos registrando comida. La constancia es lo que hace fiables los datos."})
     elif s["logging_pct"] is not None and s["logging_pct"] < 60:
-        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']}% de días completos: las tendencias pierden precisión."})
+        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']} % de días completos: las tendencias pierden precisión."})
     return out
 
 

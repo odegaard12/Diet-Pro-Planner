@@ -1,5 +1,51 @@
 # Changelog
 
+## v0.11.0
+
+Correct numbers, one rule for each thing, and calmer screens.
+
+**Fixed**
+- Changing the name of a food created a second one. It is now renamed, also in recipes and logged meals.
+- The camera of the food form stayed on after closing it.
+- The weight trend stayed almost 1 kg behind a steady loss. It is now a line fitted around each day, so the trend, the goal date and the weekly table match the scale.
+- "Hoy", "Peso" and "Progreso" showed three different weekly rates. All of them now use the line through the last 28 days.
+- An omelette ("tortilla") counted as sweets, and broccoli, tomato or salad did not count as vegetables. Sweets, vegetables and oil now have one shared rule.
+- Protein advice used a fixed 130 g; it now follows the target in your profile.
+- The Coach described a breakfast you had not eaten. It now only says what is recorded.
+- With slow coverage, saving a meal, weight or food took you back to another screen even if you had already moved on; a double tap on "Guardar" could open the tab under the sheet.
+- Having "Tomate frito" or "Pollo" at home counted as having tomatoes or chicken stock, short names ("Ajo", "Pan") never matched, and recipes ignored pantry changes until the next reload.
+- Notes written by the user could be rewritten in the day analysis, and foods named "Chocolate" or "Huevos" were hidden from the lists.
+
+- The Strava cache kept whole activities for ever, with the route and the start point. It now keeps six plain fields for 7 days at most, and the old file is cleaned at start-up.
+- "Desconectar" kept a copy of the Strava token. It now revokes the permission at Strava, deletes tokens and cache, and offers to delete the imported workouts.
+- Signing out left refused records and timers on the device, and said goodbye even when the server could not be reached.
+
+**Added**
+- A logged meal can be corrected: tap it in "Tu día" or in the history to change foods, grams, hour, date or name.
+- Deleting a meal, workout or weight no longer asks: "Deshacer" brings it back exactly as it was (10 minutes). A restored Strava workout is imported normally again.
+- Registrar starts with your usual meals for that time of day, one tap away, and understands "pollo 150" as 150 g.
+- Menú → Semana: the app proposes the next 7 days from the recipes, close to your calories and protein, without repeating dishes and sharing ingredients. Every dish can be swapped, chosen from the list, resized or logged; "Hoy" shows the next one.
+- Menú → Compra: the shopping list of those days without what you already have, grouped as in the shop, with quantities. It works without coverage, takes extra items, can be shared, and what you bought goes to the Pantry. The former menu is now "Menú escrito".
+- Public demo with invented data: https://odegaard12.github.io/Diet-Pro-Planner/
+- Ajustes → Privacidad: what is stored, the only cookie, what leaves the server and how to export or erase everything. It can also close the session on every device.
+- "View on Strava" link in imported workouts.
+
+**Improved**
+- Despensa is one list by groups with "Hay / Poco / No" on each food. Every tap saves itself, the same box searches and adds, deleting can be undone, and changes made without connection are sent later.
+- Progreso tells each figure once.
+- Registrar is one short screen on phones: the meal, the list to add from and the total with "Guardar" always at hand. Date, hour, type and notes are folded and already filled in.
+- "Pesarme" opens on "Hoy" without changing screen, and an afternoon weigh-in is a reference by default.
+- Recipes show from the first screen: the filters are folded. A recipe can be completed with more foods before logging it.
+- Foods open in their own sheet; an unknown barcode opens it with the code filled in, and deleting moved inside it.
+- On phones the five sections of "Comidas" fit without cutting the last one, and the save bar no longer covers an empty form.
+- Foods you eat most come first when logging a meal and in "Alimentos"; recipes with a photo come first among equals.
+- The weight chart uses real dates, with values on touch. Chart labels no longer cover the data.
+- History, Coach, pantry filters and backups use plain text and lines instead of pills, boxes and emoji. Weights always show one decimal.
+- Example foods, templates and targets of a new installation are neutral.
+
+**Removed**
+- Old working notes (`reports/`), a one-off import script and the start-up renames of very old databases.
+
 ## v0.10.1
 
 Reliability with bad coverage, expired sessions and more than one device.

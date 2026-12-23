@@ -754,6 +754,9 @@ def register_security(app) -> None:
 
     @app.post("/api/auth/logout")
     def _dpp_auth_logout():
+        body = request.get_json(silent=True)
+        if isinstance(body, dict) and body.get("all") is True and _session_is_valid():
+            revoke_all_sessions()
         revoke_session(session.get(_SESSION_KEY))
         session.clear()
         response = jsonify({"ok": True})

@@ -188,7 +188,7 @@ def _protein_amount(name: str) -> str:
         return "2-3 unidades"
     if "jamon" in value:
         return "100-140 g"
-    if "yogur" in value or "alpro" in value or "queso fresco" in value:
+    if "yogur" in value or "batido" in value or "queso fresco" in value:
         return "1-2 raciones"
     return "1 ración alta"
 

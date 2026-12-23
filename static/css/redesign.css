@@ -68,12 +68,16 @@ input, select, textarea { font-size: 16px; }
 
 /* ---------- tabs: plain underline row, scrolls sideways ---------- */
 .tabs { padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; gap: 0; }
-.tabs button, .tabs a { min-height: 48px; padding: 0 16px; border-radius: 0; border-bottom: 3px solid transparent; font-size: 16px; }
+.tabs button, .tabs a { min-height: 48px; padding: 0 16px; border: 0; border-radius: 0; border-bottom: 3px solid transparent; font-size: 16px; }
 .tabs button.is-active { background: transparent; color: var(--primary); border-bottom-color: var(--primary); }
+@media (max-width: 480px) { /* the five sections fit without cutting the last one */
+  #sectionTabs .tabs button, #sectionTabs .tabs a { flex: 1 0 auto; justify-content: center; text-align: center; padding: 0 5px; font-size: 14.5px; }
+  #sectionTabs .tab-actions { flex: 1; flex-wrap: nowrap; gap: 0; }
+}
 
 /* ---------- blocks and rows: hairlines, no boxes ---------- */
-.kpi, .compact-card, .lookup-box, .pg-tile, .pg-insight, .pg-details, .pantry-hero, .pantry-stat { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
-.food-row, .lookup-item, .strava-activity-row, .pantry-item-card, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.kpi, .compact-card, .lookup-box, .pg-tile, .pg-insight, .pg-details { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
+.food-row, .lookup-item, .strava-activity-row, .tpl-row { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
 .food-row, .tpl-row, .lookup-item { padding-top: 12px; padding-bottom: 12px; }
 .food-row small, .tpl-row small, .lookup-item small { font-size: 15px; }
 
@@ -82,7 +86,7 @@ input, select, textarea { font-size: 16px; }
 .pg-mini > span, .goals-computed > article { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
 .pg-mini b { font-size: 22px; order: 2; }
 .goals-computed > article { flex-wrap: wrap; }
-.empty, .template-loader, .totals, .dpp-coach-avoid { border-radius: 0; }
+.empty, .totals, .dpp-coach-avoid { border-radius: 0; }
 .empty { border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: transparent; }
 .pg-range { display: flex; gap: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; overflow-x: auto; }
 .pg-range button { flex: 0 0 auto; white-space: nowrap; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-size: 16px; }
@@ -156,5 +160,5 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 .next-meal .prot-tip strong { color: var(--text, #e6edf3); font-weight: 600; }
 
 /* v0.9.9 Today header on phones: the date gets its own row, status pill and "mark incomplete" sit below on one line each */
-@media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill,.day-head .incomplete-btn{white-space:nowrap;margin-left:0} }
+@media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill{white-space:nowrap;margin-left:0} }
 .next-meal .prot-tip span { display: block; margin-top: 2px; }

@@ -14,6 +14,7 @@ let __stravaPreview = []; // shared with strava-v018.js
 
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => Number(n || 0).toLocaleString('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'}); // 1.470, not 1470
+const kgText = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}); // 88,0 next to 87,2
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ui5Esc = esc;
 const localIso = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -25,10 +26,13 @@ const day = () => selectedDate || today();
 function setSelectedDate(value) { selectedDate = value === today() ? '' : value; }
 
 let toastLockUntil = 0; // keeps "guardado en el móvil" visible over the caller's own "guardado" toast
-function toast(msg, lock) { if (!lock && Date.now() < toastLockUntil) return; if (lock) toastLockUntil = Date.now() + 2500; const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
-/* Offline queue: new meals, weights and workouts saved without connection wait on this device
+/* action = ['Deshacer', fn]: a button inside the message, which then stays longer. */
+function toast(msg, lock, action) { if (!lock && Date.now() < toastLockUntil) return; if (lock) toastLockUntil = Date.now() + 2500; const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.toggle('has-action', !!action);
+  if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action[0]; b.onclick = () => { t.classList.remove('show', 'has-action'); action[1](); }; t.append(b); toastLockUntil = 0; }
+  t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show', 'has-action'), action ? 8000 : 2600); }
+/* Offline queue: new meals, weights, workouts and menu or shopping changes saved without connection wait on this device
    (localStorage) and are sent in order as soon as the Raspberry is reachable again. */
-const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts'];
+const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts', '/api/week-menu'];
 function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
 function writeQueue(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) { /* private mode */ } }
 function enqueue(path, body) { const q = readQueue(); q.push({path, body, at: Date.now()}); writeQueue(q); }
@@ -82,7 +86,7 @@ async function api(path, opts = {}) {
   if (r.headers?.get?.('X-DPP-Saved')) toast('Sin conexión con la Raspberry: ves los últimos datos guardados'); // answered by sw.js
   return handle(r);
 }
-/* Only meals, weights and workouts may wait offline; everything else (settings, secrets) goes through api() and is never stored. */
+/* Only the paths in QUEUEABLE may wait offline; everything else (settings, secrets) goes through api() and is never stored. */
 async function apiQueued(path, payload) {
   if (!QUEUEABLE.includes(path)) throw new Error('Ruta no admitida sin conexión');
   // client_id lets the server ignore a retry whose first response was lost
@@ -120,7 +124,7 @@ async function busy(btn, fn) {
   try { return await fn(); } catch (e) { toast(e.message || 'Error'); } finally { if (btn) btn.disabled = false; }
 }
 
-async function load() { const again = !!state; state = await api('/api/state'); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
+async function load() { const again = !!state; state = await api('/api/state'); window.dppMenuPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
 /* Five sections (same on desktop sidebar and phone bottom bar); related pages are tabs inside one section. */
 const SECTIONS = [
   {id: 'hoy', label: 'Hoy', icon: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', tabs: [['home', 'Hoy']]},
@@ -141,7 +145,7 @@ function renderNav() {
   }
   const tabs = $('#sectionTabs');
   if (tabs) {
-    const actions = cur.id === 'ajustes' ? '<span class="tab-actions"><button type="button" onclick="openHelpModal()">Ayuda</button><a href="/api/backup/download">Exportar datos</a><button type="button" onclick="document.getElementById(\'btnLogout\')?.click()">Salir</button></span>' : '';
+    const actions = cur.id === 'ajustes' ? '<span class="tab-actions"><button type="button" onclick="openHelpModal()">Ayuda</button><button type="button" onclick="openPrivacy()">Privacidad</button><a href="/api/backup/download">Exportar</a><button type="button" onclick="document.getElementById(\'btnLogout\')?.click()">Salir</button></span>' : '';
     tabs.innerHTML = cur.tabs.length > 1 || actions ? `<div class="tabs" role="tablist">${cur.tabs.length > 1 ? cur.tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${id === page}" class="${id === page ? 'is-active' : ''}" onclick="go('${id}')">${esc(label)}</button>`).join('') : ''}${actions}</div>` : '';
     const row = tabs.querySelector('.tabs'), on = tabs.querySelector('.is-active');
     if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; // keep the open tab in view on phones
@@ -179,105 +183,25 @@ function shiftDay(n) { const d = new Date(day() + 'T12:00:00'); d.setDate(d.getD
 function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n); }
 function mealCardCompact(m) { return window.DPPDashboardMealCard.mealCardCompact(m); }
 function workoutCardCompact(w) { return window.DPPDashboardWorkoutCard.workoutCardCompact(w); }
-const remove = (path, ask, done) => confirm(ask) && busy(null, async () => { await api(path, {method: 'DELETE'}); toast(done); await load(); });
-const deleteMeal = (id) => remove('/api/meals/' + Number(id), '¿Borrar comida?', 'Comida borrada');
-const deleteWorkout = (id) => remove('/api/workouts/' + Number(id), '¿Borrar entreno?', 'Entreno borrado');
+/* Deleting does not ask: it can be undone (the server keeps the record for 10 minutes). */
+const remove = (path, done) => busy(null, async () => {
+  const {undo} = await api(path, {method: 'DELETE'}); await load();
+  toast(done, false, undo && ['Deshacer', () => busy(null, async () => { await api('/api/undo', {method: 'POST', body: JSON.stringify({token: undo})}); await load(); toast('Recuperado'); })]);
+});
+const deleteMeal = (id) => remove('/api/meals/' + Number(id), 'Comida borrada');
+const deleteWorkout = (id) => remove('/api/workouts/' + Number(id), 'Entreno borrado');
 async function repeatMeal(id, btn) {
-  await busy(btn, async () => { await api(`/api/meals/${Number(id)}/duplicate`, {method: 'POST', body: JSON.stringify({date: today(), time: nowHM()})}); toast('Comida repetida hoy'); setSelectedDate(today()); await load(); });
+  await busy(btn, async () => { await api(`/api/meals/${Number(id)}/duplicate`, {method: 'POST', body: JSON.stringify({date: today(), time: nowHM()})}); setSelectedDate(today()); await load(); toast('Comida repetida hoy'); });
 }
 
-/* ---------- Registrar comida ---------- */
-/* The meal being written survives a reload of the data or a visit to another tab: only saving or "Limpiar" empties it. */
-let mealDraft = {};
-function keepDraft(el) { mealDraft[el.id] = el.value; }
-function mealTypeNow(h = new Date().getHours()) { return h < 12 ? 'Desayuno' : h < 16 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
-function renderRegister() {
-  const type = mealDraft.mName || mealTypeNow();
-  $('#view').innerHTML = `<div class="register-grid">
-    <section class="card register-main">
-      <div class="section-title compact-title"><div><h3>Nueva comida</h3><p>1) carga plantilla o busca alimentos · 2) cambia gramos · 3) guarda</p></div></div>
-      <div class="row">
-        <div class="field span-3"><label>Fecha</label><input id="mDate" type="date" value="${esc(mealDraft.mDate || day())}" oninput="keepDraft(this)"></div>
-        <div class="field span-2"><label>Hora</label><input id="mTime" type="time" value="${esc(mealDraft.mTime || nowHM())}" oninput="keepDraft(this)"></div>
-        <div class="field span-3"><label>Tipo</label><select id="mName" onchange="keepDraft(this)">${['Desayuno', 'Pre-comida', 'Comida', 'Merienda', 'Cena', 'Post-entreno'].map((x) => `<option${x === type ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
-        <div class="field span-4"><label>Notas</label><input id="mNotes" value="${esc(mealDraft.mNotes || '')}" oninput="keepDraft(this)" placeholder="pasta seca, tupper, post-HIIT..."></div>
-      </div>
-      <div class="template-loader">
-        <div><b>Cargar plantilla</b><small>Se añade a esta comida y puedes cambiar gramos antes de guardar.</small></div>
-        <select id="tplSelect"><option value="">Elegir plantilla...</option>${templateOptions()}</select>
-        <button class="btn secondary" onclick="loadTemplateToMeal($('#tplSelect').value)">Cargar</button>
-      </div>
-      <div id="mealBuilder" class="meal-items"></div>
-      <div class="sticky-actions">
-        <button class="btn" onclick="saveMeal(this)">Guardar comida</button>
-        <button class="btn secondary" onclick="saveMealAsTemplate()">Guardar como plantilla</button>
-        <button class="btn secondary" onclick="clearMeal()">Limpiar</button>
-      </div>
-    </section>
-    <section class="card add-food-panel" aria-label="Añadir producto">
-      <h3>Añadir producto</h3>
-      <div class="field"><label>Buscar alimento guardado</label><input id="foodSearch" placeholder="pollo, pasta, yogur..." autocomplete="off" oninput="renderSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.closest('.add-food-panel').querySelector('.suggestions button')?.click()}"></div>
-      <div class="field" style="margin-top:10px"><label>Gramos</label><input id="foodGrams" type="number" inputmode="decimal" min="0" placeholder="ración típica"></div>
-      <div id="suggestions" class="suggestions"></div>
-      <p class="muted">Tip: si es una plantilla, cárgala y cambia solo gramos. Enter añade el primer resultado.</p>
-    </section>
-  </div>`;
-  renderMealBuilder(); renderSuggestions();
-}
 function normText(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-/* Restored in v0.1.0: the search list was referenced but never defined, so food search threw. */
-function renderSuggestions() {
-  const box = $('#suggestions'); if (!box || !state) return;
-  const terms = normText($('#foodSearch')?.value).split(/\s+/).filter(Boolean);
-  const scored = state.foods.map((f) => {
-    const hay = normText(`${f.name} ${f.brand || ''}`);
-    if (terms.length && !terms.every((t) => hay.includes(t))) return null;
-    const starts = terms.length && normText(f.name).startsWith(terms[0]) ? 2 : 0;
-    return {f, score: starts + (Number(f.purchased) ? 1 : 0)};
-  }).filter(Boolean).sort((a, b) => b.score - a.score || a.f.name.localeCompare(b.f.name, 'es')).slice(0, terms.length ? 12 : 6);
-  box.innerHTML = (terms.length ? '' : '<small class="muted">Frecuentes · escribe para buscar en todo el catálogo</small>') + (scored.length ? scored.map(({f}) => `<button type="button" onclick="addFood(${Number(f.id)})"><b>${esc(f.name)}</b><br><small class="muted">${fmt(f.kcal)} kcal · ${fmt(f.protein)} g prot /100 g · ración ${fmt(f.typical_g)} g${f.brand ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></button>`).join('')
-    : `<div class="empty">Sin resultados. Créalo en <a href="#" onclick="go('foods');return false">Alimentos</a> (OCR, código de barras o manual).</div>`);
-}
-function loadTemplateToMeal(id) {
-  if (!id) { toast('Elige una plantilla'); return; }
-  const t = state.templates.find((x) => String(x.id) === String(id));
-  if (!t) { toast('Plantilla no encontrada'); return; }
-  let p = {items: []}; try { p = JSON.parse(t.payload); } catch (e) { /* keep empty */ }
-  const missing = [];
-  mealItems = (p.items || []).map((it) => { const f = foodByName(it.food); if (!f) missing.push(it.food); return f ? calcFood(f, it.grams) : null; }).filter(Boolean);
-  if ($('#mNotes') && !$('#mNotes').value) { $('#mNotes').value = t.notes || ''; keepDraft($('#mNotes')); }
-  renderMealBuilder(); toast(missing.length ? `Plantilla cargada; faltan en el catálogo: ${missing.join(', ')}` : 'Plantilla cargada: cambia gramos y guarda');
-}
-function addFood(id) {
-  const f = foodById(id); if (!f) { toast('Ese alimento no está disponible; recarga la página'); return; }
-  const g = Number($('#foodGrams').value || f.typical_g || 100);
-  mealItems.push(calcFood(f, g)); $('#foodSearch').value = ''; $('#foodGrams').value = '';
-  renderMealBuilder(); renderSuggestions(); $('#foodSearch')?.focus();
-}
-function renderMealBuilder() {
-  const advice = mealAdvice(mealItems);
-  $('#mealBuilder').innerHTML = `${mealItems.length ? mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${fmt(it.kcal)} kcal · ${fmt(it.protein)} g prot.</small></div><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onchange="changeMealGram(${idx},this.value)"><button class="btn small danger" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('') : '<div class="empty">Busca un producto y añádelo. Después solo cambias gramos.</div>'}${mealItems.length ? `<div class="totals"><span class="pill ${advice.cls}">${advice.label}</span><b>${fmt(advice.t.kcal)} kcal</b><b>${fmt(advice.t.protein)} g proteína</b><span class="muted">${advice.text}</span></div>` : ''}`;
-}
-function changeMealGram(idx, val) { const f = foodById(mealItems[idx].food_id); if (f) mealItems[idx] = calcFood(f, Number(val || 0)); renderMealBuilder(); }
-function removeMealItem(idx) { mealItems.splice(idx, 1); renderMealBuilder(); }
-function clearMeal() { mealItems = []; mealDraft = {}; renderRegister(); }
-async function saveMeal(btn) {
-  if (!mealItems.length) { toast('Añade alimentos'); return; }
-  await busy(btn, async () => {
-    await apiQueued('/api/meals', {date: $('#mDate').value, time: $('#mTime').value, name: $('#mName').value, notes: $('#mNotes').value, items: mealItems.map((i) => ({food_id: i.food_id, food_name: i.food_name, grams: i.grams}))});
-    toast('Comida guardada'); setSelectedDate($('#mDate').value); mealItems = []; mealDraft = {}; await load(); go('home');
-  });
-}
+/* How often each food was eaten: the ones you use come first in every list. */
+function foodUses() { const n = new Map(); state.meals.forEach((m) => (m.items || []).forEach((i) => n.set(i.food_name, (n.get(i.food_name) || 0) + 1))); return n; }
 async function saveWeight(btn) {
   await busy(btn, async () => {
     const r = await apiQueued('/api/weights', {date: $('#wDate').value, time: $('#wTime').value, kg: $('#wKg').value, official: $('#wOfficial').value === '1', context: $('#wCtx').value});
-    toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado'); await load(); go('weights');
+    dppCloseSheet(); toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado'); await load();
   });
-}
-async function saveMealAsTemplate() {
-  if (!mealItems.length) { toast('Añade alimentos primero'); return; }
-  const name = prompt('Nombre de plantilla'); if (!name) return;
-  try { await api('/api/templates', {method: 'POST', body: JSON.stringify({name, notes: $('#mNotes').value, kind: 'meal', payload: {items: mealItems.map((i) => ({food: i.food_name, grams: i.grams}))}})}); toast('Plantilla guardada'); await load(); } catch (e) { toast(e.message); }
 }
 
 /* ---------- Plantillas ---------- */
@@ -299,50 +223,29 @@ function templateGuide(t) {
 }
 function templateCard(t) {
   const items = templateItems(t); const total = calcList(items);
-  return `<div class="card template-card" data-template="${Number(t.id)}"><h3>${esc(t.name)}</h3>${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)} kcal · ${fmt(it.protein)} g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)} kcal</b><b>${fmt(total.protein)} g prot.</b></div><button class="btn" onclick="saveTemplateMeal(${Number(t.id)}, this)">Guardar ahora</button></div>`;
+  return `<div class="card template-card" data-template="${Number(t.id)}"><h3>${esc(t.name)}</h3>${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)} kcal · ${fmt(it.protein)} g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)} kcal</b><b>${fmt(total.protein)} g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Registrar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
 }
+const cardItems = (id) => [...document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`)].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
 async function saveTemplateMeal(id, btn) {
-  const t = state.templates.find((x) => Number(x.id) === Number(id)); const card = document.querySelector(`[data-template="${Number(id)}"]`);
-  const items = [...card.querySelectorAll('[data-tgram]')].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
+  const t = state.templates.find((x) => Number(x.id) === Number(id)), items = cardItems(id);
   if (!items.length) { toast('La plantilla no tiene alimentos del catálogo'); return; }
-  await busy(btn, async () => { await apiQueued('/api/meals', {date: day(), time: nowHM(), name: t.name, notes: t.notes, items}); toast('Plantilla registrada'); await load(); go('home'); });
+  await busy(btn, async () => { await apiQueued('/api/meals', {date: day(), time: nowHM(), name: t.name, notes: t.notes, items}); toast('Plantilla registrada'); await load(); if (page === 'templates') go('home'); });
 }
 
 /* ---------- Alimentos ---------- */
 function renderFoods() {
-  selectedFoodPhoto = ''; selectedFoodImage = '';
-  $('#view').innerHTML = `<div class="food-search"><input id="foodFilter" type="search" aria-label="Buscar alimento" placeholder="Buscar: leche, Hacendado, 8480000…" value="${esc(foodQuery)}" oninput="foodQuery=this.value;renderFoodList()">
+  $('#view').innerHTML = `<div class="food-search"><input id="foodFilter" type="search" aria-label="Buscar alimento" placeholder="Nombre, marca o código" value="${esc(foodQuery)}" oninput="foodQuery=this.value;renderFoodList()">
     <button class="btn" type="button" onclick="openFoodForm()">+ Nuevo</button></div>
   <div class="chips food-kinds">${[['all','Todos'],['mine','Míos'],['super','Supermercado'],['generic','Genéricos']].map(([k,l]) => `<button type="button" class="chip${foodKind === k ? ' active' : ''}" onclick="foodKind='${k}';render()">${l}</button>`).join('')}</div>
-  <details id="foodForm" class="card"><summary><h3>Nuevo o editar alimento</h3><small>Escanea el código, sube una foto de la etiqueta o escribe los valores por 100 g.</small></summary>
-      <div id="foodLookup"></div>
-      <div class="photo-box"><div><b>Foto etiqueta</b><small>Se lee aquí mismo: sube la foto, revisa las cifras y guarda.</small></div><input id="fPhoto" type="file" accept="image/*" onchange="uploadFoodPhoto()"><div id="photoPreview"></div></div>
-      <div class="row">
-        <div class="field span-6"><label>Nombre</label><input id="fName" placeholder="Ej. Yogur Eroski +Proteína 120 g"></div>
-        <div class="field span-6"><label>Marca</label><input id="fBrand" placeholder="Eroski, ElPozo..."></div>
-        <div class="field span-3"><label>kcal / 100 g</label><input id="fKcal" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>proteína / 100 g</label><input id="fProt" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>hidratos</label><input id="fCarbs" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>grasa</label><input id="fFat" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>azúcar</label><input id="fSugar" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>sal</label><input id="fSalt" type="number" inputmode="decimal"></div>
-        <div class="field span-3"><label>ración g</label><input id="fTypical" type="number" inputmode="decimal" value="100"></div>
-        <div class="field span-3"><label>Comprado</label><select id="fPurchased"><option value="1">Sí</option><option value="0">No</option></select></div>
-        <input id="fBarcode" type="hidden">
-        <div class="field span-12"><label>Nota etiqueta</label><textarea id="fSource" placeholder="Ej. Por unidad 120 g: 68 kcal, 10 g proteína..."></textarea></div>
-        <div class="field span-12"><label>Uso</label><input id="fNotes" placeholder="Desayuno, merienda, tupper..."></div>
-      </div>
-      <button class="btn" onclick="saveFood(this)">Guardar alimento</button>
-    </details>
   <div id="foodList" class="food-rows"></div>
   <p class="muted page-hint">Las fotos de producto y los datos de etiqueta vienen de Open Food Facts (fotos CC BY-SA, datos ODbL). Las tuyas son privadas.</p>`;
   renderFoodList();
-  window.DPPFoodLookup?.mount('#foodLookup');
 }
 function renderFoodList() {
   const q = normText($('#foodFilter')?.value);
-  const foods = state.foods.filter((f) => foodKindOf(f) && normText(`${f.name} ${f.brand} ${f.barcode || ''}`).includes(q));
-  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : '<span class="thumb thumb-none" aria-hidden="true"></span>'}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${esc(f.brand || 'Mío')} · ración ${fmt(f.typical_g)} g · ${foodOrigin(f)}</small></div><span class="food-kcal">${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)} g<small>prot</small></span><button class="icon-btn" type="button" aria-label="Borrar ${esc(f.name)}" onclick="event.stopPropagation();deleteFood(${Number(f.id)})">×</button></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
+  const uses = foodUses();
+  const foods = state.foods.filter((f) => foodKindOf(f) && normText(`${f.name} ${f.brand} ${f.barcode || ''}`).includes(q)).sort((a, b) => (uses.get(b.name) || 0) - (uses.get(a.name) || 0));
+  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : `<span class="thumb thumb-none" aria-hidden="true">${esc(f.name.charAt(0))}</span>`}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[f.brand === 'Genérico (aprox.)' ? 'Genérico' : esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)} g`, f.brand === 'Genérico (aprox.)' ? '' : foodOrigin(f)].filter(Boolean).join(' · ')}</small></div><span class="food-kcal">${f.brand === 'Genérico (aprox.)' ? '≈ ' : ''}${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)} g<small>prot</small></span></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
 }
 function fillFoodForm(food) {
   const set = (id, val) => { const el = $(id); if (el && val !== undefined && val !== null) el.value = String(val); };
@@ -358,12 +261,37 @@ let foodKind = 'all', foodQuery = '';
 function foodOrigin(f) {
   if (/Open Food Facts/.test(f.source_note || '')) return '<span class="origin origin-label" title="Valores de la etiqueta del producto (Open Food Facts). Compáralos con tu envase.">etiqueta</span>';
   if (f.brand === 'Genérico (aprox.)') return '<span class="origin origin-approx" title="Valor medio aproximado de tablas de composición: puede variar según pieza, cocinado y marca.">aproximado</span>';
-  return '<span class="origin origin-mine" title="Lo has creado o editado tú.">tuyo</span>';
+  return '';
 }
 function foodKindOf(f) { const k = /Open Food Facts/.test(f.source_note || '') ? 'super' : f.brand === 'Genérico (aprox.)' ? 'generic' : 'mine'; return foodKind === 'all' || foodKind === k; }
-function openFoodForm() { const d = $('#foodForm'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } }
-function editFood(id) { const f = foodById(id); if (!f) return; selectedFoodPhoto = f.photo_path || ''; fillFoodForm(f); openFoodForm(); toast('Edita y guarda (mismo nombre = actualizar)'); }
-async function deleteFood(id) { const f = foodById(id); if (!f || !confirm(`¿Borrar "${f.name}" del catálogo? Las comidas ya registradas no cambian.`)) return; try { await api('/api/foods/' + Number(id), {method: 'DELETE'}); toast('Alimento borrado'); await load(); } catch (e) { toast(e.message); } }
+function openFoodForm(food) {
+  selectedFoodPhoto = ''; selectedFoodImage = '';
+  const id = Number(food?.id) || 0;
+  dppSheet(id ? 'Editar alimento' : 'Nuevo alimento', `${id ? '<details class="sheet-more"><summary>Volver a leer la etiqueta o el código</summary>' : ''}<div id="foodLookup"></div>
+  <div class="photo-box"><label class="btn secondary">Foto de la etiqueta<input id="fPhoto" class="visually-hidden" type="file" accept="image/*" onchange="uploadFoodPhoto()"></label><small>Rellena las cifras a partir de la foto: revísalas antes de guardar.</small><div id="photoPreview"></div></div>${id ? '</details>' : ''}
+  <input id="fId" type="hidden" value="${id || ''}">
+  <div class="row">
+    <div class="field span-6"><label>Nombre</label><input id="fName" placeholder="Ej. Yogur natural"></div>
+    <div class="field span-6"><label>Marca</label><input id="fBrand" placeholder="Eroski, ElPozo..."></div>
+    <div class="field span-3"><label>Kcal por 100 g</label><input id="fKcal" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Proteína por 100 g</label><input id="fProt" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Hidratos</label><input id="fCarbs" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Grasa</label><input id="fFat" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Azúcar</label><input id="fSugar" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Sal</label><input id="fSalt" type="number" inputmode="decimal"></div>
+    <div class="field span-3"><label>Ración (g)</label><input id="fTypical" type="number" inputmode="decimal" value="100"></div>
+    <div class="field span-3"><label>Comprado</label><select id="fPurchased"><option value="1">Sí</option><option value="0">No</option></select></div>
+    <input id="fBarcode" type="hidden">
+    <div class="field span-12"><label>Nota etiqueta</label><textarea id="fSource" placeholder="Ej. Por unidad 120 g: 68 kcal, 10 g proteína..."></textarea></div>
+    <div class="field span-12"><label>Uso</label><input id="fNotes" placeholder="Desayuno, merienda, tupper..."></div>
+  </div>
+  <button class="btn block" type="button" onclick="saveFood(this)">Guardar alimento</button>
+  ${id ? `<button class="text-btn danger" type="button" onclick="deleteFood(${id})">Borrar del catálogo</button>` : ''}`);
+  window.DPPFoodLookup?.mount('#foodLookup');
+  if (food) fillFoodForm(food);
+}
+function editFood(id) { const f = foodById(id); if (f) openFoodForm(f); }
+async function deleteFood(id) { const f = foodById(id); if (!f || !confirm(`¿Borrar "${f.name}" del catálogo? Las comidas ya registradas no cambian.`)) return; try { await api('/api/foods/' + Number(id), {method: 'DELETE'}); dppCloseSheet(); toast('Alimento borrado'); await load(); } catch (e) { toast(e.message); } }
 function ocr3Set(id, val) { const el = document.querySelector(id); if (!el || val === undefined || val === null || val === '') return; el.value = String(val).replace(',', '.'); }
 function ocr3Badge(text, cls = 'info') { return `<span class="ocr3-badge ${cls}">${esc(text)}</span>`; }
 function applyLabelResult(r) {
@@ -393,48 +321,59 @@ async function uploadFoodPhoto() {
 }
 async function saveFood(btn) {
   await busy(btn, async () => {
-    await api('/api/foods', {method: 'POST', body: JSON.stringify({name: $('#fName').value, brand: $('#fBrand').value, kcal: $('#fKcal').value, protein: $('#fProt').value, carbs: $('#fCarbs').value, fat: $('#fFat').value, sugar: $('#fSugar').value, salt: $('#fSalt').value, typical_g: $('#fTypical').value, purchased: $('#fPurchased').value === '1', source_note: $('#fSource').value, notes: $('#fNotes').value, photo_path: selectedFoodPhoto, barcode: $('#fBarcode')?.value || '', image_url: selectedFoodImage})});
-    toast('Alimento guardado'); await load(); go('foods');
+    await api('/api/foods', {method: 'POST', body: JSON.stringify({id: Number($('#fId').value) || undefined, name: $('#fName').value, brand: $('#fBrand').value, kcal: $('#fKcal').value, protein: $('#fProt').value, carbs: $('#fCarbs').value, fat: $('#fFat').value, sugar: $('#fSugar').value, salt: $('#fSalt').value, typical_g: $('#fTypical').value, purchased: $('#fPurchased').value === '1', source_note: $('#fSource').value, notes: $('#fNotes').value, photo_path: selectedFoodPhoto, barcode: $('#fBarcode')?.value || '', image_url: selectedFoodImage})});
+    dppCloseSheet(); toast('Alimento guardado'); await load();
   });
 }
 
 /* ---------- Peso ---------- */
 function ui5OfficialWeights() { return state.weights.filter((w) => w.official).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); }
-function ui5Trend() {
-  const ws = ui5OfficialWeights(); if (ws.length < 2) return {label: 'Sin tendencia', cls: 'neutral', text: 'Registra 2+ pesos oficiales de mañana.'};
-  const f = ws[0], l = ws.at(-1), days = Math.max(1, (new Date(l.date) - new Date(f.date)) / 86400000), delta = Number(l.kg) - Number(f.kg);
-  if (days < 7 || ws.length < 5) return {label: delta < 0 ? 'Bajada inicial' : delta > 0 ? 'Subida inicial' : 'Estable', cls: 'info', text: `${fmt(delta)} kg desde el ${shortDate(f.date)}. Aún son pocos días para calcular un ritmo.`};
-  const weekly = delta / days * 7; const text = `${fmt(delta)} kg · ${fmt(weekly)} kg/sem aprox.`;
-  if (weekly < -1) return {label: 'Bajada rápida', cls: 'warn', text};
-  if (weekly < -0.35) return {label: 'Bajada correcta', cls: 'good', text};
-  if (delta > 0) return {label: 'Subiendo', cls: 'bad', text};
-  return {label: 'Estable', cls: 'info', text};
+/* One rate for the whole app: the line through the official weigh-ins of the last 28 days (same as Progreso). */
+window.dppWeightRate = function () {
+  const at = (iso) => new Date(iso + 'T12:00:00').getTime() / 86400000, now = at(today());
+  const pts = ui5OfficialWeights().map((w) => [at(w.date), Number(w.kg)]).filter((p) => now - p[0] < 28);
+  if (pts.length < 4 || pts.at(-1)[0] - pts[0][0] < 7) return null;
+  const avg = (k) => pts.reduce((a, p) => a + p[k], 0) / pts.length, mx = avg(0), my = avg(1);
+  const rate = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0) * 7;
+  const [label, tone] = rate < -1 ? ['Bajada muy rápida', 'warn'] : rate <= -0.2 ? ['Bajada correcta', 'good'] : rate > 0.15 ? ['Subiendo', 'bad'] : ['Estable', 'info'];
+  return {rate, label, tone};
+};
+function weightNote() {
+  const ws = ui5OfficialWeights(); if (ws.length < 2) return '';
+  const delta = Number(ws.at(-1).kg) - Number(ws[0].kg), r = window.dppWeightRate();
+  return `${r ? `<b class="${r.tone}">${r.label}</b>: ${r.rate.toLocaleString('es-ES', {maximumFractionDigits: 2})} kg por semana en las últimas 4. ` : ''}${delta > 0 ? '+' : ''}${kgText(delta)} kg desde el ${esc(window.friendlyDate(ws[0].date).toLowerCase())}.`;
 }
-function weightChart() {
-  const ws = ui5OfficialWeights().slice(-14); if (ws.length < 2) return '<div class="empty">Cuando tengas 2+ pesos oficiales aparece la gráfica.</div>';
-  const vals = ws.map((w) => Number(w.kg)), min = Math.min(...vals) - 0.25, max = Math.max(...vals) + 0.25, W = 640, H = 280, L = 68, R = 32, T = 42, B = 56, pw = W - L - R, ph = H - T - B;
-  const x = (i) => L + i * (pw / (ws.length - 1)), y = (v) => T + (max - v) / (max - min) * ph;
-  const pts = ws.map((w, i) => `${x(i)},${y(Number(w.kg))}`).join(' ');
-  const ticks = [min, (min + max) / 2, max].map((v) => `<line x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}" stroke="rgba(31,60,90,.13)"/><text x="14" y="${y(v) + 5}" font-size="13" font-weight="800" fill="#314964">${fmt(v)}</text>`).join('');
-  const dots = ws.map((w, i) => `<g><circle cx="${x(i)}" cy="${y(Number(w.kg))}" r="6" fill="#2563eb" stroke="#fff" stroke-width="2"/>${i === ws.length - 1 || i === 0 ? `<text x="${x(i)}" y="${y(Number(w.kg)) - 14}" text-anchor="middle" font-size="13" font-weight="900" fill="#0b1726">${fmt(w.kg)}</text>` : ''}<title>${esc(shortDate(w.date))} ${esc(w.time)}: ${fmt(w.kg)} kg</title></g>`).join('');
-  const tr = ui5Trend();
-  return `<div class="ui5-chartbox"><svg class="chart ui5-weight-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Peso oficial reciente">${ticks}<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}<text x="${L}" y="${H - 18}" font-size="13" font-weight="800" fill="var(--text-2)">${esc(shortDate(ws[0].date))}</text><text x="${W - R}" y="${H - 18}" text-anchor="end" font-size="13" font-weight="800" fill="var(--text-2)">${esc(shortDate(ws.at(-1).date))}</text></svg><div class="ui5-trend"><span class="ui5-chip ${tr.cls}">${esc(tr.label)}</span><b>${esc(tr.text)}</b></div></div>`;
+function drawWeightChart() {
+  const byDay = new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)]));
+  const box = $('#wChart'); if (!box) return;
+  if (byDay.size < 2) { box.innerHTML = '<div class="empty">Con dos pesos oficiales aparece la gráfica.</div>'; return; }
+  const from = [...byDay.keys()].find((d) => (new Date(today()) - new Date(d)) / 86400000 < 90) || [...byDay.keys()].at(-1);
+  const dates = []; for (const d = new Date(from + 'T12:00:00'), end = new Date(today() + 'T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toLocaleDateString('sv-SE'));
+  const values = dates.map((d) => byDay.get(d) ?? null), {s1} = window.DPPCharts.COLORS;
+  window.DPPCharts.timeChart(box, {dates, ariaLabel: 'Peso oficial de los últimos 90 días', series: [{label: 'Peso oficial', type: 'line', join: true, color: s1, values, unit: ' kg', digits: 1, endLabel: true}]});
 }
 /* Long lists render 30 rows; "Ver más" adds 30 more (phones choked on 20 000 px pages). */
 const LIST_LIMITS = {};
 function listLimit(key) { return LIST_LIMITS[key] || 30; }
 function showMore(key, n) { const y = window.scrollY; LIST_LIMITS[key] = n; $('#view').classList.add('no-rise'); render(); window.scrollTo(0, y); }
 function moreButton(key, total) { const shown = listLimit(key); return total > shown ? `<button class="btn secondary more-btn" type="button" onclick="showMore('${key}', ${shown + 30})">Ver más (${total - shown})</button>` : ''; }
+/* Before noon it is the official weigh-in; later in the day, a reference. */
+function weightFields() {
+  const last = latestWeight(), official = nowHM() < '12:00';
+  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Tipo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Oficial (mañana)</option><option value="0"${official ? '' : ' selected'}>Referencia</option></select></div></div>
+      <details class="more-fields"><summary>Fecha, hora y contexto</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Contexto</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
+      <button class="btn block" type="button" onclick="saveWeight(this)">Guardar peso</button>`;
+}
+function openWeightForm() { dppSheet('Registrar peso', weightFields()); $('#wKg').focus(); }
 function renderWeights() {
   const all = [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Registrar peso</h3>
-      <div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" inputmode="decimal" placeholder="kg de hoy"></div><div class="field span-6"><label>Tipo</label><select id="wOfficial"><option value="1">Oficial (mañana)</option><option value="0">Referencia</option></select></div></div>
-      <details class="more-fields"><summary>Fecha, hora y contexto</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Contexto</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
-      <button class="btn block" onclick="saveWeight(this)">Guardar peso</button></div>
-    <div class="card"><h3>Peso oficial</h3>${weightChart()}<p class="muted small-note">Solo pesos oficiales. Más detalle en <a href="#" onclick="go('progress');return false">Progreso</a>.</p></div></div>
-    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${fmt(w.kg)} kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? 'oficial' : 'referencia'}${w.context ? ' · ' + esc(w.context) : ''}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+      ${weightFields()}</div>
+    <div class="card"><h3>Peso oficial</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
+    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)} kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? 'oficial' : 'referencia'}${w.context ? ' · ' + esc(w.context) : ''}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+  drawWeightChart();
 }
-const deleteWeight = (id) => remove('/api/weights/' + Number(id), '¿Borrar peso?', 'Peso borrado');
+const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');
 
 function renderIntegrations() { $('#view').innerHTML = '<div class="empty">Cargando…</div>'; }
 
@@ -448,7 +387,7 @@ function linkFieldLabels() {
     l.htmlFor = c.id;
   });
   // Controls without a visible label still get an accessible name.
-  const named = {tplSelect: 'Plantilla', fPhoto: 'Foto de la etiqueta', pantryNewCategory: 'Categoría', planRaw: 'JSON del plan'};
+  const named = {tplSelect: 'Plantilla', fPhoto: 'Foto de la etiqueta', planRaw: 'JSON del plan'};
   document.querySelectorAll('#view input:not([type=hidden]), #view select, #view textarea').forEach((c) => {
     if (c.labels?.length || c.getAttribute('aria-label')) return;
     const name = c.dataset.food ? `Gramos de ${c.dataset.food}` : c.dataset.planField === 'day' ? 'Nombre del día' : c.dataset.planField === 'status' ? 'Estado del día' : (named[c.id] || c.placeholder || '');
@@ -458,11 +397,20 @@ function linkFieldLabels() {
 function ui5ApplyShell() {
   linkFieldLabels();
   document.documentElement.dataset.ui = 'ui5';
-  const version = window.DPP_VERSION || '';
-  const e = document.querySelector('.eyebrow'); if (e) e.textContent = `Dieta controlada${version ? ' · ' + version : ''}`;
+  const e = document.querySelector('.brand p'); if (e && window.DPP_VERSION) e.textContent = `En tu servidor · ${window.DPP_VERSION}`;
 }
 function openHelpModal() {
-  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Privacidad</dt><dd>Todo se guarda en tu servidor. La IA y Open Food Facts son opcionales.</dd></dl>`);
+  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Objetivos</dt><dd>Tus metas de peso, kcal y proteína.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
+}
+function openPrivacy() {
+  dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos, menú, lista de la compra y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>
+    <dt>En este dispositivo</dt><dd>Una copia de los últimos datos, para abrir sin cobertura, y lo que falte por enviar. Al salir se borra.</dd>
+    <dt>Cookies</dt><dd>Solo una, la de tu sesión. Es imprescindible para entrar, por eso no hay aviso de cookies. Sin publicidad ni estadísticas de uso.</dd>
+    <dt>Qué sale de tu servidor</dt><dd>Nada, salvo lo que uses: Open Food Facts recibe el código o el texto que buscas; Strava, las peticiones de tus entrenos si lo conectas; la IA, si pones tu clave, los alimentos y objetivos del día o la foto de la etiqueta, nunca tus notas ni lo de Strava. «Ver en YouTube» abre su web.</dd>
+    <dt>Llevarte o borrar tus datos</dt><dd>En Ajustes puedes descargarlo todo (.db, CSV o JSON). Cada registro se borra con su ×; para borrarlo todo, para la app y elimina la carpeta <code>data</code>.</dd>
+    <dt>Si la usa más gente</dt><dd>Quien tiene el servidor responde de esos datos ante los demás.</dd>
+    <dt>Salud</dt><dd>Son cálculos orientativos. No es un producto sanitario ni consejo médico.</dd></dl>
+    <button type="button" class="btn secondary" onclick="dppLogout(true)">Cerrar sesión en todos los dispositivos</button>`);
 }
 
 $('#btnRefresh').onclick = () => load().then(() => toast('Datos actualizados')).catch((e) => toast(e.message));

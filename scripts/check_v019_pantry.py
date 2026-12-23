@@ -36,10 +36,10 @@ def main() -> None:
         saved = pantry._write_pantry([
             {"name": "Pollo", "available": True, "stock": "ok", "category": "protein", "priority": "prefer"},
             {"name": "Atún", "available": True, "stock": "ok", "category": "protein", "priority": "normal"},
-            {"name": "Alpro Protein cacao", "available": True, "stock": "ok", "category": "protein_drink", "priority": "prefer"},
+            {"name": "Batido proteico", "available": True, "stock": "ok", "category": "protein_drink", "priority": "prefer"},
             {"name": "Judías verdes", "available": True, "stock": "low", "category": "vegetable", "priority": "prefer"},
             {"name": "Arroz", "available": True, "stock": "ok", "category": "carb", "priority": "normal"},
-            {"name": "Nocilla", "available": False, "stock": "out", "category": "sweet", "priority": "avoid", "risk": "anxiety"},
+            {"name": "Galletas", "available": False, "stock": "out", "category": "sweet", "priority": "avoid"},
         ])
         assert target.exists(), "pantry.json was not created"
         assert len(saved["items"]) == 6
@@ -52,13 +52,13 @@ def main() -> None:
         options = pantry._meal_options(loaded, "padel", [])
         assert len(options) >= 2, options
         assert "Pollo" in options[0]["primary"]
-        assert "Alpro Protein cacao" not in " ".join(option["primary"] for option in options)
+        assert "Batido proteico" not in " ".join(option["primary"] for option in options)
         assert "50-60 g en seco" in options[0]["primary"]
 
         alternatives = pantry._meal_options(loaded, "sin_entreno", [options[0]["pantry_used"][0]])
         assert alternatives, "expected an alternative after excluding first protein"
         assert "Atún" in alternatives[0]["primary"]
-        assert "Alpro Protein cacao" not in alternatives[0]["primary"]
+        assert "Batido proteico" not in alternatives[0]["primary"]
 
         print("OK v0.0.19 pantry: normalization, stats, solid-protein policy and alternatives")
 

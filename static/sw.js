@@ -10,7 +10,7 @@ const SHELL = ['/', '/static/manifest.webmanifest', '/static/icon-192.png', '/st
 // Read-only API snapshots worth having offline (last values seen on this device).
 // Private photos (recipes/foods): cache-first, refreshed in the background. Nothing else under /api/ is stored besides API_READS.
 const PHOTO_RE = /^\/api\/(templates|foods)\/\d+\/photo$/;
-const API_READS = ['/api/state', '/api/profile', '/api/food-intel/day', '/api/smart-coach/day', '/api/analytics/overview', '/api/body-snapshot/latest'];
+const API_READS = ['/api/state', '/api/profile', '/api/pantry/v2', '/api/food-intel/day', '/api/smart-coach/day', '/api/analytics/overview', '/api/body-snapshot/latest'];
 
 // With poor coverage do not wait forever: open the saved copy. The answer still refreshes the cache when it arrives.
 // Once one request proves slow, the rest hardly wait for a while; otherwise page + scripts + data would each take their turn.

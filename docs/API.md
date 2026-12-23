@@ -12,6 +12,8 @@ All `/api/*` routes require authentication except `/api/auth/login`, `/api/auth/
 - `POST /api/foods` · `DELETE /api/foods/<id>`
 - `POST /api/weights` · `PUT /api/weights/<id>` · `DELETE /api/weights/<id>`
 - `POST /api/workouts` · `DELETE /api/workouts/<id>`
+- `DELETE /api/meals/<id>`, `/api/workouts/<id>` and `/api/weights/<id>` answer with `undo`, a token that `POST /api/undo` (`{"token": "…"}`) accepts for 10 minutes to bring the record back as it was.
+- `POST /api/week-menu` — weekly menu and shopping list; send only what changed: `{"days": {"2027-01-04": {"lunch": {"t": 12, "x": 1.25}, "dinner": null}}, "done": {"Tomate": true}, "extra": {"Hielo": false}}` (`t` = template id, `x` = portion; slots `breakfast`, `lunch`, `snack`, `dinner`; `null`/`false` removes). Read it in `week_menu` of `GET /api/state`. Days older than 14 days and ticks older than 6 are dropped.
 
 `POST /api/meals`, `/api/weights` and `/api/workouts` accept an optional `client_id` (text, up to 64 characters). Sending
 the same `client_id` again returns the record already stored instead of creating another one; the offline queue relies on it.

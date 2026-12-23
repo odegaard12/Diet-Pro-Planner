@@ -1,0 +1,43 @@
+"""The Coach only says what the records show."""
+
+from __future__ import annotations
+
+import unittest
+
+import _env
+import dpp_entrypoint
+from test_api_core import reset_user_data
+
+DAY, BEFORE = "2026-06-02", "2026-06-01"
+
+
+class CoachTests(unittest.TestCase):
+    def setUp(self) -> None:
+        reset_user_data()
+        self.client = dpp_entrypoint.app.test_client()
+
+    def coach(self, today=(), yesterday=()):
+        for day, meals in ((DAY, today), (BEFORE, yesterday)):
+            for name, foods in meals:
+                for food in foods:
+                    self.client.post("/api/foods", json={"name": food, "kcal": 100, "protein": 5}, headers=_env.AUTH)
+                body = {"date": day, "time": "09:00", "name": name, "items": [{"food_name": f, "grams": 100} for f in foods]}
+                self.assertEqual(self.client.post("/api/meals", json=body, headers=_env.AUTH).status_code, 200)
+        return self.client.get(f"/api/smart-coach/day?date={DAY}", headers=_env.AUTH).get_json()["coach"]
+
+    def test_an_omelette_yesterday_is_not_a_sweet(self) -> None:
+        coach = self.coach(yesterday=[("Cena tortilla", ["Tortilla francesa"])])
+        self.assertIsNone(coach["messages"]["yesterday"])
+
+    def test_sweets_yesterday_are_named(self) -> None:
+        coach = self.coach(yesterday=[("Merienda", ["Galletas María"])])
+        self.assertEqual(coach["messages"]["yesterday"], "Ayer hubo galleta: hoy come normal, sin compensar.")
+
+    def test_breakfast_message_does_not_invent_foods(self) -> None:
+        coach = self.coach(today=[("Desayuno", ["Tortilla francesa"])])
+        self.assertNotIn("plátano", coach["next_meal"]["why"])
+        self.assertIn("solo está el desayuno", coach["flags"])
+
+
+if __name__ == "__main__":
+    unittest.main()

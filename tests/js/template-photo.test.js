@@ -10,7 +10,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'static', f
 function photoOf(foods) {
   const state = {foods, templates: []};
   const ctx = vm.createContext({
-    state, window: {},
+    state, window: {matchMedia: () => ({matches: false})},
     normText: (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(),
     foodById: (id) => foods.find((f) => f.id === id),
     templateItems: (t) => t.items.map(([name, grams]) => { const f = foods.find((x) => x.name === name); return f && {food_id: f.id, food_name: name, protein: f.protein * grams / 100}; }).filter(Boolean),

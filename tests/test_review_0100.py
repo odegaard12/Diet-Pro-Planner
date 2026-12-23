@@ -18,7 +18,6 @@ from pathlib import Path
 from unittest import mock
 
 import _env
-import app as legacy
 import dpp_ai
 import dpp_config as config
 import dpp_db
@@ -27,6 +26,7 @@ import dpp_nutrition
 import dpp_photos
 import dpp_profile
 import dpp_strava_legacy as strava
+import requests
 from PIL import Image
 
 
@@ -83,6 +83,40 @@ class ReviewTests(unittest.TestCase):
         return mock.patch("dpp_strava_v018.requests.get", side_effect=get)
 
     # -- Strava
+    def test_activity_cache_expires_and_never_keeps_the_route(self):
+        self.connect_strava()
+        cache = strava.DATA / "strava_activity_cache.json"
+        cache.write_text(json.dumps({"9": {"id": 9, "_cached_at": "2020-01-01T00:00:00", "start_latlng": [1, 2]}}), encoding="utf-8")
+        with self.fake_strava([activity(110, map={"polyline": "abc"}, start_latlng=[1, 2], average_heartrate=140)]):
+            self.assertEqual(strava.run_strava_auto_sync(force=True)["imported"], 1)
+        saved = json.loads(cache.read_text(encoding="utf-8"))
+        self.assertEqual(list(saved), ["110"])
+        self.assertFalse({"map", "start_latlng", "average_heartrate"} & set(saved["110"]))
+
+    def test_disconnect_revokes_and_leaves_no_token_behind(self):
+        for delete, left in ((False, 1), (True, 0)):
+            with self.subTest(delete=delete):
+                self.connect_strava()
+                old_copy = strava.STRAVA_TOKEN_FILE.with_name(strava.STRAVA_TOKEN_FILE.name + ".bak-1")
+                old_copy.write_text("{}", encoding="utf-8")
+                with self.fake_strava([activity(111)]):
+                    strava.run_strava_auto_sync(force=True)
+                with mock.patch("dpp_strava_v018.requests.post", return_value=mock.Mock(ok=True)) as post:
+                    answer = self.call("post", "/api/integrations/strava/disconnect", json={"delete_workouts": delete}).get_json()
+                self.assertTrue(answer["revoked"], answer)
+                self.assertEqual((post.call_args.args[0], post.call_args.kwargs["data"]), ("https://www.strava.com/oauth/revoke", {"token": "r"}))
+                self.assertFalse(strava.STRAVA_TOKEN_FILE.exists() or old_copy.exists() or (strava.DATA / "strava_activity_cache.json").exists())
+                with dpp_db.connect() as db:
+                    self.assertEqual(db.execute("SELECT count(*) FROM workouts WHERE source='strava'").fetchone()[0], left)
+
+    def test_disconnect_says_so_when_strava_cannot_be_reached(self):
+        self.connect_strava()
+        with mock.patch("dpp_strava_v018.requests.post", side_effect=requests.ConnectionError()):
+            answer = self.call("post", "/api/integrations/strava/disconnect", json={}).get_json()
+        self.assertFalse(answer["revoked"])
+        self.assertIn("quita el permiso", answer["message"])
+        self.assertFalse(strava.STRAVA_TOKEN_FILE.exists())
+
     def test_background_sync_uses_the_same_importer_and_never_locks_the_database(self):
         self.connect_strava()
 

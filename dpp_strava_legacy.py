@@ -11,7 +11,7 @@ import os
 import secrets
 import threading
 import time
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ import requests
 import dpp_config as config
 import dpp_profile
 import dpp_validate as v
-from dpp_state import con, today_iso
+from dpp_state import con
 
 DATA = config.DATA_DIR
 
@@ -266,6 +266,12 @@ def ignore_strava_ids(ids: list[str]) -> None:
     if ids:
         with _IGNORED_LOCK:
             write_private_text(STRAVA_IGNORED_FILE, json.dumps(sorted(read_ignored_ids() | set(ids))))
+
+
+def unignore_strava_ids(ids: list[str]) -> None:
+    if ids:
+        with _IGNORED_LOCK:
+            write_private_text(STRAVA_IGNORED_FILE, json.dumps(sorted(read_ignored_ids() - set(ids))))
 
 
 _auto_runner = None

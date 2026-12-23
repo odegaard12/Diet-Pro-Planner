@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import unittest
+from unittest import mock
+
+import _env
+import dpp_db
+import dpp_entrypoint
+import dpp_strava_legacy as strava
+import dpp_undo
+
+DAY = "2027-01-04"
+
+
+class UndoAndEditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = dpp_entrypoint.app.test_client()
+        with dpp_db.connect() as db:
+            for table in ("meals", "workouts", "weights"):
+                db.execute(f"DELETE FROM {table} WHERE date=?", (DAY,))
+            db.execute("DELETE FROM foods WHERE name LIKE 'Prueba %'")
+        for name in ("Prueba uno", "Prueba dos"):
+            self.call("post", "/api/foods", {"name": name, "kcal": 200, "protein": 10, "carbs": 5, "fat": 2, "typical_g": 50})
+
+    def call(self, method, path, body=None, status=200):
+        r = getattr(self.client, method)(path, json=body, headers=_env.AUTH)
+        self.assertEqual(r.status_code, status, r.get_data(as_text=True))
+        return r.get_json()
+
+    def logged(self, kind="meals"):
+        return [x for x in self.call("get", "/api/state")[kind] if x["date"] == DAY]
+
+    def meal(self):
+        items = [{"food_name": "Prueba uno", "grams": 100}, {"food_name": "Prueba dos", "grams": 50}]
+        return self.call("post", "/api/meals", {"date": DAY, "time": "14:00", "name": "Comida", "notes": "x", "items": items})["id"]
+
+    def drop_food(self, name):
+        with dpp_db.connect() as db:
+            db.execute("DELETE FROM foods WHERE name=?", (name,))
+
+    def test_a_deleted_meal_comes_back_as_it_was(self) -> None:
+        def plain(m):
+            return {**{k: v for k, v in m.items() if k not in ("id", "items")}, "items": [{k: v for k, v in i.items() if k not in ("id", "meal_id", "food_id")} for i in m["items"]]}
+        meal_id = self.meal()
+        before = plain(self.logged()[0])
+        token = self.call("delete", f"/api/meals/{meal_id}")["undo"]
+        self.assertEqual(self.logged(), [])
+        self.drop_food("Prueba dos")  # even if the food left the catalogue in between
+        self.call("post", "/api/undo", {"token": token})
+        self.assertEqual(plain(self.logged()[0]), before)
+        self.call("post", "/api/undo", {"token": token}, 410)
+        self.assertEqual(len(self.logged()), 1)
+
+    def test_weights_and_strava_workouts_come_back(self) -> None:
+        self.call("post", "/api/weights", {"date": DAY, "time": "08:00", "kg": 70})
+        self.call("post", "/api/undo", {"token": self.call("delete", f"/api/weights/{self.logged('weights')[0]['id']}")["undo"]})
+        self.assertEqual([w["kg"] for w in self.logged("weights")], [70])
+        self.call("post", "/api/workouts", {"date": DAY, "time": "19:00", "name": "Carrera", "minutes": 30, "kcal": 300})
+        with dpp_db.connect() as db:
+            db.execute("UPDATE workouts SET source='strava', external_id='987' WHERE date=?", (DAY,))
+        token = self.call("delete", f"/api/workouts/{self.logged('workouts')[0]['id']}")["undo"]
+        self.assertIn("987", strava.read_ignored_ids())
+        self.call("post", "/api/undo", {"token": token})
+        self.assertNotIn("987", strava.read_ignored_ids())
+        self.assertEqual(self.logged("workouts")[0]["external_id"], "987")
+
+    def test_what_cannot_be_undone_says_so(self) -> None:
+        self.assertIsNone(self.call("delete", "/api/meals/99999999")["undo"])
+        for body in ({}, {"token": "nope"}):
+            self.call("post", "/api/undo", body, 410)
+        self.assertEqual(self.client.post("/api/undo", json={}).status_code, 401)
+        token = self.call("delete", f"/api/meals/{self.meal()}")["undo"]
+        with mock.patch.object(dpp_undo, "KEEP_SECONDS", -1):
+            self.call("post", "/api/undo", {"token": token}, 410)
+        for _ in range(dpp_undo.KEEP_MAX + 5):
+            self.call("delete", f"/api/meals/{self.meal()}")
+        self.assertLessEqual(len(dpp_undo._bin), dpp_undo.KEEP_MAX)
+
+    def test_a_meal_can_be_corrected_after_its_food_left_the_catalogue(self) -> None:
+        meal_id = self.meal()
+        self.drop_food("Prueba dos")
+        self.call("put", f"/api/meals/{meal_id}", {"date": DAY, "time": "15:00", "name": "Cena", "items": [{"food_name": "Prueba uno", "grams": 50}, {"food_name": "Prueba dos", "grams": 100}]})
+        meal = self.logged()[0]
+        self.assertEqual((meal["time"], meal["name"], meal["totals"]["kcal"]), ("15:00", "Cena", 300))
+        self.call("put", f"/api/meals/{meal_id}", {"date": DAY, "time": "15:00", "name": "Cena", "items": [{"food_name": "Prueba tres", "grams": 50}]}, 400)
+        self.assertEqual(len(self.logged()[0]["items"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

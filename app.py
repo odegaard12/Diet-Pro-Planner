@@ -20,6 +20,7 @@ import dpp_config as config
 import dpp_db
 import dpp_photos
 import dpp_profile
+import dpp_undo
 import dpp_validate as v
 from dpp_strava_v018 import note_strava_ids
 from dpp_strava_legacy import (  # noqa: F401  (re-exported: dpp_strava_v018 and tests use legacy.<name>)
@@ -34,10 +35,7 @@ from dpp_strava_legacy import (  # noqa: F401  (re-exported: dpp_strava_v018 and
 from dpp_state import (  # noqa: F401  (re-exported: other modules and tests use legacy.<name>)
     today_iso, now_hm, con, rows, ensure_schema, upsert_food, seed_food_if_missing, get_food, calc_item,
     totals, _insert_meal_items, _client_id, _existing_by_client_id, create_meal, insert_meal,
-    insert_meal_by_names, seed, fix_existing_data, init_db, meal_with_items, build_state,
-)
-from dpp_state import (  # noqa: F401  (re-exported: tests use app._dpp_v0141_*)
-    _dpp_v0141_canonical_key, _dpp_v0141_fix_food_dict, _dpp_v0141_fix_strings, _dpp_v0141_sanitize_recursive, _dpp_v0141_sanitize_foods_list, _dpp_v0141_sanitize_state_payload,
+    insert_meal_by_names, seed, init_db, meal_with_items, build_state,
 )
 from dpp_insights import (  # noqa: F401  (re-exported: tests and routes use app.<name>)
     _v012_safe_float, _v012_day_meals, _v012_day_workouts, _v012_meal_totals, _v012_workout_totals,
@@ -54,7 +52,7 @@ from dpp_ocr import (  # noqa: F401  (re-exported: other modules and tests use a
     _ocr3_file_hash, _ocr3_generic_extract, _ocr3_load_cache,
     _ocr3_norm, _ocr3_preprocess_fast, _ocr3_save_cache, _ocr3_text_fast,
 )
-from dpp_food_intel_rules import normalize_body_snapshot, normalize_food_intel_day
+from dpp_food_intel_rules import normalize_body_snapshot
 from dpp_validate import ApiError
 
 config.ensure_dirs()
@@ -190,11 +188,35 @@ def _food_payload(d: dict[str, Any]) -> dict[str, Any]:
     return food
 
 
+def _rename_food(db: sqlite3.Connection, food_id: int, name: str) -> None:
+    """Recipes and logged meals name their foods: the new name goes everywhere the food was used."""
+    old = db.execute("SELECT name FROM foods WHERE id=?", (food_id,)).fetchone()
+    if not old or old["name"] == name:
+        return
+    if db.execute("SELECT 1 FROM foods WHERE name=?", (name,)).fetchone():
+        raise ApiError("Ya tienes otro alimento con ese nombre", 409)
+    db.execute("UPDATE foods SET name=? WHERE id=?", (name, food_id))
+    db.execute("UPDATE meal_items SET food_name=? WHERE food_id=?", (name, food_id))
+    for t in db.execute("SELECT id, payload FROM templates").fetchall():
+        try:
+            data = json.loads(t["payload"])
+            mine = [i for i in data["items"] if i.get("food") == old["name"]]
+        except (ValueError, TypeError, KeyError, AttributeError):
+            continue
+        for item in mine:
+            item["food"] = name
+        if mine:
+            db.execute("UPDATE templates SET payload=? WHERE id=?", (json.dumps(data, ensure_ascii=False), t["id"]))
+
+
 @app.post("/api/foods")
 def api_foods():
     d = v.json_body()
     food = _food_payload(d)
     with con() as db:
+        food_id = v.integer_id(d.get("id"), "id")
+        if food_id is not None:
+            _rename_food(db, food_id, food["name"])
         upsert_food(db, food)
         row = db.execute("SELECT id FROM foods WHERE name=?", (food["name"],)).fetchone()
     if row and d.get("image_url"):  # only products picked from Open Food Facts carry one
@@ -252,11 +274,11 @@ def update_weight(item_id: int):
 @app.delete("/api/weights/<int:item_id>")
 def delete_weight(item_id: int):
     with con() as db:
-        db.execute("DELETE FROM weights WHERE id=?", (item_id,))
-    return jsonify({"ok": True})
+        undo = dpp_undo.delete(db, "weights", item_id)
+    return jsonify({"ok": True, "undo": undo})
 
 
-def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any) -> list[dict[str, Any]]:
+def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any, meal_id: int | None = None) -> list[dict[str, Any]]:
     if not isinstance(items_in, list) or not items_in:
         raise ApiError("Añade alimentos")
     if len(items_in) > 60:
@@ -273,6 +295,9 @@ def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any) -> list[dict
         if not food and it.get("food_name"):
             r = db.execute("SELECT * FROM foods WHERE name=?", (v.text(it.get("food_name"), 160),)).fetchone()
             food = dict(r) if r else None
+        if not food and meal_id is not None:  # correcting a meal: a food deleted from the catalogue keeps the figures it was logged with
+            r = db.execute("SELECT * FROM meal_items WHERE meal_id=? AND food_name=? AND grams>0", (meal_id, v.text(it.get("food_name"), 160))).fetchone()
+            food = {**{k: r[k] * 100 / r["grams"] for k in ("kcal", "protein", "carbs", "fat", "sugar", "salt")}, "id": None, "name": r["food_name"], "typical_g": r["grams"]} if r else None
         if not food:
             raise ApiError(f"Alimento no encontrado: {v.text(it.get('food_name') or it.get('food_id'), 80)}")
         # Empty or 0 grams falls back to the typical portion (as before v0.1.0).
@@ -311,7 +336,7 @@ def update_meal(item_id: int):
         header = _meal_header(d)
         db.execute("UPDATE meals SET date=?,time=?,name=?,notes=? WHERE id=?", (header["date"], header["time"], header["name"], header["notes"], item_id))
         if "items" in d:
-            items = _meal_items_from_payload(db, d.get("items"))
+            items = _meal_items_from_payload(db, d.get("items"), item_id)
             db.execute("DELETE FROM meal_items WHERE meal_id=?", (item_id,))
             _insert_meal_items(db, item_id, items)
     return jsonify({"ok": True, "id": item_id})
@@ -339,8 +364,8 @@ def duplicate_meal(item_id: int):
 @app.delete("/api/meals/<int:item_id>")
 def delete_meal(item_id: int):
     with con() as db:
-        db.execute("DELETE FROM meals WHERE id=?", (item_id,))
-    return jsonify({"ok": True})
+        undo = dpp_undo.delete(db, "meals", item_id)
+    return jsonify({"ok": True, "undo": undo})
 
 
 @app.post("/api/workouts")
@@ -371,10 +396,12 @@ def api_workouts():
 def delete_workout(item_id: int):
     with con() as db:
         row = db.execute("SELECT source, external_id, notes FROM workouts WHERE id=?", (item_id,)).fetchone()
-        db.execute("DELETE FROM workouts WHERE id=?", (item_id,))
+        undo = dpp_undo.delete(db, "workouts", item_id)
     if row and (row["source"] == "strava" or str(row["notes"] or "").startswith("Strava ·")):
-        ignore_strava_ids([str(row["external_id"])] if row["external_id"] else note_strava_ids(row["notes"])[:1])
-    return jsonify({"ok": True})
+        ids = [str(row["external_id"])] if row["external_id"] else note_strava_ids(row["notes"])[:1]
+        ignore_strava_ids(ids)
+        dpp_undo.remember_strava(undo, ids)
+    return jsonify({"ok": True, "undo": undo})
 
 
 @app.post("/api/exercises")
@@ -618,7 +645,7 @@ def api_food_intel_day():
             "intensity": v.text(request.args.get("planned_intensity"), 20) or "moderate",
         }
 
-    return _dpp_rules_response(_fi_build_day(d, planned_workout=planned_workout), normalize_food_intel_day)
+    return jsonify(_fi_build_day(d, planned_workout=planned_workout))
 
 @app.route("/api/food-intel/health")
 def api_food_intel_health():
@@ -781,34 +808,6 @@ def api_body_snapshot_latest():
     }, normalize_body_snapshot)
 
 # DPP_BODY_SNAPSHOT_API_END
-
-
-
-# DPP_V0141_API_STATE_SANITIZER_START
-# v0.0.14.1 safety net: sanitize legacy catalog aliases in /api/state.
-# This is intentionally response-level because some UI state can be built from
-# more than one source, not only the current foods table.
-import json as _dpp_v0141_json
-from flask import request as _dpp_v0141_request
-
-@app.after_request
-def _dpp_v0141_after_request_sanitize_api_state(response):
-    try:
-        if _dpp_v0141_request.path != "/api/state" or response.status_code != 200:
-            return response
-
-        data = response.get_json(silent=True)
-        if data is None:
-            return response
-
-        data = _dpp_v0141_sanitize_state_payload(data)
-        # Modify in place so headers added by other hooks (security, caching) survive.
-        response.set_data(_dpp_v0141_json.dumps(data, ensure_ascii=False))
-        response.mimetype = "application/json"
-        return response
-    except Exception:
-        return response
-# DPP_V0141_API_STATE_SANITIZER_END
 
 
 

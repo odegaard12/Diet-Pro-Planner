@@ -75,8 +75,6 @@
 .coach-card .dpp-coach-main { padding: 0; background: transparent; }
 .coach-card .dpp-coach-label { font-size: 11px; letter-spacing: .08em; color: var(--primary); }
 .coach-card .dpp-coach-decision { font-size: 16px; }
-.coach-card .dpp-coach-actions-v019 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.coach-card .coach-action { background: transparent; }
 @media (min-width: 900px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wk-strip { max-width: 640px; }
@@ -97,8 +95,8 @@
 .spark rect.p, .spark rect.s, .spark rect.empty { transform-box: fill-box; transform-origin: bottom; animation: dpp-grow-y .5s ease-out .2s both; }
 .spark .line { stroke-dasharray: 400; animation: dpp-draw .9s ease-out .2s both; }
 .tl-row { animation: dpp-rise .3s ease-out both; }
-.btn, .wk-day, .coach-action, .dpp-mobile-nav__item, .tl-card .mini-actions button { transition: transform .12s ease, background .15s ease, border-color .15s ease; }
-.btn:active, .wk-day:active, .coach-action:active, .dpp-mobile-nav__item:active, .tl-card .mini-actions button:active { transform: scale(.96); }
+.btn, .wk-day, .dpp-mobile-nav__item, .tl-card .mini-actions button { transition: transform .12s ease, background .15s ease, border-color .15s ease; }
+.btn:active, .wk-day:active, .dpp-mobile-nav__item:active, .tl-card .mini-actions button:active { transform: scale(.96); }
 .day-pick b.cap { font-size: 22px; }
 
 .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 8px; }

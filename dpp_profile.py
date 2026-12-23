@@ -33,16 +33,16 @@ PROTEIN_MODES = {"fixed", "per_kg"}
 DEFAULT_PROFILE: dict[str, Any] = {
     "sex": "",
     "birth_year": None,
-    "height_cm": 175.0,
-    "start_weight_kg": 90.0,
-    "goal_weight_kg": 80.0,
+    "height_cm": 170.0,
+    "start_weight_kg": 75.0,
+    "goal_weight_kg": 70.0,
     # Daily movement *excluding* logged workouts (those add a sport bonus).
     "activity_level": "sedentary",
     "kcal_mode": "manual",
-    "kcal_base_target": 1900.0,
+    "kcal_base_target": 2000.0,
     "target_rate_kg_week": 0.5,
     "protein_mode": "fixed",
-    "protein_target_g": 135.0,
+    "protein_target_g": 110.0,
     "protein_g_per_kg": 1.6,
     "oil_normal_g": 5.0,
     "oil_max_g": 10.0,
@@ -178,7 +178,7 @@ def compute(profile: dict[str, Any] | None = None, adaptive_tdee: dict[str, Any]
         protein_target = round(float(profile["protein_g_per_kg"]) * reference)
     else:
         protein_target = round(float(profile["protein_target_g"]))
-    # Same proportions as the historical 120 / 130 / 135 / 150 bands.
+    # Same proportions as the original bands.
     protein = {
         "min_g": round(protein_target * 120 / 135),
         "goal_min_g": round(protein_target * 130 / 135),

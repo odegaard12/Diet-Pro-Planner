@@ -20,7 +20,7 @@
     const kcal = Number(w.kcal) > 0 ? (estimated(w) ? '≈ ' : '') + fmt(w.kcal) : '—';
     const note = cleanWorkoutNote(w.notes);
     return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)} kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
-      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}</p><button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
+      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p><button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
   }
 
   window.renderSport = function () {

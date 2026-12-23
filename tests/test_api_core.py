@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import _env
 import dpp_db
 import dpp_entrypoint
-from dpp_analytics import _ema, _slope_per_day, adaptive_tdee
+from dpp_analytics import _trend, _slope_per_day, adaptive_tdee
 
 
 def reset_user_data() -> None:
@@ -30,7 +30,7 @@ class CoreApiTests(unittest.TestCase):
     def post(self, path, payload):
         return self.client.post(path, json=payload, headers=_env.AUTH)
 
-    def food_id(self, name="Pollo pechuga cruda Pazo de Pías"):
+    def food_id(self, name="Pechuga de pollo"):
         with dpp_db.connect() as db:
             return db.execute("SELECT id FROM foods WHERE name=?", (name,)).fetchone()["id"]
 
@@ -83,14 +83,12 @@ class CoreApiTests(unittest.TestCase):
         with dpp_db.connect() as db:
             self.assertIsNone(db.execute("SELECT 1 FROM foods WHERE name='Manzana'").fetchone())
 
-    def test_state_foods_always_have_ids(self) -> None:
-        import app
-        foods = [{"id": 3, "name": "Huevos", "purchased": 1}, {"id": 9, "name": "Huevo entero", "purchased": 1},
-                 {"id": 4, "name": "Chocolate", "purchased": 0}]
-        clean = app._dpp_v0141_sanitize_foods_list(foods)
-        self.assertEqual([(f["id"], f["name"]) for f in clean], [(9, "Huevo entero"), (4, "Chocolate onzas estimado")])
-        state = self.client.get("/api/state", headers=_env.AUTH).get_json()
-        self.assertTrue(all(f.get("id") is not None for f in state["foods"]))
+    def test_state_keeps_every_food_with_its_own_name(self) -> None:
+        for name in ("Chocolate", "Huevos"):
+            self.assertEqual(self.post("/api/foods", {"name": name, "kcal": 100, "protein": 5}).status_code, 200)
+        foods = self.client.get("/api/state", headers=_env.AUTH).get_json()["foods"]
+        self.assertTrue({"Chocolate", "Huevos", "Huevo entero"} <= {f["name"] for f in foods})
+        self.assertTrue(all(f.get("id") is not None for f in foods))
 
     def test_duplicate_update_and_delete_meal(self) -> None:
         mid = self.post("/api/meals", {"date": "2026-06-01", "time": "08:00", "name": "Desayuno", "items": [{"food_id": self.food_id(), "grams": 100}]}).get_json()["id"]
@@ -162,7 +160,10 @@ class CoreApiTests(unittest.TestCase):
         self.assertTrue(any("Gasto real" in i["title"] for i in data["insights"]))
 
     def test_analytics_helpers(self) -> None:
-        self.assertEqual(_ema([None, 80.0, None, 81.0]), [None, 80.0, 80.0, 80.1])
+        self.assertEqual(_trend([None, 80.0, None, 80.0]), [None, 80.0, 80.0, 80.0])
+        falling = _trend([90 - 0.1 * i for i in range(40)])
+        self.assertAlmostEqual(falling[-1], 86.1, places=2, msg="a steady loss must not leave the trend behind the scale")
+        self.assertEqual(_trend([90 - 0.1 * i for i in range(20)] + [None] * 20)[-1], 88.1, "no weigh-ins: keep the last value")
         self.assertIsNone(_slope_per_day([(0, 1.0), (1, 2.0)]), "needs >= 4 points over a week")
         self.assertAlmostEqual(_slope_per_day([(0, 10.0), (3, 9.7), (6, 9.4), (9, 9.1)]), -0.1)
 

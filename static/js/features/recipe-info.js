@@ -12,17 +12,20 @@
   let pantry = [];
   let pantryLoaded = false;
 
-  const tokens = (s) => normText(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 4).map((w) => w.replace(/(es|s)$/, ''));
+  const tokens = (s) => normText(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !/^(con|sin|del|las|los|por)$/.test(w)).map((w) => w.replace(/(es|s)$/, ''));
   const subset = (a, b) => a.length > 0 && a.every((w) => b.includes(w));
+  /* Another product although it shares the name: having tomatoes is not having fried tomato, nor chicken stock having chicken. */
+  const MADE = /^(ahumad|bebida|caldo|crema|frit|harina|rallad|salsa|triturad|zumo)/;
+  const same = (a, b) => (subset(a, b) || subset(b, a)) && a.filter((w) => MADE.test(w)).join() === b.filter((w) => MADE.test(w)).join();
 
   /* The pantry page keeps free-text names ("Pollo", "Huevos"); match them to catalog names by words. */
-  window.dppLoadPantryNames = async function () {
-    if (pantryLoaded) return;
+  window.dppLoadPantryNames = async function (again) {
+    if (pantryLoaded && !again) return;
     try {
       const r = await api('/api/pantry/v2');
       pantry = ((r.pantry || {}).items || []).filter((i) => i.available && i.stock !== 'out').map((i) => tokens(i.name));
       pantryLoaded = true;
-    } catch (e) { pantry = []; }
+    } catch (e) { /* keep what was known */ }
   };
 
   function atHome(name) {
@@ -31,8 +34,10 @@
     const f = foodByName(name);
     if (f && Number(f.purchased)) return true;
     const t = tokens(name);
-    return pantry.some((p) => subset(p, t) || subset(t, p));
+    return pantry.some((p) => same(p, t));
   }
+
+  window.dppAtHome = atHome;
 
   function sums(items) {
     return items.reduce((a, i) => {

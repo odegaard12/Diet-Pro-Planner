@@ -9,14 +9,13 @@
   const ENDPOINT = '/api/smart-coach/day';
   let turn = 0;
 
-  const chip = (label, value) => `<span class="dpp-coach-chip"><b>${esc(value)}</b><small>${esc(label)}</small></span>`;
+  const line = (label, value) => value ? `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>` : '';
 
   function render(slot, data) {
     const c = data.coach || {};
     const next = c.next_meal || {}, messages = c.messages || {}, pantry = c.pantry || {};
     const used = Array.isArray(pantry.used) ? pantry.used : [];
     const avoid = Array.isArray(next.avoid) ? next.avoid.filter(Boolean) : [];
-    const flags = Array.isArray(c.flags) ? c.flags : [];
     slot.querySelector('.coach-body').innerHTML = `
       <div class="dpp-coach-visual">
         <div class="dpp-coach-main">
@@ -26,13 +25,9 @@
         </div>
         <details class="dpp-coach-grid coach-why">
           <summary>Por qué esta comida</summary>
-          <div class="dpp-coach-box"><span>💪</span><b>Proteína</b><small>${esc(messages.protein || 'Prioriza proteína útil.')}</small></div>
-          <div class="dpp-coach-box"><span>⚡</span><b>Recuperación</b><small>${esc(messages.biocharge || 'Sin dato de recuperación.')}</small></div>
-          <div class="dpp-coach-box"><span>🧠</span><b>Contexto</b><small>${esc(messages.yesterday || 'Sin señales fuertes de ayer.')}</small></div>
+          <dl>${line('Proteína', messages.protein)}${line('Recuperación', messages.biocharge)}${line('Ayer', messages.yesterday)}${line('De tu despensa', used.join(' · '))}</dl>
         </details>
-        ${avoid.length ? `<div class="dpp-coach-avoid"><b>Evita ahora:</b> ${esc(avoid.join(' · '))}</div>` : ''}
-        ${used.length ? `<div class="dpp-coach-row">${chip('despensa', used.join(' · '))}</div>` : ''}
-        ${flags.length ? `<div class="dpp-coach-signals">Señales: ${flags.map(esc).join(' · ')}</div>` : ''}
+        ${avoid.length ? `<p class="dpp-coach-avoid">Hoy mejor sin: ${esc(avoid.join(' · ').toLowerCase())}</p>` : ''}
       </div>`;
   }
 

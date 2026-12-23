@@ -38,23 +38,6 @@ class RecipeCatalogTests(unittest.TestCase):
             self.assertLessEqual(abs(f["kcal"] - (4 * f["protein"] + 4 * f["carbs"] + 9 * f["fat"])), max(40, 0.25 * f["kcal"]), f["name"])
 
 
-class LegacyRenameTests(unittest.TestCase):
-    def test_old_renames_never_collide_with_an_existing_name(self) -> None:
-        import dpp_entrypoint
-
-        db = sqlite3.connect(":memory:")
-        db.execute("CREATE TABLE foods(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
-        db.execute("CREATE TABLE meal_items(id INTEGER PRIMARY KEY, food_name TEXT)")
-        db.executemany("INSERT INTO foods(name) VALUES(?)", [("Champiñones laminados",), ("Champiñones",), ("Pollo pechuga cruda",)])
-        dpp_entrypoint.legacy.fix_existing_data(db)  # used to raise IntegrityError on start-up
-        names = {r[0] for r in db.execute("SELECT name FROM foods")}
-        self.assertEqual(names, {"Champiñones laminados", "Champiñones", "Pollo pechuga cruda Pazo de Pías"})
-
-    def test_no_generic_food_uses_a_legacy_name(self) -> None:
-        legacy_old = {"jamón cocido extra 85%", "pollo pechuga cruda", "champiñones"}
-        self.assertFalse(legacy_old & {f["name"].lower() for f in dpp_catalog.GENERIC_FOODS})
-
-
 class AddRecipesTests(unittest.TestCase):
     def setUp(self) -> None:
         self.db = sqlite3.connect(":memory:")

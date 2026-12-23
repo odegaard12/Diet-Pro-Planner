@@ -17,7 +17,7 @@ function makeEnv({online = true} = {}) {
     setItem: (k, v) => { store.set(k, String(v)); },
     removeItem: (k) => { store.delete(k); },
   };
-  const el = () => ({classList: {add() {}, remove() {}}, style: {}, dataset: {}, addEventListener() {}, set onclick(_) {}});
+  const el = () => ({classList: {add() {}, remove() {}, toggle() {}}, style: {}, dataset: {}, addEventListener() {}, set onclick(_) {}});
   const env = {
     calls: [],            // every fetch call: {path, opts}
     responder: null,      // (call) => response-like | throws

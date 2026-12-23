@@ -9,7 +9,7 @@
   'use strict';
 
   const NS = 'http://www.w3.org/2000/svg';
-  const COLORS = {s1: '#2a78d6', s2: '#eb6834', s3: '#1baf7a', muted: '#9aa5b1', ref: '#52514e', grid: '#e6e9ee', text: '#52514e'};
+  const COLORS = {s1: '#3987e5', s2: '#eb6834', s3: '#1baf7a', muted: '#9aa5b1', ref: '#c3ccd6', grid: '#e6e9ee', text: '#52514e'};
   const nf = (v, d = 1) => Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
 
   function el(name, attrs, parent) {
@@ -38,6 +38,7 @@
 
   /**
    * opts: {dates, series: [{label, type: 'bar'|'line'|'dots', color, values, unit, digits}],
+   *        join: true draws a line across days without data,
    *        ref: {value, label} | null, zeroBased, unit, height, ariaLabel}
    */
   function timeChart(container, opts) {
@@ -89,7 +90,7 @@
       } else if (s.type === 'line' || s.type === 'step') {
         let d = '', started = false;
         s.values.forEach((v, i) => {
-          if (v === null || v === undefined || !isFinite(v)) { started = false; return; }
+          if (v === null || v === undefined || !isFinite(v)) { if (!s.join) started = false; return; }
           if (s.type === 'step' && started) d += ` H${x(i) - band / 2} V${y(v)} H${x(i)}`;
           else d += `${started ? ' L' : ' M'}${x(i)},${y(v)}`;
           started = true;
@@ -97,8 +98,9 @@
         el('path', {d: d.trim(), fill: 'none', stroke: color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, svg);
         const lastIdx = s.values.map((v, i) => (v !== null && v !== undefined && isFinite(v) ? i : -1)).filter((i) => i >= 0).pop();
         if (s.endLabel && lastIdx !== undefined) {
+          const before = s.values.slice(Math.max(0, lastIdx - 14), lastIdx).find((v) => v !== null && v !== undefined); // falling line: label goes below it
           el('circle', {cx: x(lastIdx), cy: y(s.values[lastIdx]), r: 4, fill: color, stroke: '#fff', 'stroke-width': 2}, svg);
-          el('text', {x: Math.min(x(lastIdx), W - R - 2), y: y(s.values[lastIdx]) - 9, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: '#0b1726'}, svg).textContent = `${nf(s.values[lastIdx], s.digits ?? 1)}${s.unit || ''}`;
+          el('text', {x: Math.min(x(lastIdx), W - R - 2), y: y(s.values[lastIdx]) + (before > s.values[lastIdx] ? 20 : -9), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: '#0b1726'}, svg).textContent = `${nf(s.values[lastIdx], s.digits ?? 1)}${s.unit || ''}`;
         }
       } else if (s.type === 'dots') {
         s.values.forEach((v, i) => {
@@ -110,7 +112,6 @@
 
     if (opts.ref && isFinite(opts.ref.value)) {
       el('line', {x1: L, x2: W - R, y1: y(opts.ref.value), y2: y(opts.ref.value), stroke: COLORS.ref, 'stroke-width': 1.5}, svg);
-      el('text', {x: L + 6, y: y(opts.ref.value) - 6, 'font-size': 11, 'font-weight': 700, fill: COLORS.ref}, svg).textContent = opts.ref.label;
     }
 
     // Crosshair + tooltip (values lead, labels follow; built with textContent).
@@ -141,7 +142,7 @@
     hit.addEventListener('pointerdown', (ev) => show(ev.clientX));
     hit.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('opacity', 0); });
 
-    if (opts.series.length > 1 || opts.legend) {
+    if (opts.series.length > 1 || opts.ref) {
       const legend = document.createElement('div'); legend.className = 'dpp-chart-legend';
       opts.series.forEach((s) => {
         const item = document.createElement('span');
@@ -164,7 +165,7 @@
       const pct = Math.max(0, s.value) / total * 100;
       const seg = document.createElement('div'); seg.className = 'dpp-stack-seg'; seg.style.width = `${pct}%`; seg.style.background = s.color;
       seg.title = `${s.label}: ${s.display}`;
-      if (pct >= 14) { const t = document.createElement('span'); t.textContent = `${Math.round(pct)}%`; seg.appendChild(t); }
+      if (pct >= 14) { const t = document.createElement('span'); t.textContent = `${Math.round(pct)} %`; seg.appendChild(t); }
       bar.appendChild(seg);
       const item = document.createElement('span'); const key = document.createElement('i'); key.className = 'bar'; key.style.background = s.color;
       item.appendChild(key); item.appendChild(document.createTextNode(`${s.label} · ${s.display}`)); legend.appendChild(item);

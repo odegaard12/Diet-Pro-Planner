@@ -29,7 +29,7 @@
 
   function thumb(t) {
     const own = Number(t.photo_v), ff = own ? null : window.dppFoodPhoto(t);
-    if (!own && !ff) return '<span class="thumb thumb-tpl thumb-none" aria-hidden="true"></span>';
+    if (!own && !ff) return `<span class="thumb thumb-tpl thumb-none" aria-hidden="true">${esc(t.name.charAt(0))}</span>`;
     return `<img class="thumb thumb-tpl" src="${own ? photoUrl('templates', t) : photoUrl('foods', ff)}" alt="${own ? `Foto de ${esc(t.name)}` : ''}" width="56" height="56" loading="lazy">`;
   }
 
@@ -37,7 +37,7 @@
     const id = Number(t.id); const has = Number(t.photo_v) > 0;
     return `<div class="tpl-photo">${has ? `<img class="tpl-photo-img" src="${photoUrl('templates', t)}" alt="Foto de ${esc(t.name)}">` : ''}
       <div class="tpl-photo-actions"><button type="button" class="btn secondary" onclick="document.getElementById('tplPhotoIn').click()">${has ? 'Cambiar foto' : 'Añadir foto'}</button>${has ? `<button type="button" class="btn secondary" onclick="dppTplPhotoDelete(${id}, this)">Quitar foto</button>` : ''}</div>
-      <input id="tplPhotoIn" type="file" accept="image/*" capture="environment" hidden onchange="dppTplPhotoUpload(${id}, this)"></div>`;
+      <input id="tplPhotoIn" type="file" accept="image/*" hidden onchange="dppTplPhotoUpload(${id}, this)"></div>`;
   }
 
   window.dppTplPhotoUpload = async (id, input) => {
@@ -69,11 +69,12 @@
   const val = (id) => document.querySelector(id)?.value || '';
   /* The filters survive any redraw (reload, new photo, "Ver más", coming back to the tab). */
   const FILTERS = ['tplFilter', 'tplTime', 'tplDiff', 'tplHome', 'tplSort', 'tplSana'];
-  const kept = {};
+  const kept = {}, wide = window.matchMedia('(min-width: 761px)');
+  const filtersOn = () => Boolean(Number(kept.tplTime) || kept.tplDiff || kept.tplHome || kept.tplSana || (kept.tplSort && kept.tplSort !== 'rec'));
   const keep = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el) kept[id] = el.type === 'checkbox' ? el.checked : el.value; });
   const restore = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el && id in kept) { if (el.type === 'checkbox') el.checked = kept[id]; else el.value = kept[id]; } });
   const SORTS = {
-    rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (b.i.per100 - a.i.per100),
+    rec: (a, b) => (b.i.ok - a.i.ok) || (a.i.missing.length - b.i.missing.length) || (Boolean(b.t.photo_v) - Boolean(a.t.photo_v)) || (b.i.per100 - a.i.per100),
     fast: (a, b) => (a.i.mins || 999) - (b.i.mins || 999),
     prot: (a, b) => b.i.per100 - a.i.per100,
     kcal: (a, b) => a.i.kcal - b.i.kcal,
@@ -94,7 +95,7 @@
       if (home === 'near' && (i.missing.length > 2 || !i.total)) return false;
       return !sana || i.ok;
     }).sort(SORTS[val('#tplSort')] || SORTS.rec);
-    const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = `${list.length} de ${state.templates.length} plantillas`;
+    const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = list.length === state.templates.length ? `${list.length} recetas y plantillas` : `${list.length} de ${state.templates.length}`;
     box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty">Nada con ese filtro. Prueba a quitar alguno, o guarda tus comidas habituales desde Registrar con «Guardar como plantilla».</div>') + moreButton('tpls', list.length);
   }
 
@@ -103,9 +104,9 @@
   window.dppTplFilter = () => { keep(); open = null; renderList(); };
 
   window.renderTemplates = function () {
-    const recipes = state.templates.filter((t) => meta(t).recipe).length;
     $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Buscar receta: pollo, avena, tortilla…" aria-label="Buscar plantilla o receta" oninput="dppTplFilter()"></div>
       <div class="chips food-kinds" role="group" aria-label="Tipo">${CATS.map(([k, l]) => `<button type="button" class="chip${cat === k ? ' active' : ''}" aria-pressed="${cat === k}" onclick="dppTplCat('${k}')">${l}</button>`).join('')}</div>
+      <details class="tpl-more"${wide.matches || filtersOn() ? ' open' : ''}><summary><span id="tplCount"></span><i>Filtrar y ordenar</i></summary>
       <div class="tpl-filters" role="group" aria-label="Filtros">
         <label>Tiempo<select id="tplTime" onchange="dppTplFilter()"><option value="0">Cualquiera</option><option value="15">Hasta 15 min</option><option value="30">Hasta 30 min</option><option value="45">Hasta 45 min</option></select></label>
         <label>Dificultad<select id="tplDiff" onchange="dppTplFilter()"><option value="">Todas</option><option value="fácil">Fácil</option><option value="media">Media</option></select></label>
@@ -113,18 +114,10 @@
         <label>Ordenar<select id="tplSort" onchange="dppTplFilter()"><option value="rec">Recomendadas</option><option value="fast">Más rápidas</option><option value="prot">Más proteína por kcal</option><option value="kcal">Menos kcal</option></select></label>
         <label class="tpl-check"><input type="checkbox" id="tplSana" onchange="dppTplFilter()"> Solo sanas</label>
       </div>
-      <p class="muted page-hint"><span id="tplCount">${state.templates.length} plantillas</span> (${recipes} recetas). «En casa» usa tu Despensa y los alimentos marcados como comprados; la sal, el agua y las especias cuentan siempre. Toca una receta para ver por qué es o no es sana.</p>
+      <p class="muted page-hint">«En casa» usa tu Despensa y los alimentos marcados como comprados; la sal, el agua y las especias cuentan siempre. Toca una receta para ver por qué es o no es sana.</p></details>
       <div id="tplList" class="food-rows"></div>`;
     restore();
     renderList();
     window.dppLoadPantryNames().then(() => { if (document.querySelector('#tplList')) renderList(); });
-  };
-
-  /* Registrar: the template picker groups my templates and the recipes by type. */
-  window.templateOptions = function () {
-    const groups = new Map(CATS.slice(1).map(([k, l]) => [k, {label: l, items: []}]));
-    state.templates.forEach((t) => groups.get(meta(t).category)?.items.push(t));
-    return [...groups.values()].filter((g) => g.items.length).map((g) =>
-      `<optgroup label="${esc(g.label)}">${g.items.map((t) => `<option value="${Number(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
   };
 })();

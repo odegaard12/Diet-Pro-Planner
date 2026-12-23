@@ -21,7 +21,7 @@ data/secrets*.json
 *.local.env
 
 # Personal dumps and leftovers (never public)
-reports/food_intel_audit.*
+reports/
 scripts/private_*
 *.bak
 *.bak-*

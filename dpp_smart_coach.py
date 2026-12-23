@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from flask import jsonify, request
 
 import dpp_config as config
+import dpp_food_intel_rules as food_rules
 import dpp_profile
 
 
@@ -170,6 +171,7 @@ def _fetch_meals(cur: sqlite3.Cursor, day: str) -> List[Dict[str, Any]]:
             "time": str(r[time_col] or "") if time_col else "",
             "name": str(r[name_col] or "") if name_col else "Comida",
             "notes": str(r[notes_col] or "") if notes_col else "",
+            "foods": [i[0] for i in cur.execute("SELECT food_name FROM meal_items WHERE meal_id=?", (meal_id,)).fetchall()] if _table_exists(cur, "meal_items") else [],
             "kcal": totals["kcal"],
             "protein": totals["protein"],
             "carbs": totals["carbs"],
@@ -401,7 +403,7 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
     ) or _pantry_find(
         pantry,
         ["protein_drink", "dairy"],
-        ["yogur", "alpro", "queso fresco"],
+        ["yogur", "batido", "queso fresco"],
     )
     vegetable = _pantry_find(
         pantry,
@@ -421,7 +423,7 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
         return {
             "title": "Siguiente mejor comida",
             "primary": "No veo proteína principal en despensa: usa una proteína magra disponible + verdura + hidrato medido.",
-            "why": "El desayuno fue bajo en proteína; sin proteína disponible concreta, recomiendo por categoría para no inventar.",
+            "why": "En tu despensa no hay ninguna proteína marcada como disponible, así que la propuesta es por tipo de alimento.",
             "avoid": avoid,
             "pantry_used": used,
             "source": "pantry_rules"
@@ -439,7 +441,7 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
 
     why = "Uso tu despensa: priorizo proteína disponible, verdura y un hidrato medido."
     if breakfast_only:
-        why += " Solo llevas desayuno bajo en proteína; esta comida corrige el día."
+        why += " Solo has apuntado el desayuno: aquí va la proteína que falta."
     if training_type in ["padel", "entreno_fuerte", "carrera", "bici"]:
         why += " Como hay entreno o gasto previsto/registrado, no conviene recortar hidrato en exceso."
 
@@ -497,17 +499,12 @@ def _build_recommendations(
     pantry = _load_pantry()
     base_ready = len(meals) >= 2 or total_kcal >= 600
 
-    today_text = " ".join((m["name"] + " " + m["notes"]) for m in meals)
-    prev_text = " ".join((m["name"] + " " + m["notes"]) for m in prev_meals)
+    sweets_yesterday = food_rules.extras(name for m in prev_meals for name in m.get("foods", []))
 
-    had_sugar_or_anxiety_yesterday = _contains_any(
-        prev_text,
-        ["nocilla", "pepsi", "ansiedad", "tortilla", "snack", "dulce"],
-    )
-
-    low_protein = total_protein < 70
-    very_low_protein = total_protein < 35
-    breakfast_only = len(meals) == 1 and _contains_any(today_text, ["desayuno", "tostada", "plátano", "platano"])
+    protein_target = dpp_profile.legacy_targets(adaptive=False)["protein_target_g"]
+    low_protein = total_protein < protein_target * 0.5
+    very_low_protein = total_protein < protein_target * 0.25
+    breakfast_only = len(meals) == 1 and _contains_any(meals[0]["name"], ["desayuno"])
 
     headline = "Base insuficiente: registra comida real antes de valorar el score."
     if base_ready:
@@ -521,20 +518,20 @@ def _build_recommendations(
     next_meal = {
         "title": "Siguiente mejor comida",
         "primary": "Pollo 200-250 g + judías 250-300 g + arroz seco 50-60 g.",
-        "why": "Desayuno bajo en proteína; esta comida corrige proteína, mete verdura y deja hidrato limpio si hay pádel.",
-        "avoid": ["Nocilla", "Pepsi normal", "más tortitas/pan por ansiedad", "queso si ya hay pollo"],
+        "why": "Proteína, verdura e hidrato medido en un solo plato.",
+        "avoid": ["Dulces y refrescos con azúcar"] if sweets_yesterday else [],
     }
 
     if training_type == "sin_entreno":
         next_meal["primary"] = "Pollo 200-250 g + judías 250-300 g + arroz seco 40-50 g."
-        next_meal["why"] = "Sin entreno registrado aún: proteína alta, verdura y menos hidrato que en día con pádel."
+        next_meal["why"] = "Sin entreno apuntado: proteína alta, verdura y algo menos de hidrato que en un día de entreno."
     elif training_type in ["padel", "entreno_fuerte", "carrera", "bici"]:
         next_meal["primary"] = "Pollo 220-250 g + judías 250-300 g + arroz seco 60 g."
-        next_meal["why"] = "Día con gasto alto: no ayunar; comer limpio con proteína e hidrato medido."
+        next_meal["why"] = "Día con gasto alto: no recortes; proteína e hidrato medido para recuperar."
 
     if breakfast_only:
         next_meal["primary"] = "Ahora: pollo 220-250 g + judías 250-300 g + arroz seco 50-60 g."
-        next_meal["why"] = "Solo llevas tostada, plátano y café: faltan proteínas; esta comida arregla el día."
+        next_meal["why"] = "Solo has apuntado el desayuno: esta comida trae la proteína y la verdura que faltan."
 
     # The pantry is the source of truth when configured: suggest only foods at home.
     pantry_meal = _build_pantry_next_meal(pantry, training_type, breakfast_only)
@@ -542,9 +539,9 @@ def _build_recommendations(
         next_meal = pantry_meal
 
     if very_low_protein:
-        protein_message = "Proteína muy baja todavía: intenta meter 55-70 g en comida."
+        protein_message = "Proteína muy baja todavía: que la próxima comida lleve una ración grande."
     elif low_protein:
-        protein_message = "Proteína baja: siguiente comida debe ser proteica."
+        protein_message = "Proteína baja: que la siguiente comida sea proteica."
     else:
         protein_message = "Proteína razonable por ahora."
 
@@ -558,21 +555,21 @@ def _build_recommendations(
 
     flags = []
     if not base_ready:
-        flags.append("score_no_calculado_por_base_insuficiente")
+        flags.append("faltan comidas por apuntar")
     if breakfast_only:
-        flags.append("solo_desayuno_bajo_en_proteina")
-    if had_sugar_or_anxiety_yesterday:
-        flags.append("ayer_hubo_dulce_o_ansiedad")
+        flags.append("solo está el desayuno")
+    if sweets_yesterday:
+        flags.append("ayer hubo " + ", ".join(sweets_yesterday))
     if workout_kcal == 0:
-        flags.append("sin_entreno_registrado")
-    if total_protein < 35:
-        flags.append("proteina_muy_baja")
+        flags.append("sin entreno apuntado")
+    if very_low_protein:
+        flags.append("proteína muy baja")
 
     quick_actions = [
         "No compenses con ayuno.",
         "Mide arroz/pasta en seco.",
         "Aceite 0-5 g en esta comida.",
-        "Si hay pádel: merienda Alpro/yogur o plátano según hambre.",
+        "Si entrenas: fruta o yogur antes, según el hambre.",
     ]
 
     return {
@@ -594,7 +591,7 @@ def _build_recommendations(
             "protein": protein_message,
             "weight": weight_message,
             "biocharge": biocharge_message,
-            "yesterday": "Ayer hubo señales de azúcar/ansiedad: hoy conviene comida limpia, no castigo." if had_sugar_or_anxiety_yesterday else None,
+            "yesterday": "Ayer hubo " + ", ".join(sweets_yesterday) + ": hoy come normal, sin compensar." if sweets_yesterday else None,
         },
         "flags": flags,
         "next_meal": next_meal,
