@@ -10,11 +10,11 @@
     const local = state.foods.find((f) => String(f.barcode || '') === code);
     if (local) return addFood(local.id);
     const r = await api(`/api/foods/barcode/${encodeURIComponent(code)}`);
-    if (!r.found) { toast(`Código ${code} no encontrado. Créalo en Alimentos.`); return null; }
+    if (!r.found) { openFoodForm({barcode: code, purchased: 1}); toast('Ese código no está en Open Food Facts: escribe sus datos una vez'); return null; }
     const f = r.food;
     if (r.source !== 'local') {
       if (f.complete === false) {
-        go('foods'); fillFoodForm({...f, notes: '', purchased: 1}); window.openFoodForm?.();
+        openFoodForm({...f, id: 0, notes: '', purchased: 1});
         toast('Datos incompletos en Open Food Facts: revísalos y guarda');
         return null;
       }
@@ -76,7 +76,7 @@
     baseRegister();
     const input = document.querySelector('#foodSearch');
     if (!input) return;
-    input.placeholder = 'pollo, yogur… o código de barras';
+    input.placeholder = 'pollo 150, yogur… o código de barras';
     input.inputMode = 'search';
     if (canScan()) input.insertAdjacentHTML('afterend', '<button class="btn secondary scan-btn" type="button" onclick="dppRegScan()">Escanear código</button>');
   };

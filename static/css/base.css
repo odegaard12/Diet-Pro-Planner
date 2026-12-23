@@ -123,8 +123,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .row.compact-row { margin-bottom: 0; }
 .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; }
 .span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: 1 / -1; }
-.card-actions, .mini-actions, .action-row, .sticky-actions, .goals-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.sticky-actions { margin-top: 14px; }
+.card-actions, .mini-actions, .action-row, .goals-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .btn.block, .more-btn { width: 100%; }
 .more-btn { grid-column: 1 / -1; margin-top: 10px; }
 .more-fields { margin: 10px 0 14px; }

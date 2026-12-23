@@ -1,0 +1,165 @@
+/*
+ * Diet Pro Planner · Registrar (classic script, loaded after app.js and before register-scan.js).
+ * A meal fills with taps: your usual meals for this time of day, the foods you use most, or "pollo 150" and Enter.
+ * The same screen corrects a meal already logged.
+ */
+const MEAL_TYPES = ['Desayuno', 'Pre-comida', 'Comida', 'Merienda', 'Cena', 'Post-entreno'];
+/* The meal being written survives a reload of the data or a visit to another tab: only saving or "Vaciar" empties it. */
+let mealDraft = {};
+let mealEdit = null; // the logged meal being corrected: {id, was, from, kept: the draft that waits meanwhile}
+let mealHeadOpen = false;
+
+function mealTypeNow(h = new Date().getHours()) { return h < 12 ? 'Desayuno' : h < 16 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
+function keepDraft(el) { mealDraft[el.id] = el.value; mealHead(); if (el.id === 'mName') renderSuggestions(); }
+function mealHead() {
+  const d = mealDraft.mDate || day(), box = $('#mWhen');
+  if (box) box.innerHTML = `<b>${esc(mealDraft.mName || mealTypeNow())}</b> ${d === today() ? 'hoy' : esc(shortDate(d))} a las ${esc(mealDraft.mTime || nowHM())}`;
+}
+
+function renderRegister() {
+  const type = mealDraft.mName || mealTypeNow();
+  const types = MEAL_TYPES.includes(type) ? MEAL_TYPES : [type, ...MEAL_TYPES]; // a meal logged from a recipe keeps the recipe's name
+  $('#view').innerHTML = `<div class="register-grid">
+    <section class="card register-main">
+      ${mealEdit ? '<p class="meal-editing">Estás corrigiendo una comida ya apuntada.</p>' : ''}
+      <details class="meal-head"${mealHeadOpen ? ' open' : ''} ontoggle="mealHeadOpen=this.open"><summary><span id="mWhen"></span><i>Cambiar</i></summary>
+        <div class="row">
+          <div class="field"><label>Tipo</label><select id="mName" onchange="keepDraft(this)">${types.map((x) => `<option${x === type ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+          <div class="field"><label>Fecha</label><input id="mDate" type="date" value="${esc(mealDraft.mDate || day())}" oninput="keepDraft(this)"></div>
+          <div class="field"><label>Hora</label><input id="mTime" type="time" value="${esc(mealDraft.mTime || nowHM())}" oninput="keepDraft(this)"></div>
+          <div class="field"><label>Notas</label><input id="mNotes" value="${esc(mealDraft.mNotes || '')}" oninput="keepDraft(this)" placeholder="opcional"></div>
+        </div></details>
+      <div id="mealBuilder" class="meal-items"></div>
+    </section>
+    <section class="card add-food-panel" aria-label="Añadir alimento">
+      <div class="field"><label>Añadir alimento</label><input id="foodSearch" placeholder="pollo 150, yogur…" autocomplete="off" enterkeyhint="done" oninput="renderSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#suggestions button')?.click()}"></div>
+      <div id="suggestions" class="suggestions"></div>
+      <button class="btn secondary" type="button" onclick="go('templates')">Elegir una receta</button>
+    </section>
+    <div id="mealSave" class="meal-save"></div>
+  </div>`;
+  mealHead(); renderMealBuilder(); renderSuggestions();
+}
+
+/* What you usually have at this time of day: the most repeated first, with the grams of the last time. */
+function usualMeals() {
+  const now = mealDraft.mName || mealTypeNow(), found = new Map();
+  state.meals.forEach((m) => {
+    if (!m.items?.length || (MEAL_TYPES.includes(m.name) ? m.name : mealTypeNow(Number(String(m.time).slice(0, 2)))) !== now) return;
+    const key = m.items.map((i) => i.food_name).sort().join('|'), had = found.get(key);
+    if (!had) found.set(key, {m, n: 1}); else { had.n += 1; if (m.date + m.time > had.m.date + had.m.time) had.m = m; }
+  });
+  return [...found.values()].sort((a, b) => b.n - a.n || b.m.date.localeCompare(a.m.date)).slice(0, 3);
+}
+function usualRow({m, n}) {
+  const own = !MEAL_TYPES.includes(m.name), list = window.DPPDashboardMealCard.itemSummary(m.items);
+  return `<button type="button" onclick="repeatIntoMeal(${Number(m.id)})"><span><b>${own ? esc(m.name) : list}</b><small>${own ? list + ' · ' : ''}${n > 1 ? `${n} veces` : 'una vez'}</small></span><span class="n">${fmt(Math.round(m.totals?.kcal || 0))}<small>kcal</small></span></button>`;
+}
+
+/* "pollo 150" = 150 g of pollo. A food with that number in its name still comes first. */
+function typedFood() {
+  const raw = normText($('#foodSearch')?.value).trim(), m = raw.match(/^(.*\S)\s+(\d{1,4})\s*(?:g|gr|gramos)?$/);
+  return m && Number(m[2]) ? {terms: m[1].split(/\s+/), grams: Number(m[2]), number: m[2]} : {terms: raw.split(/\s+/).filter(Boolean), grams: 0, number: ''};
+}
+function renderSuggestions() {
+  const box = $('#suggestions'); if (!box || !state) return;
+  const uses = foodUses(), {terms, grams, number} = typedFood();
+  const scored = state.foods.map((f) => {
+    const hay = normText(`${f.name} ${f.brand || ''}`);
+    if (terms.length && !terms.every((t) => hay.includes(t))) return null;
+    const starts = terms.length && normText(f.name).startsWith(terms[0]) ? 2 : 0;
+    return {f, score: starts + (number && hay.includes(number) ? 3 : 0) + (terms.length && Number(f.purchased) ? 1 : 0)};
+  }).filter(Boolean).sort((a, b) => b.score - a.score || (uses.get(b.f.name) || 0) - (uses.get(a.f.name) || 0) || a.f.name.localeCompare(b.f.name, 'es')).slice(0, terms.length ? 12 : 6);
+  const usual = terms.length || mealItems.length ? [] : usualMeals();
+  box.innerHTML = (usual.length ? `<h3>Lo de siempre</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
+    + (scored.length ? scored.map(({f}) => { const g = grams || Number(f.typical_g) || 100; return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})"><span><b>${esc(f.name)}</b><small>${fmt(g)} g · ${fmt(f.protein * g / 100)} g prot.${f.brand && f.brand !== 'Genérico (aprox.)' ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></span><span class="n">${fmt(Math.round(f.kcal * g / 100))}<small>kcal</small></span></button>`; }).join('')
+      : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a></div>');
+}
+
+/* What is added goes above the list: keep the list where the finger is. */
+function growMeal(change) {
+  $('#toast')?.classList.remove('show', 'has-action'); // "Deshacer" of an emptied meal would drop what is added now
+  const panel = $('.add-food-panel'), y = panel?.getBoundingClientRect().top;
+  change();
+  if ($('#foodSearch')) $('#foodSearch').value = '';
+  renderMealBuilder(); renderSuggestions();
+  if (panel) window.scrollBy({top: panel.getBoundingClientRect().top - y, behavior: 'instant'});
+}
+function addFood(id, grams) {
+  const f = foodById(id); if (!f) { toast('Ese alimento no está disponible; recarga la página'); return; }
+  growMeal(() => mealItems.push(calcFood(f, Number(grams) || Number(f.typical_g) || 100)));
+  if (matchMedia('(pointer: fine)').matches) $('#foodSearch')?.focus(); // on a phone it would open the keyboard
+}
+const asItem = (i) => ({food_id: i.food_id, food_name: i.food_name, grams: Number(i.grams), kcal: i.kcal, protein: i.protein, carbs: i.carbs, fat: i.fat, sugar: i.sugar, salt: i.salt});
+function repeatIntoMeal(id) {
+  const m = state.meals.find((x) => Number(x.id) === Number(id)); if (!m) return;
+  mealItems = m.items.map((i) => { const f = foodByName(i.food_name); return f ? calcFood(f, i.grams) : null; }).filter(Boolean);
+  if (!MEAL_TYPES.includes(m.name)) mealDraft.mName = m.name;
+  renderRegister(); window.scrollTo({top: 0});
+  toast(mealItems.length < m.items.length ? 'Algún alimento ya no está en tu catálogo: revísalo' : 'Cambia lo que haga falta y guarda');
+}
+/* From a recipe: with the grams on its card, added to what is already in the meal. */
+function loadTemplateToMeal(id) {
+  const t = state.templates.find((x) => String(x.id) === String(id)); if (!t) { toast('Plantilla no encontrada'); return; }
+  const found = cardItems(id).map((i) => { const f = foodByName(i.food_name); return f ? calcFood(f, i.grams) : null; }).filter(Boolean);
+  if (!mealItems.length && !mealDraft.mName) mealDraft.mName = t.name;
+  mealItems = mealItems.concat(found); mealDraft.mNotes = mealDraft.mNotes || t.notes || '';
+  go('register'); toast('Cambia lo que haga falta y guarda');
+}
+
+function renderMealBuilder() {
+  const box = $('#mealBuilder'), save = $('#mealSave'); if (!box) return;
+  const a = mealAdvice(mealItems), n = mealItems.length;
+  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${fmt(Math.round(it.kcal))} kcal · ${fmt(Math.round(it.protein))} g prot.</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" onchange="changeMealGram(${idx},this.value)"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice">${esc(a.text)}</p>`
+    : '<p class="muted">Toca un alimento de la lista para añadirlo.</p>';
+  save.innerHTML = n ? `<p><b>${fmt(Math.round(a.t.kcal))} kcal</b><small>${fmt(Math.round(a.t.protein))} g de proteína</small></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
+    <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como plantilla</button></span>`
+    : mealEdit ? '<span><button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button></span>' : '';
+}
+function changeMealGram(idx, val) {
+  const it = mealItems[idx], f = foodById(it.food_id), g = Math.max(0, Number(val) || 0), k = it.grams > 0 ? g / it.grams : 1;
+  if (f) mealItems[idx] = calcFood(f, g);
+  else if (g) ['grams', 'kcal', 'protein', 'carbs', 'fat', 'sugar', 'salt'].forEach((x) => { it[x] = Number(it[x]) * k; }); // no longer in the catalogue
+  renderMealBuilder();
+}
+function removeMealItem(idx) { mealItems.splice(idx, 1); renderMealBuilder(); renderSuggestions(); }
+function clearMeal() {
+  const was = {items: mealItems, draft: mealDraft};
+  mealItems = []; mealDraft = {}; renderRegister();
+  toast('Comida vacía', false, ['Deshacer', () => { mealItems = was.items; mealDraft = was.draft; if (page === 'register') renderRegister(); }]);
+}
+
+/* ---------- correct a meal already logged ---------- */
+function editMeal(id) {
+  const m = state.meals.find((x) => Number(x.id) === Number(id)); if (!m) return;
+  const kept = mealEdit ? mealEdit.kept : {items: mealItems, draft: mealDraft};
+  mealItems = (m.items || []).map(asItem);
+  mealDraft = {mDate: m.date, mTime: m.time, mName: m.name, mNotes: m.notes || ''};
+  mealEdit = {id: Number(id), was: JSON.stringify(mealItems), from: page === 'register' ? 'home' : page, kept};
+  mealHeadOpen = false; go('register');
+}
+function leaveMealEdit() { const {from, kept} = mealEdit; mealEdit = null; mealItems = kept.items; mealDraft = kept.draft; go(from); }
+
+async function saveMeal(btn) {
+  if (!mealItems.length) { toast('Añade alimentos'); return; }
+  const body = {date: $('#mDate').value, time: $('#mTime').value, name: $('#mName').value, notes: $('#mNotes').value};
+  const items = mealItems.map((i) => ({food_id: i.food_id, food_name: i.food_name, grams: i.grams}));
+  await busy(btn, async () => {
+    if (mealEdit) {
+      // Only the hour or the name changed: the figures stay as they were logged.
+      await api(`/api/meals/${mealEdit.id}`, {method: 'PUT', body: JSON.stringify(JSON.stringify(mealItems) === mealEdit.was ? body : {...body, items})});
+      toast('Comida corregida'); const to = mealEdit.from; leaveMealEdit(); if (to === 'home') setSelectedDate(body.date); await load();
+      return;
+    }
+    await apiQueued('/api/meals', {...body, items});
+    toast('Comida guardada'); setSelectedDate(body.date); mealItems = []; mealDraft = {}; mealHeadOpen = false; await load(); if (page === 'register') go('home');
+  });
+}
+function saveMealAsTemplate() {
+  dppSheet('Guardar como plantilla', `<div class="field"><label>Nombre</label><input id="tplName" maxlength="80" placeholder="Ej. Desayuno de diario" value="${esc(MEAL_TYPES.includes(mealDraft.mName || mealTypeNow()) ? '' : mealDraft.mName)}"></div><button class="btn block" type="button" onclick="storeMealTemplate(this)">Guardar plantilla</button>`);
+}
+const storeMealTemplate = (btn) => busy(btn, async () => {
+  const name = $('#tplName').value.trim(); if (!name) { toast('Escribe un nombre'); return; }
+  await api('/api/templates', {method: 'POST', body: JSON.stringify({name, notes: mealDraft.mNotes || '', kind: 'meal', payload: {items: mealItems.map((i) => ({food: i.food_name, grams: i.grams}))}})});
+  dppCloseSheet(); toast('Plantilla guardada'); await load();
+});

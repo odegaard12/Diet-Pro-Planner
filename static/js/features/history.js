@@ -20,7 +20,7 @@
 
   function mealRow(m) {
     const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)} g`).join(' · ');
-    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><b>${esc(m.name || 'Comida')}</b><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))} kcal · ${fmt(m.totals?.protein || 0)} g prot</span>
+    return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name || 'Comida')}</b></button><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))} kcal · ${fmt(m.totals?.protein || 0)} g prot</span>
       ${items ? `<p class="hist-items">${items}</p>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
   }
