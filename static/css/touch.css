@@ -1,0 +1,7 @@
+/* v0.8.5: comfortable touch targets (44 px, Apple/WCAG 2.5.5) without changing the layout of wide screens. */
+.btn, .btn.small, .btn.secondary, .icon-btn, .wk-nav, .incomplete-btn { min-height: 44px; }
+.icon-btn { min-width: 44px; }
+.wk-nav { min-width: 32px; }
+.tabs button, .chips button, [role="tab"], [class*="range"] button, [class*="period"] button { min-height: 44px; }
+/* food without a photo: a quiet plate, so rows stay aligned and nothing looks broken */
+.thumb-none { display: inline-block; background: radial-gradient(circle, transparent 0 8px, var(--text-3) 8px 10px, transparent 10px 14px, var(--text-3) 14px 15px, transparent 15px), var(--surface-2); opacity: .7; }
