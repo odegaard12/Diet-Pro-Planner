@@ -31,6 +31,8 @@ Correct numbers, one rule for each thing, and calmer screens.
 - "View on Strava" link in imported workouts.
 
 **Improved**
+- Despensa is one list by groups with "Hay / Poco / No" on each food. Every tap saves itself, the same box searches and adds, deleting can be undone, and changes made without connection are sent later.
+- Progreso tells each figure once.
 - Registrar is one short screen on phones: the meal, the list to add from and the total with "Guardar" always at hand. Date, hour, type and notes are folded and already filled in.
 - "Pesarme" opens on "Hoy" without changing screen, and an afternoon weigh-in is a reference by default.
 - Recipes show from the first screen: the filters are folded. A recipe can be completed with more foods before logging it.
