@@ -11,7 +11,7 @@
 
   const C = () => window.DPPCharts.COLORS;
   const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
-  const signed = (v, d = 2) => (v === null || v === undefined) ? '—' : `${v > 0 ? '+' : ''}${nf(v, d)}`;
+  const signed = (v, d = 2) => (v === null || v === undefined) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v), d)}`;
   const longDate = (iso) => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 
   function tile(label, value, sub, tone) {
@@ -32,8 +32,10 @@
   }
 
   function insights(d) {
-    if (!d.insights.length) return '';
-    return `<section class="pg-insights">${d.insights.map((i) => `<article class="pg-insight ${esc(i.tone)}"><b>${esc(i.title)}</b><p>${esc(i.text)}</p></article>`).join('')}</section>`;
+    // The figures above already say how fast the weight goes and the streak: only what adds something is told again.
+    const list = d.insights.filter((i) => !/^Racha/.test(i.title) && !(i.title === 'Ritmo de pérdida' && i.tone !== 'warn'));
+    if (!list.length) return '';
+    return `<section class="pg-insights">${list.map((i) => `<article class="pg-insight ${esc(i.tone)}"><b>${esc(i.title)}</b><p>${esc(i.text)}</p></article>`).join('')}</section>`;
   }
 
   function weeklyTable(d) {
