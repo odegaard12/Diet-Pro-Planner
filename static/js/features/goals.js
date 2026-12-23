@@ -11,15 +11,15 @@
     auto: 'Con tu sexo, edad, altura, peso y actividad (Mifflin-St Jeor), menos lo que haga falta para tu ritmo.',
     adaptive: 'Con lo que comes y cómo cambia tu peso. Hacen falta 14 días apuntados y 6 pesajes; hasta entonces se usa la fórmula.',
   };
-  const BONUS = {0: 'Nada', 0.25: 'Una cuarta parte', 0.35: 'Un tercio', 0.5: 'La mitad', 0.75: 'Tres cuartas partes', 1: 'Todo'};
-  const bonusOptions = (v) => (BONUS[v] ? BONUS : {...BONUS, [v]: `El ${nf(v * 100)} %`}); // a value saved before keeps its place
+  const BONUS = [['0', 'Nada'], ['0.25', 'Una cuarta parte'], ['0.35', 'Un tercio'], ['0.5', 'La mitad'], ['0.75', 'Tres cuartas partes'], ['1', 'Todo']]; // pairs: an object would put 0 and 1 first
+  const bonusOptions = (v) => (BONUS.some(([k]) => k === String(v)) ? BONUS : [...BONUS, [String(v), `El ${nf(v * 100)} %`]]); // a value saved before is kept
   const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
 
   function field(id, label, value, attrs = '', mode = '') {
     return `<div class="field span-3"${mode ? ` data-mode="${mode}"` : ''}><label for="${id}">${label}</label><input id="${id}" value="${esc(value ?? '')}" ${attrs}></div>`;
   }
   function select(id, label, options, value, span = 3) {
-    return `<div class="field span-${span}"><label for="${id}">${label}</label><select id="${id}">${Object.entries(options).map(([k, v]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+    return `<div class="field span-${span}"><label for="${id}">${label}</label><select id="${id}">${(Array.isArray(options) ? options : Object.entries(options)).map(([k, v]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
   }
 
   function computedPanel(data) {
