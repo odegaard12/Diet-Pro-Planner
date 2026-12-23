@@ -1,0 +1,7 @@
+/* v0.8.5: comfortable touch targets (44 px, Apple/WCAG 2.5.5) without changing the layout of wide screens. */
+.btn, .btn.small, .btn.secondary, .icon-btn, .wk-nav { min-height: 44px; }
+.icon-btn { min-width: 44px; }
+.wk-nav { min-width: 32px; }
+.tabs button, .chips button, [role="tab"], [class*="range"] button, [class*="period"] button { min-height: 44px; }
+/* food without a photo: a quiet plate, so rows stay aligned and nothing looks broken */
+.thumb-none { display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-size: 20px; font-weight: 600; }

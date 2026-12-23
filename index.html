@@ -1,71 +1,157 @@
 <!doctype html>
-<html lang="es" data-lang="es" data-ui="ui5">
+<html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Diet Pro Planner</title>
-  <meta name="theme-color" content="#0d1117" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="DietPro" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" href="static/icon-192.png" />
-  <link rel="apple-touch-icon" href="static/icon-192.png" />
-  <script src="demo.js"></script>
-  <link rel="stylesheet" href="static/css/base.css?v=110">
-  <link rel="stylesheet" href="static/css/pages.css?v=110">
-  <link rel="stylesheet" href="static/css/home.css?v=110">
-  <link rel="stylesheet" href="static/css/recipes.css?v=110">
-  <link rel="stylesheet" href="static/css/touch.css?v=110">
-  <link rel="stylesheet" href="static/css/redesign.css?v=110">
-  <link rel="stylesheet" href="static/css/lists.css?v=110">
-  <link rel="stylesheet" href="static/css/register.css?v=110">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diet Pro Planner: comidas, peso y entrenos en tu propio servidor</title>
+<meta name="description" content="App gratuita y de código abierto para apuntar comidas, peso y entrenos, con menú semanal y lista de la compra. Funciona en tu Raspberry Pi. Pruébala sin registrarte.">
+<link rel="canonical" href="https://odegaard12.github.io/Diet-Pro-Planner/">
+<link rel="icon" href="demo/static/icon-192.png">
+<meta name="theme-color" content="#fb923c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="La dieta se queda en casa">
+<meta property="og:description" content="Comidas, peso y entrenos en tu propio servidor. Gratis, con demo para probarla ahora.">
+<meta property="og:url" content="https://odegaard12.github.io/Diet-Pro-Planner/">
+<meta property="og:image" content="https://odegaard12.github.io/Diet-Pro-Planner/img/portada.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Diet Pro Planner","applicationCategory":"HealthApplication","operatingSystem":"Linux, Docker, Raspberry Pi","inLanguage":"es","url":"https://odegaard12.github.io/Diet-Pro-Planner/","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<link rel="stylesheet" href="estilo.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><img class="brand-logo" src="static/icon-192.png" alt="Diet Pro Planner"><div><h1>Diet Pro Planner</h1><p>En tu servidor</p></div></div>
-      <nav id="nav" class="nav" aria-label="Secciones"></nav>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-title"><img class="topbar-logo" src="static/icon-192.png" alt=""><div><h2 id="pageTitle">Hoy</h2></div></div>
-        <div class="top-actions"><button id="btnRefresh" class="ghost" type="button">Actualizar</button></div>
-      </header>
-      <div id="sectionTabs"></div>
-      <section id="view"><section class="balance" aria-busy="true"><div class="skel skel-s"></div><div class="skel skel-l"></div><div class="skel"></div></section></section>
-    </main>
+<a class="salto" href="#contenido">Ir al contenido</a>
+
+<div class="partida">
+  <aside class="escena" aria-label="La app funcionando">
+    <a class="app" href="demo/"><img src="img/hoy.webp" width="780" height="1400" alt="Pantalla Hoy: calorías que quedan, proteína, peso y las comidas del día"></a>
+  </aside>
+
+  <main id="contenido">
+    <header class="barra">
+      <a class="nombre" href="#contenido"><img src="demo/static/icon-192.png" width="32" height="32" alt="">Diet Pro Planner</a>
+      <nav aria-label="Página"><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a><a href="https://github.com/odegaard12/Diet-Pro-Planner">Código</a></nav>
+    </header>
+
+    <section class="inicio" data-pantalla="hoy">
+      <h1>La dieta se queda en casa</h1>
+      <p class="entrada">Una app para apuntar comidas, peso y entrenos, con menú semanal y lista de la compra. Funciona en tu propio servidor y es gratis.</p>
+      <p class="acciones"><a class="boton" href="demo/">Probar la demo</a><a href="#instalar">Instalarla</a></p>
+      <a class="foto" href="demo/"><img src="img/hoy.webp" width="780" height="1400" alt="Pantalla Hoy: calorías que quedan, proteína, peso y las comidas del día"></a>
+      <p class="nota solo-ancho">La app de al lado es la de verdad, con datos inventados. Tócala, o baja y te sigue a lo largo de un día.</p>
+    </section>
+
+    <section data-pantalla="peso">
+      <h2 data-entra>8:00, te pesas</h2>
+      <p data-entra>El peso sube y baja cada mañana por el agua y la sal. La app traza la línea de las últimas cuatro semanas, que es la que cuenta.</p>
+      <a class="foto" href="demo/" data-entra><img src="img/peso.webp" width="780" height="1240" loading="lazy" alt="Pantalla de progreso: peso, ritmo por semana y fecha del objetivo"></a>
+      <a class="recorte solo-ancho" href="demo/" data-entra><img src="img/recorte-peso.webp" width="1300" height="800" loading="lazy" alt="Gráfica con los pesos de cada día y la línea de tendencia"></a>
+      <dl data-entra>
+        <div><dt>Ritmo real</dt><dd>Los kilos que bajas o subes por semana, sin sustos de un día.</dd></div>
+        <div><dt>Fecha del objetivo</dt><dd>El día en que llegas si sigues a ese ritmo.</dd></div>
+        <div><dt>Gasto real</dt><dd>Las calorías que gastas de verdad, calculadas con lo que comes y lo que pesas.</dd></div>
+      </dl>
+    </section>
+
+    <section data-pantalla="comida">
+      <h2 data-entra>14:00, apuntas la comida</h2>
+      <p data-entra>Escribe «pollo 150» y son 150 gramos de pollo con sus calorías. Lo que sueles comer a esa hora sale lo primero, a un toque.</p>
+      <a class="foto" href="demo/" data-entra><img src="img/comida.webp" width="780" height="1240" loading="lazy" alt="Pantalla de registrar una comida con la búsqueda «pollo 150»"></a>
+      <table data-entra>
+        <caption>Trae 540 productos de supermercado con los datos de su etiqueta, y 149 alimentos básicos.</caption>
+        <tbody>
+          <tr style="--n:1"><th scope="row">Carrefour</th><td>185</td></tr>
+          <tr style="--n:.649"><th scope="row">Hacendado</th><td>120</td></tr>
+          <tr style="--n:.389"><th scope="row">Milbona, de Lidl</th><td>72</td></tr>
+          <tr style="--n:.259"><th scope="row">Consum</th><td>48</td></tr>
+          <tr style="--n:.254"><th scope="row">Eroski</th><td>47</td></tr>
+          <tr style="--n:.254"><th scope="row">Dia</th><td>47</td></tr>
+          <tr style="--n:.114"><th scope="row">Alcampo</th><td>21</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section data-pantalla="cena">
+      <h2 data-entra>18:30, piensas la cena</h2>
+      <p data-entra>O la piensa la app. Propone siete días con recetas que se acercan a tus calorías y a tu proteína, sin repetir platos. El que no te apetezca, lo cambias.</p>
+      <a class="foto" href="demo/" data-entra><img src="img/cena.webp" width="780" height="1240" loading="lazy" alt="Menú de la semana con los platos y las calorías de cada día"></a>
+      <figure class="receta" data-entra><img src="img/receta.webp" width="780" height="1400" loading="lazy" alt="Receta con ingredientes, pasos y temporizador"><figcaption>184 recetas llevan los pasos escritos, el tiempo y un temporizador para la cocina.</figcaption></figure>
+    </section>
+
+    <section data-pantalla="compra">
+      <h2 data-entra>19:15, haces la compra</h2>
+      <p data-entra>La lista sale del menú, descuenta lo que ya hay en tu despensa y va agrupada como en la tienda. Lo que marcas como comprado pasa a la despensa.</p>
+      <a class="foto" href="demo/" data-entra><img src="img/compra.webp" width="780" height="1240" loading="lazy" alt="Lista de la compra agrupada por secciones, con cantidades"></a>
+      <a class="recorte solo-ancho" href="demo/" data-entra><img src="img/recorte-despensa.webp" width="1300" height="660" loading="lazy" alt="Despensa: cada alimento con Hay, Poco o No"></a>
+      <p data-entra class="solo-ancho">En la despensa solo dices si hay, queda poco o no hay. <button type="button" class="enlace" data-ver="despensa">Verla en la app</button></p>
+    </section>
+
+    <section data-pantalla="deporte">
+      <h2 data-entra>21:00, vuelves de entrenar</h2>
+      <p data-entra>Con Strava conectado, el entreno aparece solo. Sin Strava, lo apuntas a mano. En los dos casos entra en el balance del día.</p>
+      <a class="foto" href="demo/" data-entra><img src="img/deporte.webp" width="780" height="1240" loading="lazy" alt="Entrenos de la semana con tiempo, distancia y calorías"></a>
+      <a class="recorte solo-ancho" href="demo/" data-entra><img src="img/recorte-deporte.webp" width="1300" height="860" loading="lazy" alt="Tabla de entrenos por semanas"></a>
+    </section>
+  </main>
+</div>
+
+<section class="noche" id="privacidad">
+  <h2 data-entra>Y nadie más lo ha visto</h2>
+  <table data-entra>
+    <caption>Esto es todo lo que puede salir de tu casa.</caption>
+    <thead><tr><th scope="col">Dato</th><th scope="col">Quién lo recibe</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Comidas, peso, fotos y notas</th><td>Nadie. Se guardan en tu servidor.</td></tr>
+      <tr><th scope="row">Un producto que buscas en internet</th><td>Open Food Facts recibe ese código o ese texto, nada más.</td></tr>
+      <tr><th scope="row">Entrenos, si conectas Strava</th><td>Strava te los manda a ti. El recorrido no se guarda.</td></tr>
+      <tr><th scope="row">Consejos con IA, si la activas</th><td>El servicio que elijas recibe lo mínimo, nunca tus notas. También puede ser una IA en tu casa.</td></tr>
+    </tbody>
+  </table>
+  <p data-entra>La app no lleva publicidad ni analítica, y usa una sola cookie: la de tu sesión. Desde Ajustes puedes exportarlo todo.</p>
+</section>
+
+<section class="ancho">
+  <h2 data-entra>En el ordenador, a lo ancho</h2>
+  <a href="demo/" data-entra><img src="img/pc.webp" width="1440" height="860" loading="lazy" alt="Progreso en el ordenador: gráficas de peso, energía y proteína"></a>
+</section>
+
+<section class="instalar" id="instalar">
+  <div>
+    <h2 data-entra>Instalarla son cuatro órdenes</h2>
+    <p data-entra>Necesitas una Raspberry Pi, o cualquier equipo con Linux y Docker. En <code>.env</code> pones tu contraseña de entrada.</p>
+    <p data-entra>Después abre <code>http://tu-servidor:8099</code> en el móvil y añádela a la pantalla de inicio.</p>
   </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="static/js/dashboard/meal-card.global.js?v=110"></script>
-  <script src="static/js/dashboard/workout-card.global.js?v=110"></script>
-  <script src="static/app.js?v=110"></script>
-  <script src="static/js/core/sheet.js?v=110"></script>
-  <script src="static/js/core/shell.js?v=110"></script>
-  <script src="static/js/features/sport.js?v=110"></script>
-  <script src="static/js/features/sport-week.js?v=110"></script>
-  <script src="static/js/features/charts.js?v=110"></script>
-  <script src="static/js/features/home.js?v=110"></script>
-  <script src="static/js/features/welcome.js?v=110"></script>
-  <script src="static/js/features/plan-editor.js?v=110"></script>
-  <script src="static/js/features/progress.js?v=110"></script>
-  <script src="static/js/features/data-audit.js?v=110"></script>
-  <script src="static/js/features/goals.js?v=110"></script>
-  <script src="static/js/features/history.js?v=110"></script>
-  <script src="static/js/features/recipe-info.js?v=110"></script>
-  <script src="static/js/features/recipes.js?v=110"></script>
-  <script src="static/js/features/menu-plan.js?v=110"></script>
-  <script src="static/js/features/week-menu.js?v=110"></script>
-  <script src="static/js/features/pantry.js?v=110"></script>
-  <script src="static/js/features/timer.js?v=110"></script>
-  <script src="static/js/features/register.js?v=110"></script>
-  <script src="static/js/features/register-scan.js?v=110"></script>
-  <script src="static/js/features/food-lookup.js?v=110"></script>
-  <script src="static/js/features/ai-coach.js?v=110"></script>
-  <script src="static/dashboard-coach-v17.js?v=110"></script>
-  <script src="static/strava-v018.js?v=110"></script>
-  <script src="static/pantry-v019.js?v=110"></script>
-  <script src="static/pantry-v019-polish.js?v=110"></script>
-  <script defer src="static/mobile-bottom-nav.js?v=110"></script>
+  <div data-entra>
+    <pre tabindex="0"><code>git clone https://github.com/odegaard12/Diet-Pro-Planner.git
+cd Diet-Pro-Planner
+cp .env.example .env
+docker compose up -d --build</code></pre>
+    <button type="button" class="enlace" id="copiar">Copiar las órdenes</button><span role="status" id="copiado"></span>
+  </div>
+</section>
+
+<section class="dudas">
+  <h2 data-entra>Antes de probarla</h2>
+  <div>
+    <p data-entra><strong>¿Cuánto cuesta?</strong> Nada. El código es abierto, con licencia MIT, y no hay versión de pago.</p>
+    <p data-entra><strong>¿Funciona en iPhone?</strong> Sí, y en Android. Se abre en el navegador y se añade a la pantalla de inicio. No está en las tiendas de apps.</p>
+    <p data-entra><strong>¿Y sin cobertura?</strong> Si entras por HTTPS, se abre con los últimos datos y lo que apuntes se envía al volver la red.</p>
+    <p data-entra><strong>¿Puedo usarla desde la calle?</strong> Sí, si tu servidor es accesible desde fuera. Hazlo siempre con HTTPS o con una VPN.</p>
+    <p data-entra><strong>¿Necesito la IA o Strava?</strong> No. Las dos vienen apagadas y todo lo que ves en la demo funciona sin ellas.</p>
+    <p data-entra><strong>¿Vale como consejo médico?</strong> No. Hace cuentas con lo que apuntas. Si tienes una enfermedad o estás embarazada, consulta con un profesional.</p>
+  </div>
+</section>
+
+<section class="cierre">
+  <p data-entra>Entra y toca lo que quieras: los datos son inventados y no se guarda nada.</p>
+  <p data-entra><a class="boton" href="demo/">Probar la demo</a></p>
+</section>
+
+<footer>
+  <span>Diet Pro Planner, código abierto</span>
+  <span><a href="https://github.com/odegaard12/Diet-Pro-Planner">Código</a><a href="https://github.com/odegaard12/Diet-Pro-Planner/blob/main/CHANGELOG.md">Novedades</a><a href="https://github.com/odegaard12/Diet-Pro-Planner/issues">Avisar de un fallo</a></span>
+  <span>Productos: Open Food Facts (ODbL). Esta página no usa cookies ni analítica; la aloja GitHub.</span>
+</footer>
+<script src="pagina.js" defer></script>
 </body>
 </html>
