@@ -29,7 +29,7 @@
     const badges = [food.nutriscore ? `Nutri-Score ${esc(food.nutriscore)}` : '', food.nova ? `NOVA ${esc(food.nova)}` : '', food.complete === false ? 'datos incompletos' : ''].filter(Boolean);
     return `<button type="button" class="lookup-item" onclick="dppUseLookup(${index})">
       <b>${esc(food.name)}</b>
-      <small>${fmt(food.kcal)} kcal · ${fmt(food.protein)} g prot · ${fmt(food.carbs)} g HC · ${fmt(food.fat)} g grasa /100 g${food.brand ? ' · ' + esc(food.brand) : ''}</small>
+      <small>${fmt(food.kcal)}\u00a0kcal · ${fmt(food.protein)}\u00a0g prot · ${fmt(food.carbs)}\u00a0g HC · ${fmt(food.fat)}\u00a0g grasa /100 g${food.brand ? ' · ' + esc(food.brand) : ''}</small>
       ${badges.length ? `<span class="lookup-badges">${badges.map((b) => `<i>${b}</i>`).join('')}</span>` : ''}
     </button>`;
   }

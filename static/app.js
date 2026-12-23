@@ -13,8 +13,8 @@ let __stravaPreview = []; // shared with strava-v018.js
 
 
 const $ = (s) => document.querySelector(s);
-const fmt = (n) => Number(n || 0).toLocaleString('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'}); // 1.470, not 1470
-const kgText = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}); // 88,0 next to 87,2
+const fmt = (n) => Number(n || 0).toLocaleString('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'}).replace('-', '−'); // 1.470, not 1470
+const kgText = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}).replace('-', '−'); // 88,0 next to 87,2
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ui5Esc = esc;
 const localIso = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -212,18 +212,18 @@ function templateSource(t) {
   if (!s || !s.title) return '';
   const url = /^https:\/\/[^\s"'<>]+$/.test(s.url || '') ? s.url : '';
   const book = Number(s.book_kcal), calc = Number(s.calc_kcal);
-  const cmp = book && calc ? ` El libro indica ${fmt(book)} kcal por ración; aquí se calculan ${fmt(calc)} con los alimentos del catálogo${s.status === 'discrepancia_libro' ? ' (la tabla del libro no cuadra con sus propias cantidades)' : ''}.` : '';
+  const cmp = book && calc ? ` El libro indica ${fmt(book)}\u00a0kcal por ración; aquí se calculan ${fmt(calc)} con los alimentos del catálogo${s.status === 'discrepancia_libro' ? ' (la tabla del libro no cuadra con sus propias cantidades)' : ''}.` : '';
   return `<p class="recipe-note recipe-source">Fuente: ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>` : esc(s.title)}, ${esc(s.publisher || '')}${s.year ? ' (' + Number(s.year) + ')' : ''}${s.page ? ', pág. ' + Number(s.page) : ''}.${cmp}</p>`;
 }
 function templateGuide(t) {
   let g = null; try { g = JSON.parse(t.payload || '{}').guide; } catch (e) { /* sin guía */ }
   if (!g || !Array.isArray(g.pasos) || !g.pasos.length) return `<p class="muted">${esc(t.notes || '')}</p>`;
   const nota = g.pesos === 'crudo' ? 'Los gramos son en crudo.' : g.pesos === 'cocido' ? 'Los gramos son ya cocinados.' : 'Mezcla crudo y cocido: lee cada paso.';
-  return `<div class="recipe-guide"><p class="recipe-meta">${Number(g.tiempo_min) || '?'} min · ${esc(g.dificultad || 'fácil')} · ${Number(g.raciones) || 1} ración</p><ol class="recipe-steps">${g.pasos.map((x) => { const m = String(x).match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*min/); const mins = m ? Number(m[2] || m[1]) : 0; return `<li>${esc(x)}${mins > 0 && mins <= 240 ? ` <button type="button" class="btn small recipe-timer" data-label="${esc(String(t.name).slice(0, 30))}" onclick="dppStartTimer(${mins}, this.dataset.label)">Temporizador ${mins} min</button>` : ''}</li>`; }).join('')}</ol><p class="muted recipe-note">${esc(nota)}${g.consejo ? ' ' + esc(g.consejo) : ''}</p><p class="recipe-note"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.name + ' receta')}" target="_blank" rel="noopener noreferrer">Ver vídeo de esta receta (YouTube)</a></p></div>`;
+  return `<div class="recipe-guide"><p class="recipe-meta">${Number(g.tiempo_min) || '?'}\u00a0min · ${esc(g.dificultad || 'fácil')} · ${Number(g.raciones) || 1} ración</p><ol class="recipe-steps">${g.pasos.map((x) => { const m = String(x).match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*min/); const mins = m ? Number(m[2] || m[1]) : 0; return `<li>${esc(x)}${mins > 0 && mins <= 240 ? ` <button type="button" class="btn small recipe-timer" data-label="${esc(String(t.name).slice(0, 30))}" onclick="dppStartTimer(${mins}, this.dataset.label)">Temporizador ${mins}\u00a0min</button>` : ''}</li>`; }).join('')}</ol><p class="muted recipe-note">${esc(nota)}${g.consejo ? ' ' + esc(g.consejo) : ''}</p><p class="recipe-note"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.name + ' receta')}" target="_blank" rel="noopener noreferrer">Ver vídeo de esta receta (YouTube)</a></p></div>`;
 }
 function templateCard(t) {
   const items = templateItems(t); const total = calcList(items);
-  return `<div class="card template-card" data-template="${Number(t.id)}"><h3>${esc(t.name)}</h3>${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)} kcal · ${fmt(it.protein)} g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)} kcal</b><b>${fmt(total.protein)} g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Registrar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
+  return `<div class="card template-card" data-template="${Number(t.id)}"><h3>${esc(t.name)}</h3>${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Registrar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
 }
 const cardItems = (id) => [...document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`)].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
 async function saveTemplateMeal(id, btn) {
@@ -245,7 +245,7 @@ function renderFoodList() {
   const q = normText($('#foodFilter')?.value);
   const uses = foodUses();
   const foods = state.foods.filter((f) => foodKindOf(f) && normText(`${f.name} ${f.brand} ${f.barcode || ''}`).includes(q)).sort((a, b) => (uses.get(b.name) || 0) - (uses.get(a.name) || 0));
-  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : `<span class="thumb thumb-none" aria-hidden="true">${esc(f.name.charAt(0))}</span>`}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[f.brand === 'Genérico (aprox.)' ? 'Genérico' : esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)} g`, f.brand === 'Genérico (aprox.)' ? '' : foodOrigin(f)].filter(Boolean).join(' · ')}</small></div><span class="food-kcal">${f.brand === 'Genérico (aprox.)' ? '≈ ' : ''}${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)} g<small>prot</small></span></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
+  $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : `<span class="thumb thumb-none" aria-hidden="true">${esc(f.name.charAt(0))}</span>`}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[f.brand === 'Genérico (aprox.)' ? 'Genérico' : esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)}\u00a0g`, f.brand === 'Genérico (aprox.)' ? '' : foodOrigin(f)].filter(Boolean).join('\u00a0· ')}</small></div><span class="food-kcal">${f.brand === 'Genérico (aprox.)' ? '≈ ' : ''}${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)}\u00a0g<small>prot</small></span></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
 }
 function fillFoodForm(food) {
   const set = (id, val) => { const el = $(id); if (el && val !== undefined && val !== null) el.value = String(val); };
@@ -303,8 +303,8 @@ function applyLabelResult(r) {
   ocr3Set('#fTypical', n.typical_g || product.typical_g || serving.grams);
   const parts = [`${r.engine === 'ai' ? 'Lectura con IA' : `OCR ${r.ocr_engine || 'local'} · modo ${r.ocr_mode || '-'}`} · confianza ${conf}${r.cache_hit || r.cached ? ' · cache' : ''}.`];
   if (product.name) parts.push(`Producto: ${product.name}${product.brand ? ' · ' + product.brand : ''}.`);
-  if (serving.grams) parts.push(`Ración etiqueta ${serving.grams} g: ${serving.kcal ?? '-'} kcal · ${serving.protein ?? '-'} g prot · ${serving.fat ?? '-'} g grasa · ${serving.salt ?? '-'} g sal.`);
-  if (extra.saturated !== undefined || extra.calcium_mg !== undefined) parts.push(`Extra por 100 g: saturadas ${extra.saturated ?? '-'} g · calcio ${extra.calcium_mg ?? '-'} mg.`);
+  if (serving.grams) parts.push(`Ración etiqueta ${serving.grams}\u00a0g: ${serving.kcal ?? '-'}\u00a0kcal · ${serving.protein ?? '-'}\u00a0g prot · ${serving.fat ?? '-'}\u00a0g grasa · ${serving.salt ?? '-'}\u00a0g sal.`);
+  if (extra.saturated !== undefined || extra.calcium_mg !== undefined) parts.push(`Extra por 100 g: saturadas ${extra.saturated ?? '-'}\u00a0g · calcio ${extra.calcium_mg ?? '-'} mg.`);
   if (warnings.length) parts.push(`Avisos: ${warnings.slice(0, 5).join(' | ')}`);
   if (r.ocr_text) parts.push(r.ocr_text.length > 650 ? r.ocr_text.slice(0, 650) + '…' : r.ocr_text);
   $('#fSource').value = parts.join('\n\n');
@@ -341,7 +341,7 @@ window.dppWeightRate = function () {
 function weightNote() {
   const ws = ui5OfficialWeights(); if (ws.length < 2) return '';
   const delta = Number(ws.at(-1).kg) - Number(ws[0].kg), r = window.dppWeightRate();
-  return `${r ? `<b class="${r.tone}">${r.label}</b>: ${r.rate.toLocaleString('es-ES', {maximumFractionDigits: 2})} kg por semana en las últimas 4. ` : ''}${delta > 0 ? '+' : ''}${kgText(delta)} kg desde el ${esc(window.friendlyDate(ws[0].date).toLowerCase())}.`;
+  return `${r ? `<b class="${r.tone}">${r.label}</b>: ${r.rate.toLocaleString('es-ES', {maximumFractionDigits: 2}).replace('-', '−')}\u00a0kg por semana en las últimas 4. ` : ''}${delta > 0 ? '+' : ''}${kgText(delta)}\u00a0kg desde el ${esc(window.friendlyDate(ws[0].date).toLowerCase())}.`;
 }
 function drawWeightChart() {
   const byDay = new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)]));
@@ -370,7 +370,7 @@ function renderWeights() {
   $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Registrar peso</h3>
       ${weightFields()}</div>
     <div class="card"><h3>Peso oficial</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
-    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)} kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? 'oficial' : 'referencia'}${w.context ? ' · ' + esc(w.context) : ''}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? 'oficial' : 'referencia'}${w.context ? ' · ' + esc(w.context) : ''}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
   drawWeightChart();
 }
 const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');

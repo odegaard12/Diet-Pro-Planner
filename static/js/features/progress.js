@@ -10,7 +10,7 @@
   try { range = Number(localStorage.getItem('dppProgressRange')) || 60; } catch (e) { /* private mode */ }
 
   const C = () => window.DPPCharts.COLORS;
-  const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
+  const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
   const signed = (v, d = 2) => (v === null || v === undefined) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v), d)}`;
   const longDate = (iso) => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 
@@ -23,11 +23,11 @@
     const rate = s.rate_kg_week;
     const rateTone = rate === null ? '' : rate < -1 ? 'warn' : rate <= -0.2 ? 'good' : rate > 0.15 ? 'bad' : '';
     return `<section class="pg-tiles">
-      ${tile('Peso tendencia', s.trend_weight ? `${kgText(s.trend_weight)} kg` : '—', `objetivo ${kgText(s.goal_weight)} kg`)}
-      ${tile('Ritmo real', rate === null ? '—' : `${signed(rate)} kg/sem`, 'últimas 4 semanas', rateTone)}
+      ${tile('Peso (tendencia)', s.trend_weight ? `${kgText(s.trend_weight)}\u00a0kg` : '—', `objetivo ${kgText(s.goal_weight)}\u00a0kg`)}
+      ${tile('Ritmo real', rate === null ? '—' : `${signed(rate)}\u00a0kg/sem`, 'últimas 4 semanas', rateTone)}
       ${tile('Llegas al objetivo', s.eta ? longDate(s.eta) : '—', s.eta ? 'a ritmo actual' : 'sin ritmo de bajada suficiente')}
-      ${tile('Gasto real', t.tdee ? `${nf(t.tdee, 0)} kcal` : 'calculando', t.tdee ? `confianza ${t.confidence}` : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
-      ${tile('Racha registro', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct} % días completos`, s.streak_days >= 7 ? 'good' : '')}
+      ${tile('Gasto real', t.tdee ? `${nf(t.tdee, 0)}\u00a0kcal` : 'calculando', t.tdee ? `confianza ${t.confidence}` : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
+      ${tile('Días seguidos', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct} % días completos`, s.streak_days >= 7 ? 'good' : '')}
     </section>`;
   }
 
@@ -40,18 +40,18 @@
 
   function weeklyTable(d) {
     const rows = d.weekly.slice().reverse().map((w) => `<tr><td>${esc(window.DPPCharts.shortDate(w.week))}</td><td>${w.logged_days}/7</td><td>${nf(w.avg_kcal, 0)}</td><td>${nf(w.avg_protein, 0)}</td><td>${nf(w.workout_kcal, 0)}</td><td>${kgText(w.avg_weight)}</td><td>${kgText(w.trend_end)}</td></tr>`).join('');
-    return `<div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Semana</th><th>Días</th><th>kcal/día</th><th>Prot. g</th><th>Deporte kcal</th><th>Peso medio</th><th>Tendencia</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Semana</th><th>Días</th><th>kcal/día</th><th>Prot.</th><th>Deporte</th><th>Peso medio</th><th>Tendencia</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   function foodsTable(items, key, unit) {
     if (!items.length) return '<div class="empty">Sin datos.</div>';
     const max = Math.max(...items.map((i) => Number(i[key]) || 0)) || 1;
-    return `<ul class="pg-rank">${items.map((i) => `<li><div><b>${esc(i.name)}</b><small>${i.times} veces · ${nf(i.grams, 0)} g</small></div><i><em style="width:${(Number(i[key]) || 0) / max * 100}%"></em></i><strong>${nf(i[key], 0)} ${unit}</strong></li>`).join('')}</ul>`;
+    return `<ul class="pg-rank">${items.map((i) => `<li><div><b>${esc(i.name)}</b><small>${i.times} veces · ${nf(i.grams, 0)}\u00a0g</small></div><i><em style="width:${(Number(i[key]) || 0) / max * 100}%"></em></i><strong>${nf(i[key], 0)} ${unit}</strong></li>`).join('')}</ul>`;
   }
 
   function dailyTable(d) {
     const rows = d.series.slice().reverse().map((x) => `<tr><td>${esc(window.friendlyDate(x.date))}</td><td>${x.meals ? nf(x.kcal, 0) : '—'}</td><td>${nf(x.kcal_target, 0)}</td><td>${x.meals ? nf(x.protein, 0) : '—'}</td><td>${nf(x.workout_kcal, 0)}</td><td>${kgText(x.weight)}</td><td>${kgText(x.trend)}</td></tr>`).join('');
-    return `<details class="pg-details"><summary>Ver datos diarios</summary><div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Fecha</th><th>kcal</th><th>Objetivo</th><th>Prot. g</th><th>Deporte</th><th>Peso</th><th>Tendencia</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+    return `<details class="pg-details"><summary>Ver datos diarios</summary><div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Fecha</th><th>kcal</th><th>Objetivo</th><th>Prot.</th><th>Deporte</th><th>Peso</th><th>Tendencia</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }
 
   function drawCharts(d) {
@@ -66,7 +66,7 @@
         {label: 'Pesaje', type: 'dots', color: C().muted, values: s.map((x) => x.weight), unit: ' kg', digits: 2},
         {label: 'Tendencia', type: 'line', color: C().s1, values: s.map((x) => x.trend), unit: ' kg', digits: 1, endLabel: true, width: 2.5},
       ],
-      ref: nearGoal ? {value: goal, label: `Objetivo ${kgText(goal)} kg`} : null,
+      ref: nearGoal ? {value: goal, label: `Objetivo ${kgText(goal)}\u00a0kg`} : null,
     });
     if (!document.querySelector('#pgEnergy')) return;
     charts.timeChart('#pgEnergy', {
@@ -81,14 +81,14 @@
     charts.timeChart('#pgProtein', {
       dates, zeroBased: true, ariaLabel: 'Proteína diaria', tickDigits: 0,
       series: [{label: 'Proteína', type: 'bar', color: C().s1, values: s.map((x) => (x.meals ? x.protein : null)), unit: ' g', digits: 0}],
-      ref: {value: p.goal_min_g, label: `Mínimo objetivo ${p.goal_min_g} g`},
+      ref: {value: p.goal_min_g, label: `Mínimo objetivo ${p.goal_min_g}\u00a0g`},
     });
     if (d.macro_split) {
       const m = d.macro_split;
       charts.stackBar('#pgMacros', [
-        {label: 'Proteína', value: m.protein_pct, color: C().s1, display: `${nf(m.protein_g, 0)} g · ${m.protein_pct} %`},
-        {label: 'Hidratos', value: m.carbs_pct, color: C().s2, display: `${nf(m.carbs_g, 0)} g · ${m.carbs_pct} %`},
-        {label: 'Grasa', value: m.fat_pct, color: C().s3, display: `${nf(m.fat_g, 0)} g · ${m.fat_pct} %`},
+        {label: 'Proteína', value: m.protein_pct, color: C().s1, display: `${nf(m.protein_g, 0)}\u00a0g · ${m.protein_pct} %`},
+        {label: 'Hidratos', value: m.carbs_pct, color: C().s2, display: `${nf(m.carbs_g, 0)}\u00a0g · ${m.carbs_pct} %`},
+        {label: 'Grasa', value: m.fat_pct, color: C().s3, display: `${nf(m.fat_g, 0)}\u00a0g · ${m.fat_pct} %`},
       ]);
     }
   }
@@ -108,8 +108,8 @@
     const hasWeights = d.series.some((x) => x.weight !== null);
     const hasDays = s.complete_days > 0;
     const nutrition = hasDays ? `
-        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)} kcal en días completos · dentro de ±10 %: ${s.kcal_in_range_days}/${s.complete_days}${s.weekday_avg_kcal && s.weekend_avg_kcal ? ` · entre semana ${nf(s.weekday_avg_kcal, 0)}, fin de semana ${nf(s.weekend_avg_kcal, 0)}` : ''}</p></header><div id="pgEnergy"></div></article>
-        <article class="card pg-card"><header><h3>Proteína diaria</h3><p class="muted">Media ${nf(s.avg_protein, 0)} g · en objetivo ${s.protein_hit_days}/${s.complete_days} días</p></header><div id="pgProtein"></div></article>
+        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)}\u00a0kcal en días completos · dentro de ±10 %: ${s.kcal_in_range_days}/${s.complete_days}${s.weekday_avg_kcal && s.weekend_avg_kcal ? ` · entre semana ${nf(s.weekday_avg_kcal, 0)}, fin de semana ${nf(s.weekend_avg_kcal, 0)}` : ''}</p></header><div id="pgEnergy"></div></article>
+        <article class="card pg-card"><header><h3>Proteína diaria</h3><p class="muted">Media ${nf(s.avg_protein, 0)}\u00a0g · en objetivo ${s.protein_hit_days}/${s.complete_days} días</p></header><div id="pgProtein"></div></article>
         <article class="card pg-card"><header><h3>Reparto de macros</h3><p class="muted">Media de días completos (% de kcal)</p></header><div id="pgMacros"></div></article>
         <article class="card pg-card"><header><h3>Lo que más calorías aporta</h3></header>${foodsTable(d.top_foods_kcal, 'kcal', 'kcal')}</article>
         <article class="card pg-card"><header><h3>Tus fuentes de proteína</h3></header>${foodsTable(d.top_foods_protein, 'protein', 'g')}</article>`
@@ -119,7 +119,7 @@
       <section class="pg-grid">
         ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Peso y tendencia</h3><p class="muted">Puntos = pesajes oficiales · línea = tendencia</p></header>${hasWeights ? '<div id="pgWeight"></div>' : '<div class="empty">No hay pesos en este rango.<div class="empty-cta"><button class="btn small" onclick="go(\'weights\')">Registrar peso</button></div></div>'}</article>
         ${nutrition}`}
-        ${empty && !s.workout_sessions ? '' : `<article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal deporte</small></span></div></article>`}
+        ${empty && !s.workout_sessions ? '' : `<article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal gastadas</small></span></div></article>`}
         ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3></header>${weeklyTable(d)}</article>`}
       </section>
       ${empty ? '' : dailyTable(d)}

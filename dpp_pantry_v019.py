@@ -202,7 +202,6 @@ def _meal_options(pantry: dict[str, Any], training_type: str, excluded_names: li
     vegetables = vegetables or [None]
     carbs = carbs or [None]
     active = training_type in {"padel", "entreno_fuerte", "carrera", "bici", "entreno_moderado"}
-    carb_amount = "50-60 g en seco" if active else "35-50 g en seco"
 
     options: list[dict[str, Any]] = []
     for p_index, protein in enumerate(proteins[:6]):
@@ -214,7 +213,7 @@ def _meal_options(pantry: dict[str, Any], training_type: str, excluded_names: li
             parts.append(f"{vegetable['name']} 250-300 g")
             used.append(vegetable["name"])
         if carb:
-            parts.append(f"{carb['name']} {carb_amount}")
+            parts.append(f"{carb['name']} {smart.carb_portion(carb['name'], active)}")
             used.append(carb["name"])
         options.append({
             "title": "Otra comida posible",

@@ -35,18 +35,18 @@
   function dayHtml(date) {
     const dishes = SLOTS.map((s) => dish(menu(), date, s.id)), on = dishes.filter(Boolean);
     const sum = (k) => fmt(Math.round(on.reduce((a, d) => a + d[k], 0)));
-    return `<section class="menu-day"><header><h3 class="cap">${esc(longDay(date).replace(/ de .*/, ''))}${date === today() ? ' <small>hoy</small>' : ''}</h3>${on.length ? `<span class="muted">${sum('kcal')} kcal · ${sum('protein')} g prot.</span>` : ''}</header>
+    return `<section class="menu-day"><header><h3 class="cap">${esc(longDay(date).replace(/ de .*/, ''))}${date === today() ? ' <small>hoy</small>' : ''}</h3>${on.length ? `<span class="muted">${sum('kcal')}\u00a0kcal · ${sum('protein')}\u00a0g prot.</span>` : ''}</header>
       ${SLOTS.map((s, i) => { const d = dishes[i]; return d
-        ? `<button type="button" class="menu-dish" onclick="menuDish('${date}', '${s.id}')"><span class="muted">${s.label}</span><span><b>${esc(d.t.name)}</b><small>${esc([d.eaten ? 'ya apuntado' : '', times(d.x), d.info.mins ? `${d.info.mins} min` : '', d.info.missing.length ? `faltan ${d.info.missing.length}` : 'todo en casa'].filter(Boolean).join(' · '))}</small></span><span class="n">${fmt(Math.round(d.kcal))}<small>kcal</small></span></button>`
+        ? `<button type="button" class="menu-dish" onclick="menuDish('${date}', '${s.id}')"><span class="muted">${s.label}</span><span><b>${esc(d.t.name)}</b><small>${esc([d.eaten ? 'ya apuntado' : '', times(d.x), d.info.mins ? `${d.info.mins}\u00a0min` : '', d.info.missing.length ? `faltan ${d.info.missing.length}` : 'todo en casa'].filter(Boolean).join('\u00a0· '))}</small></span><span class="n">${fmt(Math.round(d.kcal))}<small>kcal</small></span></button>`
         : `<button type="button" class="menu-dish" onclick="menuPick('${date}', '${s.id}')"><span class="muted">${s.label}</span><span class="muted">Elegir plato</span><span></span></button>`; }).join('')}</section>`;
   }
   function weekHtml() {
     const g = goal(), days = week(), m = menu(), now = slotNow();
     const gaps = days.some((d, n) => SLOTS.some((s, k) => (n || k >= now) && !dish(m, d, s.id)));
     if (!days.some((d) => SLOTS.some((s) => dish(m, d, s.id)))) {
-      return `<div class="empty"><p>Aún no hay menú para estos días. La app puede proponerlo con las recetas: se ajusta a tu objetivo${g.kcal ? ` (${fmt(g.kcal)} kcal y ${fmt(g.protein)} g de proteína al día)` : ''}, no repite platos y aprovecha lo que tienes en casa. Después cambias lo que quieras.</p><button type="button" class="btn" onclick="menuFill(this)">Proponer la semana</button></div>`;
+      return `<div class="empty"><p>Aún no hay menú para estos días. La app puede proponerlo con las recetas: se ajusta a tu objetivo${g.kcal ? ` (${fmt(g.kcal)}\u00a0kcal y ${fmt(g.protein)}\u00a0g de proteína al día)` : ''}, no repite platos y aprovecha lo que tienes en casa. Después cambias lo que quieras.</p><button type="button" class="btn" onclick="menuFill(this)">Proponer la semana</button></div>`;
     }
-    return `<div class="page-bar"><p>${g.kcal ? `Tu objetivo: <b>${fmt(g.kcal)} kcal</b> y <b>${fmt(g.protein)} g</b> de proteína al día. ` : ''}Toca un plato para verlo o cambiarlo.</p>${gaps ? '<button type="button" class="btn" onclick="menuFill(this)">Rellenar huecos</button>' : ''}</div>
+    return `<div class="page-bar"><p>${g.kcal ? `Tu objetivo: <b>${fmt(g.kcal)}\u00a0kcal</b> y <b>${fmt(g.protein)}\u00a0g</b> de proteína al día. ` : ''}Toca un plato para verlo o cambiarlo.</p>${gaps ? '<button type="button" class="btn" onclick="menuFill(this)">Rellenar huecos</button>' : ''}</div>
       ${days.map(dayHtml).join('')}
       <div class="btn-row menu-foot"><button type="button" class="btn secondary" onclick="menuRedo(this)">Proponer otra semana</button><button type="button" class="btn secondary" onclick="menuClear(this)">Vaciar la semana</button></div>`;
   }
@@ -67,8 +67,8 @@
     if (!d) return;
     const sizes = [...new Set([...PORTIONS, d.x])].sort((a, b) => a - b);
     dppSheet(d.t.name, `<p class="muted">${slotOf(slot).label} del ${esc(longDay(date))} · ${esc(window.dppRecipeLine(d.info))}</p>
-      <div class="menu-size"><label for="mdSize">Cantidad</label><select id="mdSize" onchange="menuSize(${at}, this.value)">${sizes.map((x) => `<option value="${x}"${x === d.x ? ' selected' : ''}>${times(x)}</option>`).join('')}</select><b>${fmt(Math.round(d.kcal))} kcal · ${fmt(Math.round(d.protein))} g prot.</b></div>
-      <ul class="menu-items">${d.items.map((i) => `<li><span>${esc(i.food_name)}${window.dppAtHome(i.food_name) ? '' : ' <small class="muted">falta en casa</small>'}</span><span class="n">${fmt(i.grams)} g</span></li>`).join('')}</ul>
+      <div class="menu-size"><label for="mdSize">Cantidad</label><select id="mdSize" onchange="menuSize(${at}, this.value)">${sizes.map((x) => `<option value="${x}"${x === d.x ? ' selected' : ''}>${times(x)}</option>`).join('')}</select><b>${fmt(Math.round(d.kcal))}\u00a0kcal · ${fmt(Math.round(d.protein))}\u00a0g prot.</b></div>
+      <ul class="menu-items">${d.items.map((i) => `<li><span>${esc(i.food_name)}${window.dppAtHome(i.food_name) ? '' : ' <small class="muted">falta en casa</small>'}</span><span class="n">${fmt(i.grams)}\u00a0g</span></li>`).join('')}</ul>
       <div class="btn-row">${date === today() ? (d.eaten ? '<span class="muted">Ya está apuntado hoy.</span>' : `<button type="button" class="btn" onclick="menuEat(${at}, this)">Registrar ahora</button>`) : ''}<button type="button" class="btn secondary" onclick="menuOther(${at}, this)">Proponer otro</button><button type="button" class="btn secondary" onclick="menuPick(${at})">Elegir otro</button><button type="button" class="btn secondary" onclick="menuDrop(${at}, this)">Quitar</button></div>
       <details class="sheet-more"><summary>Cómo se hace</summary>${d.x === 1 ? '' : '<p class="muted">Los pasos están escritos para 1 ración.</p>'}${templateGuide(d.t)}</details>`);
   };

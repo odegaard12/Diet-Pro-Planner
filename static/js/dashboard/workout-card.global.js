@@ -28,10 +28,10 @@
   }
 
   function workoutSummary(workout) {
-    const parts = [`${fmtNumber(workout.minutes)} min`];
+    const parts = [`${fmtNumber(workout.minutes)}\u00a0min`];
 
     if (workout.distance_km) {
-      parts.push(`${fmtNumber(workout.distance_km)} km`);
+      parts.push(`${fmtNumber(workout.distance_km)}\u00a0km`);
     }
 
     const note = cleanNote(workout.notes);
@@ -39,7 +39,7 @@
       parts.push(escapeHtml(note));
     }
 
-    return parts.join(' · ');
+    return parts.join('\u00a0· ');
   }
 
   function workoutCardCompact(workout) {
@@ -52,7 +52,7 @@
             <b>${escapeHtml(workout.time)} · ${escapeHtml(workout.name)}</b>
             <small>${workoutSummary(workout)}</small>
           </div>
-          <strong>${fmtNumber(workout.kcal)} kcal</strong>
+          <strong>${fmtNumber(workout.kcal)}\u00a0kcal</strong>
           <button class="mini-delete" title="Borrar" onclick="deleteWorkout(${id})">×</button>
         </div>
       </article>`;

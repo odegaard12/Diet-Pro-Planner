@@ -6,7 +6,7 @@
 
   const ACTIVITY = {sedentary: 'Sedentario (oficina)', light: 'Ligero (de pie a ratos)', moderate: 'Moderado (trabajo activo)', active: 'Muy activo (físico)'};
   const MODES = {manual: 'Manual: kcal fijas', auto: 'Automático: fórmula (Mifflin-St Jeor)', adaptive: 'Adaptativo: gasto real medido'};
-  const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'});
+  const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
 
   function field(id, label, value, attrs = '') {
     return `<div class="field span-3"><label for="${id}">${label}</label><input id="${id}" value="${esc(value ?? '')}" ${attrs}></div>`;
@@ -21,11 +21,11 @@
     const note = c.kcal_mode !== c.kcal_mode_used
       ? `<p class="goals-warn">El modo elegido aún no se puede aplicar (${c.missing_for_auto?.length ? 'faltan: ' + c.missing_for_auto.join(', ') : 'faltan datos para el gasto real'}); se usa "${esc(usedLabel)}".</p>` : '';
     return `<div class="goals-computed">
-      <article><span>Objetivo base hoy</span><b>${nf(c.kcal_base_target)} kcal</b><small>modo ${esc(usedLabel)} · + bonus de deporte</small></article>
-      <article><span>Proteína</span><b>${nf(c.protein?.goal_min_g)}–${nf(c.protein?.max_g)} g</b><small>objetivo ${nf(c.protein?.target_g)} g</small></article>
+      <article><span>Objetivo base hoy</span><b>${nf(c.kcal_base_target)}\u00a0kcal</b><small>${esc(usedLabel)}, más el bonus de deporte</small></article>
+      <article><span>Proteína</span><b>${nf(c.protein?.goal_min_g)}–${nf(c.protein?.max_g)}\u00a0g</b><small>objetivo ${nf(c.protein?.target_g)}\u00a0g</small></article>
       <article><span>Metabolismo basal</span><b>${c.bmr_kcal ? nf(c.bmr_kcal) + ' kcal' : '—'}</b><small>${c.tdee_without_workouts_kcal ? 'sin deporte ≈ ' + nf(c.tdee_without_workouts_kcal) + ' kcal' : 'completa sexo y año de nacimiento'}</small></article>
       <article><span>Gasto real medido</span><b>${t.tdee ? nf(t.tdee) + ' kcal' : 'calibrando'}</b><small>${t.tdee ? `confianza ${esc(t.confidence)} · ${t.logged_days} días` : esc(t.message || '')}</small></article>
-      <article><span>Peso actual · IMC</span><b>${nf(c.weight_kg, 1)} kg</b><small>IMC ${nf(c.bmi, 1)} · déficit plan ${nf(c.deficit_kcal)} kcal/día</small></article>
+      <article><span>Peso actual · IMC</span><b>${nf(c.weight_kg, 1)}\u00a0kg</b><small>IMC ${nf(c.bmi, 1)} · déficit plan ${nf(c.deficit_kcal)}\u00a0kcal/día</small></article>
     </div>${note}`;
   }
 
@@ -50,7 +50,7 @@
 
   function view(data, ai, backups) {
     const p = data.profile;
-    return `<p class="muted page-hint">Coach y Progreso usan estos valores. Se guardan en tu servidor.</p>
+    return `<p class="muted page-hint">Hoy, el Coach y Progreso usan estos valores. Se guardan en tu servidor.</p>
       <article class="card goals-card">${computedPanel(data)}</article>
       <article class="card goals-card"><h3>Perfil y metas</h3>
         <div class="row">

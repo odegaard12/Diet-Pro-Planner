@@ -12,7 +12,7 @@
 .w2-insights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .w2-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .w2-card, .w2-insight, .w2-panel { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.w2-card span, .w2-insight span { display: block; font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
+.w2-card span, .w2-insight span { display: block; font-size: 12px; font-weight: 650; color: var(--text-2); }
 .w2-insight span { color: var(--primary); }
 .w2-card strong { display: block; margin-top: 6px; font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .w2-card strong small { font-size: .5em; color: var(--text-3); }
@@ -28,7 +28,7 @@
 .w2-table-wrap { overflow-x: auto; margin-top: 12px; }
 .w2-panel table { width: 100%; min-width: 720px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .w2-panel th, .w2-panel td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-.w2-panel th { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
+.w2-panel th { font-size: 12px; font-weight: 650; color: var(--text-2); }
 @media (max-width: 860px) {
   .w2-shell { padding: 14px 12px; }
   .w2-insights { grid-template-columns: 1fr; }
