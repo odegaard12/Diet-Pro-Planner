@@ -59,12 +59,11 @@
   };
 
   function header(d, eaten, target, loading) {
-    const long = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}).toUpperCase();
-    let pill = '<span class="pill">Sin registros</span>';
+    let pill = d === today() ? '' : '<span class="pill">Sin registros</span>'; // today says it below, with what to do next
     if (eaten && target) {
       // Honesto: un día en curso no está "en objetivo" por haber registrado una comida, y uno con muy pocas kcal suele ser un registro incompleto.
       if (eaten > target * 1.1) pill = '<span class="pill bad">Te pasas</span>';
-      else if (d === today()) pill = '<span class="pill">En curso</span>';
+      else if (d === today()) pill = '';
       else if (eaten < target * 0.6) pill = '<span class="pill warn" title="Muy pocas kcal: ¿faltan comidas por apuntar?">Día incompleto</span>';
       else if (eaten < target * 0.85) pill = '<span class="pill">Por debajo</span>';
       else pill = '<span class="pill good">En objetivo</span>';
@@ -77,7 +76,7 @@
     if ((localStorage.getItem(FAILED_KEY) || '[]').length > 2) pill = '<button type="button" class="btn secondary sm" onclick="openFailed()">Registros rechazados</button>' + pill;
     const raw = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
     const big = raw.charAt(0).toUpperCase() + raw.slice(1);
-    return `<div class="day-head"><label class="day-pick"><small>${d === today() ? 'HOY' : esc(long)}</small><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
+    return `<div class="day-head"><label class="day-pick"><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
   }
 
   /* ---------- qué comer ahora: lo que queda hoy y dos toques para registrar ---------- */
@@ -91,8 +90,18 @@
       .sort((a, b) => b.bought - a.bought || b.p / b.k - a.p / a.k).slice(0, 3);
   }
 
+  /* Coming back after weeks without logging: one thing to do first, instead of advice for a routine that stopped. */
+  window.dppLastLog = () => [...state.meals, ...state.weights].reduce((last, x) => (x.date > last ? x.date : last), '');
+  function comeBack(d) {
+    const last = window.dppLastLog();
+    if (!last || last >= window.DPPWeek.addDays(d, -14)) return '';
+    return `<div class="next-meal"><p>No apuntas nada desde el ${new Date(last + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}. Pésate y sigue desde hoy: tus comidas, recetas y pesos de antes siguen aquí.</p><div><button class="btn primary" type="button" onclick="openWeightForm()">Pesarme</button><button class="btn" type="button" onclick="go('register')">Registrar comida</button></div></div>`;
+  }
+
   function nextMeal(d, eaten, target, free) {
     if (d !== today() || !target) return '';
+    const back = comeBack(d);
+    if (back) return back;
     const left = Math.max(0, Math.round(targets().protein - protOf(d)));
     const slot = ['el desayuno', 'la comida', 'la merienda', 'la cena'][window.DPPMenu.slotNow()], next = window.dppMenuNext();
     const msg = eaten > target
@@ -119,7 +128,7 @@
       <div class="balance-top"><span>Balance del día</span><span>objetivo ${fmt(target)}</span></div>
       <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : 'kcal libres'}</span></div>
       <div class="balance-bar">${segs}</div>
-      <div class="balance-legend">${legend || '<span>Aún no hay comidas este día</span>'}</div>
+      <div class="balance-legend">${legend || (d === today() ? '' : '<span>Aún no hay comidas este día</span>')}</div>
       ${nextMeal(d, eaten, target, free)}
     </section>`};
   }

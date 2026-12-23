@@ -93,28 +93,36 @@
     }
   }
 
+  /* Nothing in the range: say since when and offer what brings it back, instead of a page of dashes. */
+  function nothing(d) {
+    const last = window.dppLastLog(), days = last ? Math.round((new Date(today()) - new Date(last)) / 86400000) : 0;
+    const reach = [30, 60, 90, 180].find((n) => n > days);
+    return `<section class="card"><h3>${last ? `Sin datos desde el ${esc(longDate(last))}` : 'Aún no hay nada que comparar'}</h3><p class="muted">Con 6 pesajes y 14 días de comidas en cuatro semanas verás tu ritmo, tu gasto real y la fecha de tu objetivo.</p>
+      <div class="empty-cta"><button class="btn" type="button" onclick="openWeightForm()">Pesarme</button><button class="btn secondary" type="button" onclick="go('register')">Registrar comida</button>${last && reach ? `<button class="btn secondary" type="button" onclick="dppProgressRange(${reach})">Ver lo de antes</button>` : last ? '<button class="btn secondary" type="button" onclick="go(\'history\')">Ver el historial</button>' : ''}</div></section>`;
+  }
+
   function view(d) {
     const s = d.summary;
+    const empty = !d.series.some((x) => x.meals || x.weight !== null);
     const ranges = [30, 60, 90, 180].map((n) => `<button class="${n === range ? 'is-active' : ''}" onclick="dppProgressRange(${n})">${n} días</button>`).join('');
     const hasWeights = d.series.some((x) => x.weight !== null);
     const hasDays = s.complete_days > 0;
     const nutrition = hasDays ? `
-        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)} kcal en días completos · dentro de ±10 %: ${s.kcal_in_range_days}/${s.complete_days}</p></header><div id="pgEnergy"></div></article>
+        <article class="card pg-card"><header><h3>Energía diaria</h3><p class="muted">Media ${nf(s.avg_kcal, 0)} kcal en días completos · dentro de ±10 %: ${s.kcal_in_range_days}/${s.complete_days}${s.weekday_avg_kcal && s.weekend_avg_kcal ? ` · entre semana ${nf(s.weekday_avg_kcal, 0)}, fin de semana ${nf(s.weekend_avg_kcal, 0)}` : ''}</p></header><div id="pgEnergy"></div></article>
         <article class="card pg-card"><header><h3>Proteína diaria</h3><p class="muted">Media ${nf(s.avg_protein, 0)} g · en objetivo ${s.protein_hit_days}/${s.complete_days} días</p></header><div id="pgProtein"></div></article>
         <article class="card pg-card"><header><h3>Reparto de macros</h3><p class="muted">Media de días completos (% de kcal)</p></header><div id="pgMacros"></div></article>
         <article class="card pg-card"><header><h3>Lo que más calorías aporta</h3></header>${foodsTable(d.top_foods_kcal, 'kcal', 'kcal')}</article>
         <article class="card pg-card"><header><h3>Tus fuentes de proteína</h3></header>${foodsTable(d.top_foods_protein, 'protein', 'g')}</article>`
       : `<article class="card pg-card pg-wide"><header><h3>Comida y proteína</h3></header><div class="empty">Aún no hay días completos en este rango. Registra todas las comidas de un día para ver energía, proteína y macros.<div class="empty-cta"><button class="btn small" onclick="go('register')">Registrar comida</button></div></div></article>`;
     return `<section class="pg-head"><p class="muted">${esc(window.DPPCharts.shortDate(d.range.from))} – ${esc(window.DPPCharts.shortDate(d.range.to))}</p><div class="pg-range" role="group" aria-label="Rango">${ranges}</div></section>
-      ${tiles(d)}
-      ${insights(d)}
+      ${empty ? nothing(d) : tiles(d) + insights(d)}
       <section class="pg-grid">
-        <article class="card pg-card pg-wide"><header><h3>Peso y tendencia</h3><p class="muted">Puntos = pesajes oficiales · línea = tendencia</p></header>${hasWeights ? '<div id="pgWeight"></div>' : '<div class="empty">No hay pesos en este rango.<div class="empty-cta"><button class="btn small" onclick="go(\'weights\')">Registrar peso</button></div></div>'}</article>
-        ${nutrition}
-        <article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal deporte</small></span><span><b>${nf(s.weekday_avg_kcal, 0)}</b><small>kcal/día entre semana</small></span><span><b>${nf(s.weekend_avg_kcal, 0)}</b><small>kcal/día fin de semana</small></span></div></article>
-        <article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3></header>${weeklyTable(d)}</article>
+        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Peso y tendencia</h3><p class="muted">Puntos = pesajes oficiales · línea = tendencia</p></header>${hasWeights ? '<div id="pgWeight"></div>' : '<div class="empty">No hay pesos en este rango.<div class="empty-cta"><button class="btn small" onclick="go(\'weights\')">Registrar peso</button></div></div>'}</article>
+        ${nutrition}`}
+        ${empty && !s.workout_sessions ? '' : `<article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal deporte</small></span></div></article>`}
+        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3></header>${weeklyTable(d)}</article>`}
       </section>
-      ${dailyTable(d)}
+      ${empty ? '' : dailyTable(d)}
       <div class="footer-space"></div>`;
   }
 

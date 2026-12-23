@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.11.1
+
+**Added**
+- A presentation page at https://odegaard12.github.io/Diet-Pro-Planner/ that shows the real app next to the text; the demo is now at /demo/. Its pictures come from the demo (`scripts/landing_shots.py`).
+- After two weeks or more without meals or weights, "Hoy" says since when and offers to weigh in or log a meal; "Progreso" does the same when the chosen range is empty, instead of a page of dashes, and opens the older data in one tap.
+
+**Improved**
+- "Hoy" no longer repeats that it is today, that the day is in progress and that nothing is logged.
+- The image follows the security patches of Python 3.15 and Debian; update with `docker compose build --pull`.
+- The averages for weekdays and weekends moved from Deporte to the calorie block of "Progreso", where they belong.
+
 ## v0.11.0
 
 Correct numbers, one rule for each thing, and calmer screens.

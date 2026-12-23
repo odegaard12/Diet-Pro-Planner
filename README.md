@@ -6,7 +6,7 @@
 
 **Your nutrition, weight and training cockpit — self-hosted, private, phone-first.**
 
-**[Try the demo](https://odegaard12.github.io/Diet-Pro-Planner/)** with invented data, no sign-in; nothing you do there is saved.
+**[See what it does](https://odegaard12.github.io/Diet-Pro-Planner/)** or **[try the demo](https://odegaard12.github.io/Diet-Pro-Planner/demo/)** with invented data, no sign-in; nothing you do there is saved.
 
 [![CI](https://github.com/odegaard12/Diet-Pro-Planner/actions/workflows/ci.yml/badge.svg)](https://github.com/odegaard12/Diet-Pro-Planner/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/odegaard12/Diet-Pro-Planner?color=fb923c)](https://github.com/odegaard12/Diet-Pro-Planner/releases)
@@ -42,7 +42,7 @@ to eat next. Everything lives on your own server.
 | **Current version** | v0.11.0 (see [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Runs on** | Docker on a Raspberry Pi or any Linux host · Flask + SQLite · no build step for the front end |
 | **Use it on** | Phone (installable web app, iPhone and Android) and desktop browser, interface in Spanish |
-| **Quality** | 215 Python tests, 34 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
+| **Quality** | 215 Python tests, 37 JavaScript tests, lint, CodeQL, `pip-audit`, privacy and front-end guards and a real Docker smoke test on every pull request |
 | **Design** | One flat, phone-first style across all pages: underline tabs, hairline rows, 44-48 px touch targets and one orange action per screen. Also checked in WebKit with an iPhone profile (no sideways overflow, no field under 16 px so iOS never zooms). |
 | **Data** | Stays on your server; nothing leaves unless you switch an integration on |
 
@@ -90,7 +90,7 @@ Open `http://<your-server>:8099`, sign in and add it to your phone's home screen
 Update to a new release:
 
 ```bash
-git pull && docker compose up -d --build --remove-orphans
+git pull && docker compose build --pull && docker compose up -d --remove-orphans
 ```
 
 Before migrating the database the app writes a backup to `data/backups/`.
