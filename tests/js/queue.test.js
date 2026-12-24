@@ -44,7 +44,7 @@ function makeEnv({online = true} = {}) {
       return env.responder(call);
     },
     console,
-    setTimeout, clearTimeout,
+    setTimeout, clearTimeout, setInterval() {},
     URLSearchParams, Date, JSON, Promise, Error, TypeError,
   };
   ctx.window = ctx;

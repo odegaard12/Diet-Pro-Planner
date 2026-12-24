@@ -1,22 +1,10 @@
 /* Diet Pro Planner v0.2.0 · page layouts on top of base.css tokens. */
 
 /* ---------- Date bar ---------- */
-.dpp-mobile-more-sheet__actions { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 
 /* ---------- Resumen ---------- */
-.home-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: var(--gap); }
-.kpi { display: grid; gap: 4px; align-content: start; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
-.kpi > span { font-size: 12px; font-weight: 650; color: var(--text-2); }
-.kpi > b { font-size: 26px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.kpi > b small { font-size: 14px; font-weight: 600; color: var(--text-3); }
-.kpi > small { color: var(--text-2); }
-.kpi.empty-kpi > b { color: var(--text-3); }
 .bar { display: block; height: 6px; margin: 6px 0 2px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
-.kpi.good .bar > i { background: var(--good); } .kpi.warn .bar > i { background: var(--warn); } .kpi.bad .bar > i { background: var(--bad); }
-.home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
-.home-two > :only-child { grid-column: 1 / -1; }
-.kpi.warn > small { color: var(--warn); font-weight: 600; }
 .compact-list { display: grid; gap: 8px; }
 .compact-card { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
 .compact-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; }
@@ -28,7 +16,6 @@
 .mini-repeat, .mini-delete { width: 28px; height: 28px; border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
 .mini-repeat { background: transparent; color: var(--primary); }
 .mini-delete { background: transparent; color: var(--text-2); }
-.loading-card { color: var(--text-2); }
 
 /* Coach */
 .coach-card { margin-bottom: var(--gap); }
@@ -151,7 +138,6 @@
 .ai-warn { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
 
 /* ---------- Strava ---------- */
-.strava-status-pill.warn b { color: var(--warn); } .strava-status-pill.bad b { color: var(--bad); }
 .strava-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 10px; }
 .strava-list-head > div { display: grid; }
 .strava-list-head span { color: var(--text-3); font-size: 12.5px; }
@@ -177,16 +163,12 @@
 
 /* ---------- Responsive pages ---------- */
 @media (max-width: 1200px) {
-  .home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tiles, .goals-computed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .home-two, .dpp-coach-visual { grid-template-columns: 1fr; }
+  .dpp-coach-visual { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .home-kpis { gap: 8px; }
-  .kpi { padding: 12px; }
-  .kpi > b { font-size: 21px; }
   .pg-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tiles, .goals-computed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tile:last-child:nth-child(odd), .goals-computed article:last-child:nth-child(odd) { grid-column: 1 / -1; }

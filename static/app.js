@@ -16,7 +16,6 @@ const $ = (s) => document.querySelector(s);
 const fmt = (n) => Number(n || 0).toLocaleString('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'}).replace('-', '−'); // 1.470, not 1470
 const kgText = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}).replace('-', '−'); // 88,0 next to 87,2
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const ui5Esc = esc;
 const localIso = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 // Device clock, not the time of the last page load (a tab left open overnight logged onto yesterday).
 const today = () => localIso();
@@ -165,8 +164,6 @@ function render() {
 }
 
 function byDate(arr, d = day()) { return (arr || []).filter((x) => x.date === d); }
-function mealTotals(meals) { return meals.reduce((a, m) => { a.kcal += (m.totals?.kcal || 0); a.protein += (m.totals?.protein || 0); a.oil += (m.items || []).filter((i) => /^\s*(aceite|aove)\b/i.test(i.food_name)).reduce((x, i) => x + Number(i.grams || 0), 0); return a; }, {kcal: 0, protein: 0, oil: 0}); }
-function workoutTotals(ws) { return ws.reduce((a, w) => a + Number(w.kcal || 0), 0); }
 function latestWeight() { return [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0]; }
 function foodByName(n) { return state.foods.find((f) => f.name === n); }
 function foodById(id) { return state.foods.find((f) => Number(f.id) === Number(id)); }
@@ -434,14 +431,17 @@ if ('serviceWorker' in navigator) {
 /* Coming back to the app: send what was waiting (phones do not always fire "online") and, on Hoy, show what changed meanwhile:
    a new day, a meal logged on another device, a synced workout. */
 let seenAt = Date.now(), seenDay = today();
+function freshen(stale = seenDay !== today()) {
+  if (!stale || document.visibilityState !== 'visible' || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
+  seenDay = today();
+  load().catch(() => {});
+}
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { seenAt = Date.now(); return; }
   flushQueue().catch(() => {});
-  const stale = seenDay !== today() || Date.now() - seenAt > 60000;
-  if (!stale || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
-  seenDay = today();
-  load().catch(() => {});
+  freshen(seenDay !== today() || Date.now() - seenAt > 60000);
 });
+setInterval(() => freshen(), 60000); // left open on a computer past midnight
 window.addEventListener('offline', () => toast('Sin conexión: ves los últimos datos guardados'));
 window.addEventListener('online', () => { toast('Conexión recuperada'); flushQueue().then(() => load()).catch(() => {}); });
 // Home-screen shortcuts open a page directly: /?page=register|weights|progress

@@ -10,6 +10,12 @@
 - With the phone on its side, the bars take half the height, the filters start closed and nothing goes under the notch.
 - The recipe filters fit in one row on tablets, and the foods of each meal use the whole width in "Historial".
 - The browser tab says which page is open. Small links have room for a finger, and the date and the product search work better with a keyboard or a screen reader.
+- On a wide tablet the menu is at the side, like on a computer. Before there was an empty column there and the bar at the bottom.
+- Styles and functions that nothing used are gone.
+
+**Fixed**
+- A week that starts in one year and ends in the next shows the right year ("28 dic 2026 – 3 ene").
+- "Hoy" left open past midnight changes to the new day by itself.
 
 ## v0.12.0
 

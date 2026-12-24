@@ -9,9 +9,10 @@
   function mondayOf(iso) { return addDays(iso, -((at(iso).getDay() + 6) % 7)); }
   function weekLabel(monday) {
     if (monday === mondayOf(today())) return 'Esta semana';
-    const a = at(monday), b = at(addDays(monday, 6)), year = a.getFullYear() !== at(today()).getFullYear() ? ' ' + a.getFullYear() : '';
-    const month = (d) => d.toLocaleDateString('es-ES', {month: 'short'});
-    return `${a.getDate()}${month(a) === month(b) ? '' : ' ' + month(a)} – ${b.getDate()} ${month(b)}${year}`;
+    const a = at(monday), b = at(addDays(monday, 6)), now = at(today()).getFullYear();
+    const month = (d) => ' ' + d.toLocaleDateString('es-ES', {month: 'short'});
+    const year = (d) => (d.getFullYear() === now ? '' : ' ' + d.getFullYear());
+    return `${a.getDate()}${month(a) === month(b) ? '' : month(a)}${a.getFullYear() === b.getFullYear() ? '' : year(a)} – ${b.getDate()}${month(b)}${year(b)}`;
   }
   window.DPPWeek = {addDays, mondayOf, weekLabel};
 
