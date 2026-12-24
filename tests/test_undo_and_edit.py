@@ -6,6 +6,7 @@ from unittest import mock
 import _env
 import dpp_db
 import dpp_entrypoint
+import dpp_photos
 import dpp_strava_legacy as strava
 import dpp_undo
 
@@ -63,6 +64,38 @@ class UndoAndEditTests(unittest.TestCase):
         self.call("post", "/api/undo", {"token": token})
         self.assertNotIn("987", strava.read_ignored_ids())
         self.assertEqual(self.logged("workouts")[0]["external_id"], "987")
+
+    def test_a_deleted_food_comes_back_with_its_photo_and_its_meals(self) -> None:
+        def food():
+            return next((f for f in self.call("get", "/api/state")["foods"] if f["name"] == "Prueba uno"), None)
+        self.meal()
+        before = food()
+        dpp_photos.write_photo("foods", before["id"], b"jpeg")
+        token = self.call("delete", f"/api/foods/{before['id']}")["undo"]
+        self.assertIsNone(food())
+        self.assertIsNone(dpp_photos.read_photo("foods", before["id"]))
+        self.assertEqual([i["food_id"] for i in self.logged()[0]["items"]][0], None)
+        self.call("post", "/api/undo", {"token": token})
+        after = food()
+        self.addCleanup(dpp_photos.delete_photo, "foods", after["id"])
+        self.assertEqual((after["kcal"], after["typical_g"]), (before["kcal"], before["typical_g"]))
+        self.assertEqual(dpp_photos.read_photo("foods", after["id"]), b"jpeg")
+        self.assertEqual(self.logged()[0]["items"][0]["food_id"], after["id"])
+        self.call("delete", "/api/foods/99999999", status=404)
+
+    def test_a_planned_activity_comes_back(self) -> None:
+        def planned():
+            return [x["title"] for x in self.call("get", f"/api/activity-plan?from={DAY}&to={DAY}")["plans"]]
+        self.call("post", "/api/activity-plan", {"date": DAY, "time": "19:00", "sport_type": "Pádel", "title": "Prueba", "minutes": 60})
+        with dpp_db.connect() as db:
+            item_id = db.execute("SELECT max(id) FROM activity_plans").fetchone()[0]
+        self.assertEqual(planned(), ["Prueba"])
+        token = self.call("delete", f"/api/activity-plan/{item_id}")["undo"]
+        self.assertEqual(planned(), [])
+        self.call("post", "/api/undo", {"token": token})
+        self.assertEqual(planned(), ["Prueba"])
+        with dpp_db.connect() as db:
+            db.execute("DELETE FROM activity_plans WHERE date=?", (DAY,))
 
     def test_what_cannot_be_undone_says_so(self) -> None:
         self.assertIsNone(self.call("delete", "/api/meals/99999999")["undo"])

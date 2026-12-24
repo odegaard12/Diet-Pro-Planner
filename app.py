@@ -228,11 +228,11 @@ def api_foods():
 def delete_food(item_id: int):
     with con() as db:
         # meal_items keep their own name/grams/macros (food_id becomes NULL).
-        cur = db.execute("DELETE FROM foods WHERE id=?", (item_id,))
-    if not cur.rowcount:
+        undo = dpp_undo.delete(db, "foods", item_id)
+    if undo is None:
         raise ApiError("Alimento no encontrado", 404)
     dpp_photos.delete_photo("foods", item_id)
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "undo": undo})
 
 
 def _weight_payload(d: dict[str, Any]) -> tuple:

@@ -8,12 +8,13 @@ import time
 from typing import Any
 
 import dpp_db
+import dpp_photos
 import dpp_validate as v
 from dpp_strava_legacy import unignore_strava_ids
 from dpp_validate import ApiError
 from flask import jsonify
 
-KINDS = ("meals", "workouts", "weights")
+KINDS = ("meals", "workouts", "weights", "foods", "activity_plans")
 KEEP_SECONDS, KEEP_MAX = 600, 20
 _bin: dict[str, dict[str, Any]] = {}
 _lock = threading.Lock()
@@ -26,12 +27,14 @@ def delete(db: sqlite3.Connection, kind: str, item_id: int) -> str | None:
     if row is None:
         return None
     items = [dict(r) for r in db.execute("SELECT * FROM meal_items WHERE meal_id=? ORDER BY id", (item_id,))] if kind == "meals" else []
+    used_in = [r[0] for r in db.execute("SELECT id FROM meal_items WHERE food_id=?", (item_id,))] if kind == "foods" else []
+    photo = dpp_photos.read_photo("foods", item_id) if kind == "foods" else None
     db.execute(f"DELETE FROM {kind} WHERE id=?", (item_id,))
     token = secrets.token_hex(8)
     with _lock:
         for old in [t for t, x in _bin.items() if time.monotonic() - x["at"] > KEEP_SECONDS] + list(_bin)[: max(0, len(_bin) - KEEP_MAX + 1)]:
             _bin.pop(old, None)
-        _bin[token] = {"at": time.monotonic(), "kind": kind, "row": dict(row), "items": items, "strava": []}
+        _bin[token] = {"at": time.monotonic(), "kind": kind, "row": dict(row), "items": items, "strava": [], "used_in": used_in, "photo": photo}
     return token
 
 
@@ -62,7 +65,11 @@ def register_undo_routes(app) -> None:
                 for item in saved["items"]:
                     known = db.execute("SELECT 1 FROM foods WHERE id=?", (item["food_id"],)).fetchone()
                     _insert(db, "meal_items", {**item, "meal_id": new_id, "food_id": item["food_id"] if known else None})
+                for meal_item in saved["used_in"]:
+                    db.execute("UPDATE meal_items SET food_id=? WHERE id=? AND food_id IS NULL", (new_id, meal_item))
         except sqlite3.IntegrityError as exc:
             raise ApiError("Ese registro ya existe", 409) from exc
         unignore_strava_ids(saved["strava"])
+        if saved["photo"]:
+            dpp_photos.write_photo("foods", new_id, saved["photo"])
         return jsonify({"ok": True, "id": new_id})

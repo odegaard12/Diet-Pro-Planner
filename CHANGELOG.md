@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.13.0
+
+**Added**
+- "Historial" has a search: by dish, food, note or workout, with how many times and when was the last one.
+
+**Improved**
+- Nothing that is deleted asks first any more; everything offers "Deshacer" after. Now also foods (with their photo and their link to the meals), planned activities, the days of the written menu, and emptying or replacing the week.
+- With the phone on its side, the bars take half the height, the filters start closed and nothing goes under the notch.
+- The recipe filters fit in one row on tablets, and the foods of each meal use the whole width in "Historial".
+- The browser tab says which page is open. Small links have room for a finger, and the date and the product search work better with a keyboard or a screen reader.
+
 ## v0.12.0
 
 **Added**

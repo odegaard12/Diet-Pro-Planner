@@ -53,12 +53,17 @@
   const pending = (keep) => Object.fromEntries(week().map((d) => [d, Object.fromEntries(SLOTS.filter((s) => { const x = dish(menu(), d, s.id); return x && !x.eaten; }).map((s) => [s.id, keep]))]));
   const fill = (from, skip) => propose(week(), from, goal(), {first: slotNow(), skip});
   window.menuFill = (btn) => busy(btn, () => change({days: fill(menu())}));
-  window.menuClear = (btn) => confirm('¿Quitar los platos de estos 7 días? Lo que ya has apuntado no se borra.') && busy(btn, () => change({days: pending(null)}));
-  window.menuRedo = (btn) => confirm('¿Cambiar todos los platos que aún no has apuntado?') && busy(btn, () => {
+  /* Many dishes at once: no question before, a way back after. */
+  function changeMany(days, msg) {
+    const now = menu().days, was = Object.fromEntries(Object.entries(days).map(([d, slots]) => [d, Object.fromEntries(Object.keys(slots).map((s) => [s, now[d]?.[s] || null]))]));
+    return change({days}).then(() => toast(msg, true, ['Deshacer', () => busy(null, () => change({days: was}))]));
+  }
+  window.menuClear = (btn) => busy(btn, () => changeMany(pending(null), 'Semana vacía'));
+  window.menuRedo = (btn) => busy(btn, () => {
     const old = pending(null), rest = structuredClone(menu()), skip = new Set();
     Object.entries(old).forEach(([d, slots]) => Object.keys(slots).forEach((s) => { skip.add(Number(rest.days[d][s].t)); delete rest.days[d][s]; }));
     const fresh = fill(rest, skip);
-    return change({days: Object.fromEntries(Object.keys(old).map((d) => [d, {...old[d], ...fresh[d]}]))});
+    return changeMany(Object.fromEntries(Object.keys(old).map((d) => [d, {...old[d], ...fresh[d]}])), 'Otra semana propuesta');
   });
 
   /* ---------- one dish ---------- */

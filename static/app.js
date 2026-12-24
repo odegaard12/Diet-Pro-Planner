@@ -151,7 +151,10 @@ function renderNav() {
     if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; // keep the open tab in view on phones
   }
 }
-function setTitle() { const el = $('#pageTitle'); if (el) el.textContent = sectionOf(page).label; }
+function setTitle() {
+  const s = sectionOf(page), el = $('#pageTitle'); if (el) el.textContent = s.label;
+  document.title = `${s.tabs.length > 1 ? s.tabs.find(([id]) => id === page)?.[1] || s.label : s.label} · Diet Pro Planner`;
+}
 function go(p) { page = p; $('#view')?.classList.remove('no-rise'); document.body.classList.toggle('fi13-home', p === 'home'); renderNav(); if (state) render(); document.dispatchEvent(new CustomEvent('dpp:page', {detail: p})); try { window.scrollTo({top: 0}); } catch (e) { /* old browsers */ } }
 function render() {
   setTitle();
@@ -184,9 +187,9 @@ function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n
 function mealCardCompact(m) { return window.DPPDashboardMealCard.mealCardCompact(m); }
 function workoutCardCompact(w) { return window.DPPDashboardWorkoutCard.workoutCardCompact(w); }
 /* Deleting does not ask: it can be undone (the server keeps the record for 10 minutes). */
-const remove = (path, done) => busy(null, async () => {
-  const {undo} = await api(path, {method: 'DELETE'}); await load();
-  toast(done, false, undo && ['Deshacer', () => busy(null, async () => { await api('/api/undo', {method: 'POST', body: JSON.stringify({token: undo})}); await load(); toast('Recuperado'); })]);
+const remove = (path, done, refresh = load) => busy(null, async () => {
+  const {undo} = await api(path, {method: 'DELETE'}); await refresh();
+  toast(done, false, undo && ['Deshacer', () => busy(null, async () => { await api('/api/undo', {method: 'POST', body: JSON.stringify({token: undo})}); await refresh(); toast('Recuperado'); })]);
 });
 const deleteMeal = (id) => remove('/api/meals/' + Number(id), 'Comida borrada');
 const deleteWorkout = (id) => remove('/api/workouts/' + Number(id), 'Entreno borrado');
@@ -292,7 +295,7 @@ function openFoodForm(food) {
   if (food) fillFoodForm(food);
 }
 function editFood(id) { const f = foodById(id); if (f) openFoodForm(f); }
-async function deleteFood(id) { const f = foodById(id); if (!f || !confirm(`¿Borrar "${f.name}" del catálogo? Las comidas ya registradas no cambian.`)) return; try { await api('/api/foods/' + Number(id), {method: 'DELETE'}); dppCloseSheet(); toast('Alimento borrado'); await load(); } catch (e) { toast(e.message); } }
+const deleteFood = (id) => remove('/api/foods/' + Number(id), 'Alimento borrado; las comidas apuntadas no cambian', () => { dppCloseSheet(); return load(); });
 function ocr3Set(id, val) { const el = document.querySelector(id); if (!el || val === undefined || val === null || val === '') return; el.value = String(val).replace(',', '.'); }
 function ocr3Badge(text, cls = 'info') { return `<span class="ocr3-badge ${cls}">${esc(text)}</span>`; }
 function applyLabelResult(r) {

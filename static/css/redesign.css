@@ -169,3 +169,21 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 /* v0.9.9 Today header on phones: the date gets its own row, status pill and "mark incomplete" sit below on one line each */
 @media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill{white-space:nowrap;margin-left:0} }
 .next-meal .prot-tip span { display: block; margin-top: 2px; }
+
+/* ---------- history on the phone: the two buttons sit next to the name, the foods use the whole width ---------- */
+@media (max-width: 760px) {
+  .hist-row { position: relative; grid-template-columns: 44px 1fr; }
+  .hist-actions { position: absolute; top: 4px; right: -8px; }
+  .hist-main > .open-meal, .hist-main > b, .hist-kcal { display: block; margin-right: 88px; }
+}
+
+/* ---------- phone on its side: keep clear of the notch, and leave the height for the content ---------- */
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+@media (pointer: coarse) and (max-height: 480px) {
+  body.dpp-mobile-bottom-nav-enabled { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .topbar { position: static; }
+  .dpp-mobile-nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .dpp-mobile-nav__item { grid-auto-flow: column; justify-content: center; gap: 8px; min-height: 46px; padding: 0; }
+  .dpp-mobile-nav__icon svg { width: 22px; height: 22px; }
+  .toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
