@@ -68,6 +68,16 @@ _NUMERIC_LIMITS = {
 }
 
 
+# How each figure is called on screen, for the error messages.
+_LABELS = {
+    "height_cm": "La altura", "start_weight_kg": "El peso al empezar", "goal_weight_kg": "El peso que quieres",
+    "kcal_base_target": "Las kcal al día", "target_rate_kg_week": "Lo que quieres bajar por semana",
+    "protein_target_g": "La proteína al día", "protein_g_per_kg": "Los gramos por kg de peso",
+    "oil_normal_g": "El aceite al día", "oil_max_g": "El aceite, como mucho,", "sport_bonus_factor": "La parte del deporte",
+    "max_sport_bonus_kcal": "El máximo del deporte",
+}
+
+
 def _load_raw() -> dict[str, Any]:
     try:
         with dpp_db.connect() as db:
@@ -107,10 +117,10 @@ def save_profile(payload: dict[str, Any]) -> dict[str, Any]:
             value = None if value in (None, "") else int(number(value, "año de nacimiento", minimum=_NUMERIC_LIMITS[key][0], maximum=_NUMERIC_LIMITS[key][1]))
         elif key in _NUMERIC_LIMITS:
             lo, hi = _NUMERIC_LIMITS[key]
-            value = round(number(value, key, minimum=lo, maximum=hi), 2)
+            value = round(number(value, _LABELS.get(key, key), minimum=lo, maximum=hi), 2)
         profile[key] = value
     if profile["oil_normal_g"] > profile["oil_max_g"] or profile["oil_max_g"] > profile["oil_bad_g"]:
-        raise ApiError("Aceite: normal ≤ máximo ≤ alto")
+        raise ApiError("El aceite al día no puede pasar del máximo")
     with dpp_db.connect() as db:
         db.execute(
             "INSERT INTO app_settings(key,value,updated_at) VALUES('profile',?,CURRENT_TIMESTAMP) "

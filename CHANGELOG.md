@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.12.0
+
+**Added**
+- Light colours. In "Ajustes" each device can use dark (the usual), light, or whatever the device uses. The login page follows the same choice.
+
+**Improved**
+- "Ajustes" goes in blocks (you, your goal, calories, protein and oil), in plain words, and only shows the fields that the chosen way of calculating uses.
+- Without a Strava account connected, its page shows the three steps to connect it instead of five empty states.
+- The food form says "por cada 100 g" once, and the workout form asks if your exercise is missing.
+- When a figure is out of range, the message calls it by the name it has on screen.
+- The login page says when there is no connection, and the app can be installed from it: its security policy blocked the manifest.
+- On the presentation page, the app replaces its picture without mixing both.
+
 ## v0.11.2
 
 **Fixed**

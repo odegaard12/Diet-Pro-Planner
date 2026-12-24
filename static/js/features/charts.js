@@ -9,7 +9,7 @@
   'use strict';
 
   const NS = 'http://www.w3.org/2000/svg';
-  const COLORS = {s1: '#3987e5', s2: '#eb6834', s3: '#1baf7a', muted: '#9aa5b1', ref: '#c3ccd6', grid: '#e6e9ee', text: '#52514e'};
+  const COLORS = {s1: 'var(--chart-1)', s2: 'var(--chart-2)', s3: 'var(--chart-3)', muted: 'var(--chart-dot)', ref: 'var(--chart-ref)', grid: 'var(--border)', text: 'var(--text-2)'};
   const nf = (v, d = 1) => Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
 
   function el(name, attrs, parent) {
@@ -99,13 +99,13 @@
         const lastIdx = s.values.map((v, i) => (v !== null && v !== undefined && isFinite(v) ? i : -1)).filter((i) => i >= 0).pop();
         if (s.endLabel && lastIdx !== undefined) {
           const before = s.values.slice(Math.max(0, lastIdx - 14), lastIdx).find((v) => v !== null && v !== undefined); // falling line: label goes below it
-          el('circle', {cx: x(lastIdx), cy: y(s.values[lastIdx]), r: 4, fill: color, stroke: '#fff', 'stroke-width': 2}, svg);
-          el('text', {x: Math.min(x(lastIdx), W - R - 2), y: y(s.values[lastIdx]) + (before > s.values[lastIdx] ? 20 : -9), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: '#0b1726'}, svg).textContent = `${nf(s.values[lastIdx], s.digits ?? 1)}${s.unit || ''}`;
+          el('circle', {cx: x(lastIdx), cy: y(s.values[lastIdx]), r: 4, fill: color, stroke: 'var(--bg)', 'stroke-width': 2}, svg);
+          el('text', {x: Math.min(x(lastIdx), W - R - 2), y: y(s.values[lastIdx]) + (before > s.values[lastIdx] ? 20 : -9), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: 'var(--text)'}, svg).textContent = `${nf(s.values[lastIdx], s.digits ?? 1)}${s.unit || ''}`;
         }
       } else if (s.type === 'dots') {
         s.values.forEach((v, i) => {
           if (v === null || v === undefined || !isFinite(v)) return;
-          el('circle', {cx: x(i), cy: y(v), r: 3.5, fill: color, stroke: '#fff', 'stroke-width': 1.5}, svg);
+          el('circle', {cx: x(i), cy: y(v), r: 3.5, fill: color, stroke: 'var(--bg)', 'stroke-width': 1.5}, svg);
         });
       }
     });
@@ -115,7 +115,7 @@
     }
 
     // Crosshair + tooltip (values lead, labels follow; built with textContent).
-    const cross = el('line', {y1: T, y2: T + ph, stroke: '#0b1726', 'stroke-width': 1, opacity: 0}, svg);
+    const cross = el('line', {y1: T, y2: T + ph, stroke: 'var(--text-2)', 'stroke-width': 1, opacity: 0}, svg);
     const tip = document.createElement('div');
     tip.className = 'dpp-chart-tip'; tip.hidden = true; host.appendChild(tip);
     const hit = el('rect', {x: L, y: T, width: pw, height: ph, fill: 'transparent'}, svg);

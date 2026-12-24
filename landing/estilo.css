@@ -100,7 +100,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   main { grid-column: 1; grid-row: 1; }
   .app { position: relative; width: 390px; height: min(844px, 100svh - 56px); overflow: hidden; border-radius: 28px; background: var(--noche); }
   .app img { width: 100%; border-radius: 0; }
-  .app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .5s; }
+  .app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; } /* no cross-fade: the picture is from another day */
   .app.lista iframe { opacity: 1; }
   .solo-ancho { display: block; }
   .foto { display: none; }

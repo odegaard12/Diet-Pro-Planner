@@ -359,6 +359,7 @@ class ErrorAndHeaderTests(_Base):
         response = self.app.test_client().get("/")
         csp = response.headers.get("Content-Security-Policy", "")
         self.assertIn("'nonce-", csp)
+        self.assertIn("manifest-src 'self'", csp)  # without it the app cannot be installed from this page
         self.assertNotIn("unsafe-inline", csp)
         nonce = csp.split("'nonce-", 1)[1].split("'", 1)[0]
         self.assertIn(f'nonce="{nonce}"', response.get_data(as_text=True))
