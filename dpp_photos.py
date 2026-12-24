@@ -65,12 +65,19 @@ def to_clean_jpeg(raw: bytes, max_side: int = MAX_SIDE, quality: int = 80) -> by
         raise ApiError("El archivo no es una imagen válida") from None
 
 
-def _write(kind: str, item_id: int, data: bytes) -> None:
+def write_photo(kind: str, item_id: int, data: bytes) -> None:
     path = photo_path(kind, item_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(data)
     tmp.replace(path)
+
+
+def read_photo(kind: str, item_id: int) -> bytes | None:
+    try:
+        return photo_path(kind, item_id).read_bytes()
+    except OSError:
+        return None
 
 
 def delete_photo(kind: str, item_id: int) -> bool:
@@ -119,7 +126,7 @@ def save_off_image(url: object, food_id: int) -> bool:
             raw = resp.raw.read(MAX_OFF_BYTES + 1, decode_content=True)
         if not raw or len(raw) > MAX_OFF_BYTES:
             return False
-        _write("foods", food_id, to_clean_jpeg(raw))
+        write_photo("foods", food_id, to_clean_jpeg(raw))
         return True
     except (requests.RequestException, HTTPError, ApiError, OSError):  # raw.read() raises urllib3's own errors
         return False
@@ -153,7 +160,7 @@ def register_photo_routes(app) -> None:
             raise ApiError("La foto supera 8 MB", 413)
         if not _template_exists(item_id):
             raise ApiError("Receta no encontrada", 404)
-        _write("templates", item_id, to_clean_jpeg(raw))
+        write_photo("templates", item_id, to_clean_jpeg(raw))
         return {"ok": True, "photo_v": versions("templates").get(item_id, 1)}
 
     @app.get("/api/templates/<int:item_id>/photo")

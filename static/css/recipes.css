@@ -22,8 +22,6 @@
 .thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
 .thumb-tpl { width: 56px; height: 56px; }
 .thumb-cat { display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--cat, var(--text-3)) 24%, var(--surface)); }
-.cat-desayuno { --cat: #d9a21b; } .cat-comida { --cat: #4c9a6a; } .cat-cena { --cat: #5b7fc7; }
-.cat-merienda { --cat: #c9703a; } .cat-postre { --cat: #b8588f; } .cat-deporte { --cat: #3aa0b5; }
 .tpl-photo { display: grid; gap: 8px; margin-bottom: 8px; }
 .tpl-photo-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
 .tpl-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -49,7 +47,7 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 150px; }
 .tpl-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .tpl-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
 .tpl-filters select { min-height: 40px; }
-@media (min-width: 1000px) { .tpl-filters { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 700px) { .tpl-filters { grid-template-columns: repeat(4, 1fr); } }
 .tpl-filters .tpl-check { flex-direction: row; align-items: center; gap: 8px; min-height: 40px; color: var(--text); }
 .rv-chip { color: var(--good); font-weight: 600; }
 .rv-ok { color: var(--good); }

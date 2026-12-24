@@ -19,7 +19,7 @@
       <div class="t-more"><p>Intensidad ${esc((EFFORT[p.intensity] || 'Moderada').toLowerCase())}${p.notes ? ' · ' + esc(p.notes) : ''}</p>
         <button class="btn small secondary" type="button" onclick="activityPlanForm({id: ${id}})">Editar</button>
         ${off ? `<button class="btn small secondary" type="button" onclick="activityPlanSetStatus(${id}, 'planned', this)">Recuperar</button>` : p.matched_workout ? '' : `<button class="btn small secondary" type="button" onclick="activityPlanSetStatus(${id}, 'skipped', this)">Omitir</button>`}
-        <button class="btn small danger" type="button" onclick="activityPlanDelete(${id}, this)">Eliminar</button></div></details>`;
+        <button class="btn small danger" type="button" onclick="activityPlanDelete(${id})">Borrar</button></div></details>`;
   }
 
   function dayRows(iso) {
@@ -97,7 +97,7 @@
     monday = mondayOf(date); renderWeekPage();
   });
   window.activityPlanSetStatus = (id, status, btn) => busy(btn, async () => { await api(`/api/activity-plan/${id}/status`, {method: 'POST', body: JSON.stringify({status})}); await loadWeek(); });
-  window.activityPlanDelete = (id, btn) => confirm('¿Eliminar esta actividad planificada?') && busy(btn, async () => { await api(`/api/activity-plan/${id}`, {method: 'DELETE'}); toast('Actividad eliminada'); await loadWeek(); });
+  window.activityPlanDelete = (id) => remove(`/api/activity-plan/${id}`, 'Actividad borrada', loadWeek);
 
   window.DPP.registerPage({id: 'activity-plan', render: renderWeekPage});
 })();

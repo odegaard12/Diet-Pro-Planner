@@ -8,6 +8,7 @@ from typing import Any
 
 from flask import jsonify, request
 
+import dpp_undo
 from dpp_security import is_private_request
 from dpp_validate import ApiError
 
@@ -346,9 +347,9 @@ def register_activity_plan_v020(app, legacy) -> None:
             return jsonify({"ok": False, "error": "La planificación solo se puede editar desde la red local"}), 403
         with legacy.con() as db:
             _ensure_schema(db)
-            cur = db.execute("DELETE FROM activity_plans WHERE id=?", (item_id,))
+            undo = dpp_undo.delete(db, "activity_plans", item_id)
             db.commit()
-        if not cur.rowcount:
+        if undo is None:
             return jsonify({"ok": False, "error": "Actividad planificada no encontrada"}), 404
-        return jsonify({"ok": True, "version": VERSION, "message": "Actividad planificada eliminada"})
+        return jsonify({"ok": True, "version": VERSION, "message": "Actividad planificada eliminada", "undo": undo})
 

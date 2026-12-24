@@ -99,7 +99,7 @@ def run(folder: Path, apply: bool) -> None:
             added += 1
             photo = folder / "fotos" / f"{item['n']:02d}.jpg"
             if photo.is_file():
-                dpp_photos._write("templates", int(cur.lastrowid), dpp_photos.to_clean_jpeg(photo.read_bytes()))
+                dpp_photos.write_photo("templates", int(cur.lastrowid), dpp_photos.to_clean_jpeg(photo.read_bytes()))
                 photos += 1
     print(f"Importadas {added} recetas y {photos} fotos. Alimentos nuevos revisados: {len(foods)}.")
 

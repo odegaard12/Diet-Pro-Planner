@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const mq = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+  const mq = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1023px)');
   let built = false;
 
   function setActive() {

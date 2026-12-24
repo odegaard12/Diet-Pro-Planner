@@ -25,7 +25,7 @@
     return days.map((d, i) => ({d, i, r: rank(d)})).sort((a, b) => a.r - b.r || a.i - b.i);
   }
 
-  const save = (p, msg) => api('/api/plans', {method: 'POST', body: JSON.stringify({payload: p})}).then(async () => { dppCloseSheet(); toast(msg); await load(); });
+  const save = (p, msg, action) => api('/api/plans', {method: 'POST', body: JSON.stringify({payload: p})}).then(async () => { dppCloseSheet(); toast(msg, false, action); await load(); });
 
   window.renderPlan = function () {
     const p = current();
@@ -56,7 +56,10 @@
     if (i < 0) p.days.push(d); else p.days[i] = d;
     await save(p, 'Día guardado');
   });
-  window.planDeleteDay = (i, btn) => confirm('¿Borrar este día del menú?') && busy(btn, async () => { const p = current(); p.days.splice(i, 1); await save(p, 'Día borrado'); });
+  window.planDeleteDay = (i, btn) => busy(btn, () => {
+    const p = current(), [gone] = p.days.splice(i, 1);
+    return save(p, 'Día borrado', ['Deshacer', () => busy(null, () => { const now = current(); now.days.splice(i, 0, gone); return save(now, 'Recuperado'); })]);
+  });
   window.planSaveInfo = (btn) => busy(btn, () => save({...current(), name: $('#planName').value.trim() || 'Menú semanal', notes: $('#planNotes').value}, 'Menú guardado'));
   window.planFillWeek = (btn) => busy(btn, async () => {
     const p = current();
