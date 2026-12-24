@@ -172,8 +172,8 @@
   .pg-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tiles, .goals-computed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-tile:last-child:nth-child(odd), .goals-computed article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pg-table th, .pg-table td { padding-left: 5px; padding-right: 5px; }
   .pg-range { width: 100%; }
-  .pg-card .pg-table th:nth-child(n+6), .pg-card .pg-table td:nth-child(n+6) { display: none; }
   .pg-range button { flex: 1; }
   .pg-grid, .goals-two, .ai-grid { grid-template-columns: 1fr; }
   .lookup-row { grid-template-columns: 1fr; }
