@@ -163,8 +163,8 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 .goals-computed > article > small, .goals-computed > article > p, .goals-computed > article > span:last-child:not(:first-child) { grid-column: 1 / -1; font-size: 15px; text-align: left; }
 
 /* v0.9.7 protein suggestion */
-.next-meal .prot-tip { margin: -2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted, #9aa7b5); }
-.next-meal .prot-tip strong { color: var(--text, #e6edf3); font-weight: 600; }
+.next-meal .prot-tip { margin: -2px 0 10px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.next-meal .prot-tip strong { color: var(--text); font-weight: 600; }
 
 /* v0.9.9 Today header on phones: the date gets its own row, status pill and "mark incomplete" sit below on one line each */
 @media (max-width:520px){ .day-head{flex-wrap:wrap;row-gap:8px} .day-head .day-pick{flex:1 1 100%} .day-head .pill{white-space:nowrap;margin-left:0} }

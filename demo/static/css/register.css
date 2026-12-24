@@ -10,7 +10,7 @@
 .toast { width: max-content; }
 body:has(.meal-save .btn) .toast { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); } /* never on top of "Guardar" */
 .toast.has-action { display: flex; align-items: center; gap: 18px; padding: 4px 8px 4px 16px; pointer-events: auto; }
-.toast button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #a34700; font: inherit; font-weight: 700; cursor: pointer; }
+.toast button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--toast-link); font: inherit; font-weight: 700; cursor: pointer; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sheet .photo-box, .sheet .lookup-box { padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }

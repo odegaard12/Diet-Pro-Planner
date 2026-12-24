@@ -4,28 +4,35 @@
 (function () {
   'use strict';
 
-  const ACTIVITY = {sedentary: 'Sedentario (oficina)', light: 'Ligero (de pie a ratos)', moderate: 'Moderado (trabajo activo)', active: 'Muy activo (físico)'};
-  const MODES = {manual: 'Manual: kcal fijas', auto: 'Automático: fórmula (Mifflin-St Jeor)', adaptive: 'Adaptativo: gasto real medido'};
+  const ACTIVITY = {sedentary: 'Sentado', light: 'De pie a ratos', moderate: 'Trabajo activo', active: 'Trabajo físico'};
+  const MODES = {manual: 'Las pongo yo', auto: 'Con una fórmula', adaptive: 'Con mi gasto real'};
+  const MODE_HELP = {
+    manual: 'Siempre las mismas, las que escribas.',
+    auto: 'Con tu sexo, edad, altura, peso y actividad (Mifflin-St Jeor), menos lo que haga falta para tu ritmo.',
+    adaptive: 'Con lo que comes y cómo cambia tu peso. Hacen falta 14 días apuntados y 6 pesajes; hasta entonces se usa la fórmula.',
+  };
+  const BONUS = [['0', 'Nada'], ['0.25', 'Una cuarta parte'], ['0.35', 'Un tercio'], ['0.5', 'La mitad'], ['0.75', 'Tres cuartas partes'], ['1', 'Todo']]; // pairs: an object would put 0 and 1 first
+  const bonusOptions = (v) => (BONUS.some(([k]) => k === String(v)) ? BONUS : [...BONUS, [String(v), `El ${nf(v * 100)} %`]]); // a value saved before is kept
   const nf = (v, d = 0) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
 
-  function field(id, label, value, attrs = '') {
-    return `<div class="field span-3"><label for="${id}">${label}</label><input id="${id}" value="${esc(value ?? '')}" ${attrs}></div>`;
+  function field(id, label, value, attrs = '', mode = '') {
+    return `<div class="field span-3"${mode ? ` data-mode="${mode}"` : ''}><label for="${id}">${label}</label><input id="${id}" value="${esc(value ?? '')}" ${attrs}></div>`;
   }
   function select(id, label, options, value, span = 3) {
-    return `<div class="field span-${span}"><label for="${id}">${label}</label><select id="${id}">${Object.entries(options).map(([k, v]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+    return `<div class="field span-${span}"><label for="${id}">${label}</label><select id="${id}">${(Array.isArray(options) ? options : Object.entries(options)).map(([k, v]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
   }
 
   function computedPanel(data) {
     const c = data.computed || {}, t = data.adaptive_tdee || {};
-    const usedLabel = {manual: 'manual', auto: 'fórmula', adaptive: 'gasto real medido'}[c.kcal_mode_used] || c.kcal_mode_used;
+    const usedLabel = {manual: 'las que has puesto', auto: 'con la fórmula', adaptive: 'con tu gasto real'}[c.kcal_mode_used] || c.kcal_mode_used;
     const note = c.kcal_mode !== c.kcal_mode_used
-      ? `<p class="goals-warn">El modo elegido aún no se puede aplicar (${c.missing_for_auto?.length ? 'faltan: ' + c.missing_for_auto.join(', ') : 'faltan datos para el gasto real'}); se usa "${esc(usedLabel)}".</p>` : '';
+      ? `<p class="goals-warn">Aún no se puede calcular como has elegido (${c.missing_for_auto?.length ? 'falta: ' + esc(c.missing_for_auto.join(', ')) : 'faltan días apuntados o pesajes'}). De momento, ${esc(usedLabel)}.</p>` : '';
     return `<div class="goals-computed">
-      <article><span>Objetivo base hoy</span><b>${nf(c.kcal_base_target)}\u00a0kcal</b><small>${esc(usedLabel)}, más el bonus de deporte</small></article>
+      <article><span>Calorías al día</span><b>${nf(c.kcal_base_target)}\u00a0kcal</b><small>${esc(usedLabel)}, más una parte del deporte</small></article>
       <article><span>Proteína</span><b>${nf(c.protein?.goal_min_g)}–${nf(c.protein?.max_g)}\u00a0g</b><small>objetivo ${nf(c.protein?.target_g)}\u00a0g</small></article>
-      <article><span>Metabolismo basal</span><b>${c.bmr_kcal ? nf(c.bmr_kcal) + ' kcal' : '—'}</b><small>${c.tdee_without_workouts_kcal ? 'sin deporte ≈ ' + nf(c.tdee_without_workouts_kcal) + ' kcal' : 'completa sexo y año de nacimiento'}</small></article>
-      <article><span>Gasto real medido</span><b>${t.tdee ? nf(t.tdee) + ' kcal' : 'calibrando'}</b><small>${t.tdee ? `confianza ${esc(t.confidence)} · ${t.logged_days} días` : esc(t.message || '')}</small></article>
-      <article><span>Peso actual · IMC</span><b>${nf(c.weight_kg, 1)}\u00a0kg</b><small>IMC ${nf(c.bmi, 1)} · déficit plan ${nf(c.deficit_kcal)}\u00a0kcal/día</small></article>
+      <article><span>Gasto en reposo</span><b>${c.bmr_kcal ? nf(c.bmr_kcal) + ' kcal' : '—'}</b><small>${c.tdee_without_workouts_kcal ? 'con tu día, sin deporte ≈ ' + nf(c.tdee_without_workouts_kcal) + ' kcal' : 'completa sexo y año de nacimiento'}</small></article>
+      <article><span>Gasto real medido</span><b>${t.tdee ? nf(t.tdee) + ' kcal' : 'aún no'}</b><small>${t.tdee ? `confianza ${esc(t.confidence)} · ${t.logged_days} días` : esc(t.message || '')}</small></article>
+      <article><span>Peso actual · IMC</span><b>${nf(c.weight_kg, 1)}\u00a0kg</b><small>IMC ${nf(c.bmi, 1)} · para tu ritmo, ${nf(c.deficit_kcal)}\u00a0kcal menos al día</small></article>
     </div>${note}`;
   }
 
@@ -50,29 +57,43 @@
 
   function view(data, ai, backups) {
     const p = data.profile;
-    return `<p class="muted page-hint">Hoy, el Coach y Progreso usan estos valores. Se guardan en tu servidor.</p>
-      <article class="card goals-card">${computedPanel(data)}</article>
-      <article class="card goals-card"><h3>Perfil y metas</h3>
+    return `<article class="card goals-card">${computedPanel(data)}</article>
+      <article class="card goals-card" id="goalsForm" onchange="dppGoalModes()"><h3>Sobre ti</h3>
         <div class="row">
-          ${select('gSex', 'Sexo (para el basal)', {'': '—', male: 'Hombre', female: 'Mujer'}, p.sex)}
+          ${select('gSex', 'Sexo', {'': 'Sin decir', male: 'Hombre', female: 'Mujer'}, p.sex)}
           ${field('gBirth', 'Año de nacimiento', p.birth_year, 'type="number" inputmode="numeric" placeholder="1990"')}
-          ${field('gHeight', 'Altura cm', p.height_cm, 'type="number" inputmode="decimal"')}
-          ${select('gActivity', 'Actividad diaria (sin entrenos)', ACTIVITY, p.activity_level)}
-          ${field('gStart', 'Peso inicial kg', p.start_weight_kg, 'type="number" step="0.1" inputmode="decimal"')}
-          ${field('gGoal', 'Peso objetivo kg', p.goal_weight_kg, 'type="number" step="0.1" inputmode="decimal"')}
-          ${field('gRate', 'Ritmo deseado kg/semana', p.target_rate_kg_week, 'type="number" step="0.05" min="0" max="1.2" inputmode="decimal"')}
-          ${select('gMode', 'Cálculo de calorías', MODES, p.kcal_mode)}
-          ${field('gKcal', 'Kcal base (modo manual)', p.kcal_base_target, 'type="number" inputmode="numeric"')}
-          ${select('gProteinMode', 'Proteína', {fixed: 'Gramos fijos', per_kg: 'Por kg de peso'}, p.protein_mode)}
-          ${field('gProtein', 'Proteína objetivo g', p.protein_target_g, 'type="number" inputmode="numeric"')}
-          ${field('gProteinKg', 'Proteína g/kg', p.protein_g_per_kg, 'type="number" step="0.1" inputmode="decimal"')}
-          ${field('gOilN', 'Aceite normal g', p.oil_normal_g, 'type="number" inputmode="decimal"')}
-          ${field('gOilM', 'Aceite máximo g', p.oil_max_g, 'type="number" inputmode="decimal"')}
-          ${field('gBonus', 'Bonus deporte (0–1)', p.sport_bonus_factor, 'type="number" step="0.05" min="0" max="1" inputmode="decimal"')}
-          ${field('gBonusMax', 'Máx. kcal deporte', p.max_sport_bonus_kcal, 'type="number" inputmode="numeric"')}
+          ${field('gHeight', 'Altura (cm)', p.height_cm, 'type="number" inputmode="decimal"')}
+          ${select('gActivity', 'Tu día sin entrenar', ACTIVITY, p.activity_level)}
         </div>
-        <p class="muted">Bonus deporte: fracción de las kcal de entreno que se suman al objetivo del día (los relojes suelen sobrestimar). El modo adaptativo usa tu gasto real cuando hay 14+ días registrados y 6+ pesajes.</p>
-        <div class="goals-actions"><button class="btn" onclick="dppSaveGoals(this)">Guardar objetivos</button></div>
+        <h3>Tu meta</h3>
+        <div class="row">
+          ${field('gStart', 'Peso al empezar (kg)', p.start_weight_kg, 'type="number" step="0.1" inputmode="decimal"')}
+          ${field('gGoal', 'Peso que quieres (kg)', p.goal_weight_kg, 'type="number" step="0.1" inputmode="decimal"')}
+          ${field('gRate', 'Bajar por semana (kg)', p.target_rate_kg_week, 'type="number" step="0.05" min="0" max="1.2" inputmode="decimal"')}
+        </div>
+        <h3>Calorías</h3>
+        <div class="row">
+          ${select('gMode', 'Cómo se calculan', MODES, p.kcal_mode, 6)}
+          ${field('gKcal', 'Kcal al día', p.kcal_base_target, 'type="number" inputmode="numeric"', 'manual')}
+        </div>
+        ${Object.entries(MODE_HELP).map(([k, v]) => `<p class="muted" data-mode="${k}">${v}</p>`).join('')}
+        <div class="row">
+          ${select('gBonus', 'Al entrenar, sumar al día', bonusOptions(p.sport_bonus_factor), String(p.sport_bonus_factor), 6)}
+          ${field('gBonusMax', 'Como mucho (kcal)', p.max_sport_bonus_kcal, 'type="number" inputmode="numeric"')}
+        </div>
+        <p class="muted">Los relojes suelen contar de más: por eso no se suma todo lo gastado.</p>
+        <h3>Proteína y aceite</h3>
+        <div class="row">
+          ${select('gProteinMode', 'Proteína', {fixed: 'Gramos fijos', per_kg: 'Según tu peso'}, p.protein_mode)}
+          ${field('gProtein', 'Proteína al día (g)', p.protein_target_g, 'type="number" inputmode="numeric"', 'fixed')}
+          ${field('gProteinKg', 'Gramos por kg de peso', p.protein_g_per_kg, 'type="number" step="0.1" inputmode="decimal"', 'per_kg')}
+          ${field('gOilN', 'Aceite al día (g)', p.oil_normal_g, 'type="number" inputmode="decimal"')}
+          ${field('gOilM', 'Aceite, como mucho (g)', p.oil_max_g, 'type="number" inputmode="decimal"')}
+        </div>
+        <div class="goals-actions"><button class="btn" onclick="dppSaveGoals(this)">Guardar</button></div>
+      </article>
+      <article class="card goals-card"><h3>Aspecto</h3>
+        <div class="row">${select('gTheme', 'Colores en este dispositivo', {dark: 'Oscuro', light: 'Claro', auto: 'Como el dispositivo'}, window.dppTheme(), 6)}</div>
       </article>
       ${window.dppAuditCardHtml ? window.dppAuditCardHtml() : ''}
       <section class="goals-two">${aiPanel(ai)}${dataPanel(backups)}</section>
@@ -85,10 +106,18 @@
       const [data, ai, backups] = await Promise.all([api('/api/profile'), api('/api/ai/status').catch(() => null), api('/api/backup').catch(() => null)]);
       if (page !== 'goals') return;
       $('#view').innerHTML = view(data, ai, backups);
+      dppGoalModes();
+      $('#gTheme').onchange = (e) => dppTheme(e.target.value);
     } catch (e) {
       $('#view').innerHTML = `<section class="card note-box"><h3>No pude cargar los objetivos</h3><p>${esc(e.message)}</p></section>`;
     }
   }
+
+  // Only what the chosen way of calculating uses is on screen; the rest keeps its saved value.
+  window.dppGoalModes = () => {
+    const chosen = [$('#gMode').value, $('#gProteinMode').value];
+    document.querySelectorAll('#goalsForm [data-mode]').forEach((n) => { n.hidden = !chosen.includes(n.dataset.mode); });
+  };
 
   window.dppSaveGoals = async (btn) => {
     const val = (id) => $(id)?.value ?? '';
