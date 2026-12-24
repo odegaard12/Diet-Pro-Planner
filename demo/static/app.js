@@ -16,7 +16,6 @@ const $ = (s) => document.querySelector(s);
 const fmt = (n) => Number(n || 0).toLocaleString('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'}).replace('-', '−'); // 1.470, not 1470
 const kgText = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}).replace('-', '−'); // 88,0 next to 87,2
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const ui5Esc = esc;
 const localIso = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 // Device clock, not the time of the last page load (a tab left open overnight logged onto yesterday).
 const today = () => localIso();
@@ -151,7 +150,10 @@ function renderNav() {
     if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; // keep the open tab in view on phones
   }
 }
-function setTitle() { const el = $('#pageTitle'); if (el) el.textContent = sectionOf(page).label; }
+function setTitle() {
+  const s = sectionOf(page), el = $('#pageTitle'); if (el) el.textContent = s.label;
+  document.title = `${s.tabs.length > 1 ? s.tabs.find(([id]) => id === page)?.[1] || s.label : s.label} · Diet Pro Planner`;
+}
 function go(p) { page = p; $('#view')?.classList.remove('no-rise'); document.body.classList.toggle('fi13-home', p === 'home'); renderNav(); if (state) render(); document.dispatchEvent(new CustomEvent('dpp:page', {detail: p})); try { window.scrollTo({top: 0}); } catch (e) { /* old browsers */ } }
 function render() {
   setTitle();
@@ -162,8 +164,6 @@ function render() {
 }
 
 function byDate(arr, d = day()) { return (arr || []).filter((x) => x.date === d); }
-function mealTotals(meals) { return meals.reduce((a, m) => { a.kcal += (m.totals?.kcal || 0); a.protein += (m.totals?.protein || 0); a.oil += (m.items || []).filter((i) => /^\s*(aceite|aove)\b/i.test(i.food_name)).reduce((x, i) => x + Number(i.grams || 0), 0); return a; }, {kcal: 0, protein: 0, oil: 0}); }
-function workoutTotals(ws) { return ws.reduce((a, w) => a + Number(w.kcal || 0), 0); }
 function latestWeight() { return [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0]; }
 function foodByName(n) { return state.foods.find((f) => f.name === n); }
 function foodById(id) { return state.foods.find((f) => Number(f.id) === Number(id)); }
@@ -184,9 +184,9 @@ function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n
 function mealCardCompact(m) { return window.DPPDashboardMealCard.mealCardCompact(m); }
 function workoutCardCompact(w) { return window.DPPDashboardWorkoutCard.workoutCardCompact(w); }
 /* Deleting does not ask: it can be undone (the server keeps the record for 10 minutes). */
-const remove = (path, done) => busy(null, async () => {
-  const {undo} = await api(path, {method: 'DELETE'}); await load();
-  toast(done, false, undo && ['Deshacer', () => busy(null, async () => { await api('/api/undo', {method: 'POST', body: JSON.stringify({token: undo})}); await load(); toast('Recuperado'); })]);
+const remove = (path, done, refresh = load) => busy(null, async () => {
+  const {undo} = await api(path, {method: 'DELETE'}); await refresh();
+  toast(done, false, undo && ['Deshacer', () => busy(null, async () => { await api('/api/undo', {method: 'POST', body: JSON.stringify({token: undo})}); await refresh(); toast('Recuperado'); })]);
 });
 const deleteMeal = (id) => remove('/api/meals/' + Number(id), 'Comida borrada');
 const deleteWorkout = (id) => remove('/api/workouts/' + Number(id), 'Entreno borrado');
@@ -292,7 +292,7 @@ function openFoodForm(food) {
   if (food) fillFoodForm(food);
 }
 function editFood(id) { const f = foodById(id); if (f) openFoodForm(f); }
-async function deleteFood(id) { const f = foodById(id); if (!f || !confirm(`¿Borrar "${f.name}" del catálogo? Las comidas ya registradas no cambian.`)) return; try { await api('/api/foods/' + Number(id), {method: 'DELETE'}); dppCloseSheet(); toast('Alimento borrado'); await load(); } catch (e) { toast(e.message); } }
+const deleteFood = (id) => remove('/api/foods/' + Number(id), 'Alimento borrado; las comidas apuntadas no cambian', () => { dppCloseSheet(); return load(); });
 function ocr3Set(id, val) { const el = document.querySelector(id); if (!el || val === undefined || val === null || val === '') return; el.value = String(val).replace(',', '.'); }
 function ocr3Badge(text, cls = 'info') { return `<span class="ocr3-badge ${cls}">${esc(text)}</span>`; }
 function applyLabelResult(r) {
@@ -431,14 +431,17 @@ if ('serviceWorker' in navigator) {
 /* Coming back to the app: send what was waiting (phones do not always fire "online") and, on Hoy, show what changed meanwhile:
    a new day, a meal logged on another device, a synced workout. */
 let seenAt = Date.now(), seenDay = today();
+function freshen(stale = seenDay !== today()) {
+  if (!stale || document.visibilityState !== 'visible' || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
+  seenDay = today();
+  load().catch(() => {});
+}
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { seenAt = Date.now(); return; }
   flushQueue().catch(() => {});
-  const stale = seenDay !== today() || Date.now() - seenAt > 60000;
-  if (!stale || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
-  seenDay = today();
-  load().catch(() => {});
+  freshen(seenDay !== today() || Date.now() - seenAt > 60000);
 });
+setInterval(() => freshen(), 60000); // left open on a computer past midnight
 window.addEventListener('offline', () => toast('Sin conexión: ves los últimos datos guardados'));
 window.addEventListener('online', () => { toast('Conexión recuperada'); flushQueue().then(() => load()).catch(() => {}); });
 // Home-screen shortcuts open a page directly: /?page=register|weights|progress

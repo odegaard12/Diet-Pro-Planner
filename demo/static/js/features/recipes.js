@@ -69,7 +69,7 @@
   const val = (id) => document.querySelector(id)?.value || '';
   /* The filters survive any redraw (reload, new photo, "Ver más", coming back to the tab). */
   const FILTERS = ['tplFilter', 'tplTime', 'tplDiff', 'tplHome', 'tplSort', 'tplSana'];
-  const kept = {}, wide = window.matchMedia('(min-width: 761px)');
+  const kept = {}, wide = window.matchMedia('(min-width: 761px) and (min-height: 600px)');
   const filtersOn = () => Boolean(Number(kept.tplTime) || kept.tplDiff || kept.tplHome || kept.tplSana || (kept.tplSort && kept.tplSort !== 'rec'));
   const keep = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el) kept[id] = el.type === 'checkbox' ? el.checked : el.value; });
   const restore = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el && id in kept) { if (el.type === 'checkbox') el.checked = kept[id]; else el.value = kept[id]; } });

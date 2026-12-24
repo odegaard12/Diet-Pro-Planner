@@ -3,7 +3,7 @@
   'use strict';
 
   const DAYS_PER_PAGE = 7;
-  let shown = DAYS_PER_PAGE;
+  let shown = DAYS_PER_PAGE, query = '';
 
   /** "Hoy", "Ayer" or "lun 19 oct" (with the year when it is not the current one). */
   window.friendlyDate = function (iso) {
@@ -15,7 +15,7 @@
     if (diff === 1) return 'Ayer';
     const opts = {weekday: 'short', day: 'numeric', month: 'short'};
     if (d.getFullYear() !== t.getFullYear()) opts.year = 'numeric';
-    return d.toLocaleDateString('es-ES', opts).replace(/\./g, '');
+    return d.toLocaleDateString('es-ES', opts).replace(/[.,]/g, '');
   };
 
   function mealRow(m) {
@@ -32,6 +32,9 @@
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Borrar entreno" onclick="deleteWorkout(${Number(w.id)})">×</button></div></div>`;
   }
 
+  const has = (...texts) => normText(texts.join(' ')).includes(normText(query.trim()));
+  const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
   function dayCard(date, meals, workouts) {
     const kcal = meals.reduce((a, m) => a + (m.totals?.kcal || 0), 0);
     const prot = meals.reduce((a, m) => a + (m.totals?.protein || 0), 0);
@@ -39,21 +42,30 @@
     const rows = [...meals.map((m) => [m.time || '', mealRow(m)]), ...workouts.map((w) => [w.time || '', workoutRow(w)])]
       .sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]).join('');
     return `<section class="card hist-day"><header><h3>${esc(window.friendlyDate(date))}</h3>
-      <span class="hist-total"><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
+      <span class="hist-total"${query.trim() ? ' hidden' : ''}><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
   }
 
-  window.renderHistory = function () {
+  function drawList() {
+    const meals = state.meals.filter((m) => has(m.name, m.notes, ...(m.items || []).map((i) => i.food_name)));
+    const workouts = state.workouts.filter((w) => has(w.name, cleanWorkoutNote(w.notes)));
     const days = new Map();
     const slot = (d) => { if (!days.has(d)) days.set(d, {meals: [], workouts: []}); return days.get(d); };
-    state.meals.forEach((m) => slot(m.date).meals.push(m));
-    state.workouts.forEach((w) => slot(w.date).workouts.push(w));
+    meals.forEach((m) => slot(m.date).meals.push(m));
+    workouts.forEach((w) => slot(w.date).workouts.push(w));
     const dates = [...days.keys()].sort().reverse();
     const more = dates.length > shown
       ? `<button class="btn secondary more-btn" type="button" onclick="window.dppHistoryMore()">Ver días anteriores (${dates.length - shown})</button>` : '';
-    $('#view').innerHTML = dates.length
-      ? `<p class="muted hist-lead">${state.meals.length} comidas y ${state.workouts.length} entrenos · ↻ repite una comida hoy</p>`
-        + dates.slice(0, shown).map((d) => dayCard(d, days.get(d).meals, days.get(d).workouts)).join('') + more
-      : '<div class="empty">Todavía no hay nada registrado. Empieza por Comidas › Registrar.</div>';
+    const count = [meals.length || !query.trim() ? (meals.length >= 300 ? 'últimas ' : '') + plural(meals.length, 'comida') : '', workouts.length || !query.trim() ? plural(workouts.length, 'entreno') : ''].filter(Boolean).join(' y ');
+    $('#histLead').textContent = !dates.length ? 'Nada con ese nombre.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count} · ↻ repite una comida hoy`;
+    $('#histList').innerHTML = dates.slice(0, shown).map((d) => dayCard(d, days.get(d).meals, days.get(d).workouts)).join('') + more;
+  }
+
+  window.renderHistory = function () {
+    if (!state.meals.length && !state.workouts.length) { $('#view').innerHTML = '<div class="empty">Todavía no hay nada registrado. Empieza por Comidas › Registrar.</div>'; return; }
+    $('#view').innerHTML = `<div class="food-search"><input id="histSearch" type="search" placeholder="¿Cuándo comí…? Plato, alimento o entreno" aria-label="Buscar en el historial" value="${esc(query)}" oninput="dppHistorySearch(this.value)"></div>
+      <p class="muted hist-lead" id="histLead" role="status"></p><div id="histList"></div>`;
+    drawList();
   };
-  window.dppHistoryMore = () => { shown += DAYS_PER_PAGE; window.renderHistory(); };
+  window.dppHistorySearch = (text) => { query = text; shown = DAYS_PER_PAGE; drawList(); };
+  window.dppHistoryMore = () => { shown += DAYS_PER_PAGE; drawList(); };
 })();
