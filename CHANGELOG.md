@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.13.1
+
+**Added**
+- "Progreso" says how the last week went against the one before in one sentence: energy, protein, sport and weight.
+
+**Fixed**
+- On a phone the weekly summary left the weight out. Now it fits, and sport is in minutes like in the rest of the app.
+- The date picker of "Hoy" does not offer days that have not come yet.
+
 ## v0.13.0
 
 **Added**

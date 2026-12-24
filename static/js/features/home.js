@@ -76,7 +76,7 @@
     if ((localStorage.getItem(FAILED_KEY) || '[]').length > 2) pill = '<button type="button" class="btn secondary sm" onclick="openFailed()">Registros rechazados</button>' + pill;
     const raw = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'});
     const big = raw.charAt(0).toUpperCase() + raw.slice(1);
-    return `<div class="day-head"><label class="day-pick"><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
+    return `<div class="day-head"><label class="day-pick"><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" max="${today()}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
   }
 
   /* ---------- qué comer ahora: lo que queda hoy y dos toques para registrar ---------- */

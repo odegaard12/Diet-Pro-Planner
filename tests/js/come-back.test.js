@@ -10,7 +10,7 @@ const src = (f) => fs.readFileSync(path.join(__dirname, '../../static/js/feature
 async function progress(series, last) {
   const view = {innerHTML: ''}, c = {
     console, page: 'progress', localStorage: {getItem: () => null, setItem() {}}, today: () => '2026-12-23', esc: String, kgText: (v) => (v ?? '—'), friendlyDate: String, $: () => view,
-    document: {querySelector: () => null}, DPPCharts: {COLORS: {}, shortDate: String, timeChart() {}, stackBar() {}}, dppLastLog: () => last, DPP: {registerPage: (p) => { c.render = p.render; }},
+    document: {querySelector: () => null}, DPPCharts: {COLORS: {}, shortDate: String, timeChart() {}, stackBar() {}}, dppLastLog: () => last, DPPWeek: {mondayOf: () => '2026-12-21'}, DPP: {registerPage: (p) => { c.render = p.render; }},
     api: async () => ({series, weekly: [], insights: [{tone: 'warn', title: 'Registro incompleto', text: ''}], range: {from: '2026-10-25', to: '2026-12-23'}, targets: {protein: {}}, top_foods_kcal: [], top_foods_protein: [], summary: {complete_days: 0, workout_sessions: 0, streak_days: 0}}),
   };
   c.window = c;
