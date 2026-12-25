@@ -26,7 +26,14 @@
 .tpl-photo-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
 .tpl-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tpl-photo-actions .btn { min-height: 44px; }
-@media (max-width: 480px) { .food-row.has-thumb { grid-template-columns: 44px 1fr auto; } .tpl-row.has-thumb { grid-template-columns: 56px 1fr auto auto; } }
+@media (max-width: 480px) {
+  .food-row.has-thumb { grid-template-columns: 44px 1fr auto; }
+  /* kcal over protein: the name gets the width */
+  .tpl-row.has-thumb { grid-template-columns: 56px 1fr auto; }
+  .tpl-row.has-thumb > :first-child, .tpl-row.has-thumb > div:nth-child(2) { grid-row: 1 / 3; }
+  .tpl-row .food-kcal { align-self: end; }
+  .tpl-row .food-prot { grid-column: 3; align-self: start; }
+}
 
 /* Qué comer ahora (Hoy) */
 .next-meal { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-strong); }
