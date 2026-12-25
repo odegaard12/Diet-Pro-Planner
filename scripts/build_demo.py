@@ -81,7 +81,13 @@ def fill(call) -> None:
             call("post", "/api/activity-plan", {"date": (monday + timedelta(days=week + off)).isoformat(), "time": "19:00", "sport_type": sport, "title": title, "minutes": minutes, "distance_km": km, "intensity": "moderate"})
     slots = (("breakfast", "desayuno", 1.5), ("lunch", "comida", 1.25), ("snack", "merienda", 1), ("dinner", "cena", 1.25))
     week = {slot: dice.sample(recipes[kind][:40], 7) for slot, kind, _ in slots}
-    call("post", "/api/week-menu", {"days": {(today + timedelta(days=n)).isoformat(): {slot: {"t": week[slot][n][2], "x": x} for slot, _, x in slots} for n in range(7)},
+    per_100 = {f["name"]: f["kcal"] for f in call("get", "/api/state")["foods"]}
+
+    def menu_day(n: int) -> dict:  # portions scaled to the 1750 kcal target, like the app's own proposal
+        base = sum(per_100.get(i["food"], 0) * i["grams"] / 100 * x for slot, _, x in slots for i in week[slot][n][1])
+        return {slot: {"t": week[slot][n][2], "x": max(.5, round(x * 1750 / (base or 1750) * 4) / 4)} for slot, _, x in slots}
+
+    call("post", "/api/week-menu", {"days": {(today + timedelta(days=n)).isoformat(): menu_day(n) for n in range(7)},
                                     "done": {"Zanahoria": True, "Cebolla": True}, "extra": {"Café": True}})
     call("post", "/api/pantry/v2", {"items": [{"name": n, "category": c, "stock": s, "available": s != "out", "notes": q} for n, c, s, q in PANTRY]})
 

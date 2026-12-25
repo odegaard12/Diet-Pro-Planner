@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.14.0
+
+**Added**
+- The sign-in page can show the password, says "Entrando…" while it waits and sends a single attempt however many times it is pressed. After a mistake the password is selected, ready to type again.
+
+**Changed**
+- "Plantillas" on a phone: energy and protein share one column, so the names have room. An open recipe no longer repeats its own name.
+- The weekly menu of the demo adds up to its target.
+
+**Fixed**
+- "Historial" on a phone: the repeat and delete buttons covered the end of the dish name.
+- The type of weigh-in was cut off when adding a weight on a phone.
+
 ## v0.13.1
 
 **Added**

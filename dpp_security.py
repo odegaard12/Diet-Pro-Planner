@@ -502,7 +502,8 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
           <label for="username">Usuario</label>
           <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
           <label for="password">Contraseña</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required />"""
+          <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="error" required />
+          <label class="show"><input id="show" type="checkbox" /> Mostrar contraseña</label>"""
         else:
             fields = """
           <label for="token">Token de acceso</label>
@@ -514,23 +515,26 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
           <p id="error" role="alert"></p>
         </form>
         <script nonce="{nonce}">
-        document.getElementById('loginForm')?.addEventListener('submit', async (event) => {{
+        const field = document.getElementById('password') || document.getElementById('token');
+        document.getElementById('show')?.addEventListener('change', (event) => {{ field.type = event.target.checked ? 'text' : 'password'; }});
+        document.getElementById('loginForm').addEventListener('submit', async (event) => {{
           event.preventDefault();
           const value = (id) => (document.getElementById(id)?.value ?? undefined);
           const error = document.getElementById('error');
+          const button = event.target.querySelector('button');
+          if (button.disabled) return;
+          const fail = (text) => {{ error.textContent = text; button.disabled = false; button.textContent = 'Entrar'; field.focus(); field.select(); }};
           error.textContent = '';
+          button.disabled = true; button.textContent = 'Entrando…';
           const response = await fetch('/api/auth/login', {{
             method: 'POST',
             credentials: 'same-origin',
             headers: {{'Content-Type': 'application/json'}},
             body: JSON.stringify({{username: value('username'), password: value('password'), token: value('token'), next: value('next') || '/'}})
           }}).catch(() => null);
-          if (!response) {{ error.textContent = 'No hay conexión con tu servidor.'; return; }}
+          if (!response) return fail('No hay conexión con tu servidor.');
           const payload = await response.json().catch(() => ({{error: 'Error'}}));
-          if (!response.ok || !payload.ok) {{
-            error.textContent = payload.error || 'No se pudo iniciar sesión';
-            return;
-          }}
+          if (!response.ok || !payload.ok) return fail(payload.error || 'No se pudo iniciar sesión');
           const target = String(payload.next || '/');
           window.location.assign(target.startsWith('/') && !target.startsWith('//') ? target : '/');
         }});
@@ -557,8 +561,7 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
     *, *::before, *::after {{ box-sizing: border-box; }}
     body {{ margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px 16px;
       background: var(--bg); color: var(--text); font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }}
-    main {{ width: 100%; max-width: 400px; padding: 28px 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
-      box-shadow: 0 12px 36px rgba(15, 27, 45, .12); }}
+    main {{ width: 100%; max-width: 360px; }}
     .brand {{ display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }}
     .brand img {{ width: 44px; height: 44px; border-radius: 12px; }}
     h1 {{ margin: 0; font-size: 20px; font-weight: 750; }}
@@ -570,6 +573,9 @@ def _login_page(next_path: str = "/", setup_required: bool = False):
     input, button {{ width: 100%; min-height: 48px; font: inherit; font-size: 16px; border-radius: 12px; }}
     input {{ padding: 0 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }}
     input:focus {{ outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }}
+    .show {{ display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 500; }}
+    .show input {{ width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--primary); }}
+    button:disabled {{ opacity: .6; cursor: default; }}
     button {{ margin-top: 8px; border: 0; background: var(--primary); color: var(--primary-ink); font-weight: 700; cursor: pointer; }}
     #error {{ min-height: 1.4em; margin: 4px 0 0; color: var(--bad); font-size: 14px; }}
   </style>

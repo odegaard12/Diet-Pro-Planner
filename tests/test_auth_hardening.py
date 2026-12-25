@@ -91,6 +91,8 @@ class PasswordLoginTests(_Base):
         body = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="username"', body)
         self.assertIn('id="password"', body)
+        self.assertIn('id="show"', body)
+        self.assertIn("button.disabled = true", body)  # one press, one attempt: each one counts towards the lockout
         # iOS "Add to Home Screen" can start from this page: it needs its own icon and manifest
         self.assertIn('rel="apple-touch-icon" href="/static/icon-192.png"', body)
         self.assertIn('rel="manifest" href="/static/manifest.webmanifest"', body)
