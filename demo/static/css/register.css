@@ -2,7 +2,7 @@
 .text-btn { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--primary); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .text-btn.danger { display: block; margin: 8px auto 0; color: var(--bad); }
 .open-meal { display: block; min-width: 0; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.hist-main .open-meal { width: auto; min-height: 0; margin: -10px 0; padding: 10px 0; }
+.hist-main .open-meal { width: auto; min-height: 0; margin-block: -10px; padding: 10px 0; }
 .text-btn:focus-visible, .open-meal:focus-visible, .suggestions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .day-foot { margin: 14px 0 0; font-size: 15px; color: var(--text-2); }
 .menu-next .text-btn { min-height: 0; margin: -10px 0; padding: 10px 0; font-size: inherit; }
