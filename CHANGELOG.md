@@ -12,6 +12,7 @@
 **Fixed**
 - "Historial" on a phone: the repeat and delete buttons covered the end of the dish name.
 - The type of weigh-in was cut off when adding a weight on a phone.
+- "Progreso": long food names are shown whole.
 
 ## v0.13.1
 
