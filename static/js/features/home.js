@@ -27,11 +27,16 @@
   }
 
   /* Without the Raspberry the day is worked out here, from the saved data and with the same rule as the server. */
-  function localDay(d) {
-    const p = window.DPP_PROFILE?.profile || {}, kcal = kcalOf(d), base = targets().kcal;
-    const bonus = Math.min(sportOf(d), Number(p.max_sport_bonus_kcal || 0)) * Number(p.sport_bonus_factor || 0);
-    return {summary: {kcal, protein: protOf(d)}, analysis: base ? {kcal_margin: base + bonus - kcal} : {}};
+  function dayTarget(d) {
+    const p = window.DPP_PROFILE?.profile || {}, base = targets().kcal;
+    return base ? base + Math.min(sportOf(d), Number(p.max_sport_bonus_kcal || 0)) * Number(p.sport_bonus_factor || 0) : 0;
   }
+  function localDay(d) {
+    const kcal = kcalOf(d), target = dayTarget(d);
+    return {summary: {kcal, protein: protOf(d)}, analysis: target ? {kcal_margin: target - kcal} : {}};
+  }
+  /* One verdict for the label of the day and its dot in the week. */
+  const verdict = window.dppDayVerdict = (eaten, target) => (eaten > target * 1.1 ? 'over' : eaten < target * 0.6 ? 'few' : eaten < target * 0.85 ? 'under' : 'ok');
 
   /* ---------- week strip ---------- */
   function weekStrip(d) {
@@ -41,10 +46,11 @@
     const letters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     const days = letters.map((l, i) => {
       const iso = isoAdd(monday, i);
-      const kcal = kcalOf(iso);
-      const dot = !kcal ? '' : incompleteDays().includes(iso) ? 'off' : (!t.kcal || Math.abs(kcal - t.kcal) <= t.kcal * 0.12) ? 'ok' : 'off';
+      const kcal = kcalOf(iso), v = verdict(kcal, dayTarget(iso));
+      const dot = !kcal ? '' : incompleteDays().includes(iso) ? 'off' : v === 'ok' || !t.kcal ? 'ok' : iso === today() && v !== 'over' ? '' : 'off'; // today is still open
+      const said = !kcal ? 'sin comidas' : dot === 'ok' ? 'en objetivo' : dot ? 'fuera de objetivo o incompleto' : 'en curso';
       const cls = [iso === d ? 'is-selected' : '', iso > today() ? 'is-future' : '', iso === today() ? 'is-today' : ''].join(' ');
-      return `<button type="button" class="wk-day ${cls}" ${iso > today() ? 'disabled' : ''} onclick="setSelectedDate('${iso}');render()" aria-label="${esc(new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}))}"${iso === d ? ' aria-current="date"' : ''}><span>${l}</span><b>${Number(iso.slice(8))}</b><i class="wk-dot ${dot}"></i></button>`;
+      return `<button type="button" class="wk-day ${cls}" ${iso > today() ? 'disabled' : ''} onclick="setSelectedDate('${iso}');render()" aria-label="${esc(new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}))}${iso > today() ? '' : `, ${said}`}"${iso === d ? ' aria-current="date"' : ''}><span>${l}</span><b>${Number(iso.slice(8))}</b><i class="wk-dot ${dot}"></i></button>`;
     }).join('');
     return `<div class="wk-strip"><button type="button" class="wk-nav" aria-label="Semana anterior" onclick="shiftDay(-7)">‹</button>${days}<button type="button" class="wk-nav" aria-label="Semana siguiente" onclick="shiftDay(7)" ${isoAdd(monday, 7) > today() ? 'disabled' : ''}>›</button></div>`;
   }
@@ -76,10 +82,11 @@
     let pill = d === today() ? '' : '<span class="pill">Sin registros</span>'; // today says it below, with what to do next
     if (eaten && target) {
       // Honesto: un día en curso no está "en objetivo" por haber registrado una comida, y uno con muy pocas kcal suele ser un registro incompleto.
-      if (eaten > target * 1.1) pill = '<span class="pill bad">Te pasas</span>';
+      const v = verdict(eaten, target);
+      if (v === 'over') pill = '<span class="pill bad">Te pasas</span>';
       else if (d === today()) pill = '';
-      else if (eaten < target * 0.6) pill = '<span class="pill warn" title="Muy pocas kcal: ¿faltan comidas por apuntar?">Día incompleto</span>';
-      else if (eaten < target * 0.85) pill = '<span class="pill">Por debajo</span>';
+      else if (v === 'few') pill = '<span class="pill warn" title="Muy pocas kcal: ¿faltan comidas por apuntar?">Día incompleto</span>';
+      else if (v === 'under') pill = '<span class="pill">Por debajo</span>';
       else pill = '<span class="pill good">En objetivo</span>';
     }
     const marked = incompleteDays().includes(d);
@@ -175,7 +182,7 @@
     const last7 = Array.from({length: 7}, (_, i) => isoAdd(d, i - 6));
     const prot = protOf(d);
     const protTile = tile('Proteína', fmt(prot), t.protein ? `/ ${fmt(t.protein)}\u00a0g` : 'g', bars(last7.map(protOf), 'p', t.protein, t.protein),
-      !prot ? 'aún sin proteína hoy' : prot >= t.protein ? 'objetivo cumplido' : `faltan ${fmt(t.protein - prot)}\u00a0g`, prot >= t.protein && prot ? 'good' : 'warn');
+      !prot ? (d === today() ? 'aún sin proteína hoy' : 'nada apuntado') : prot >= t.protein ? 'objetivo cumplido' : `${d === today() ? 'faltan' : 'faltaron'} ${fmt(t.protein - prot)}\u00a0g`, prot >= t.protein && prot ? 'good' : 'warn');
 
     const official = state.weights.filter((w) => w.official).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     const recent = official.slice(-12);

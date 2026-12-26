@@ -332,7 +332,7 @@ function ui5OfficialWeights() { return state.weights.filter((w) => w.official).s
 /* One rate for the whole app: the line through the official weigh-ins of the last 28 days (same as Progreso). */
 window.dppWeightRate = function () {
   const at = (iso) => new Date(iso + 'T12:00:00').getTime() / 86400000, now = at(today());
-  const pts = ui5OfficialWeights().map((w) => [at(w.date), Number(w.kg)]).filter((p) => now - p[0] < 28);
+  const pts = [...new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)]))].map(([d, kg]) => [at(d), kg]) /* last of each day, as Progreso does */.filter((p) => now - p[0] < 28);
   if (pts.length < 4 || pts.at(-1)[0] - pts[0][0] < 7) return null;
   const avg = (k) => pts.reduce((a, p) => a + p[k], 0) / pts.length, mx = avg(0), my = avg(1);
   const rate = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0) * 7;

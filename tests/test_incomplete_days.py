@@ -44,6 +44,33 @@ class IncompleteDaysTests(unittest.TestCase):
         self.mark({ago(2): False})
         self.assertEqual(self.summary()["complete_days"], 2)
 
+    def test_streak_and_logging_do_not_depend_on_the_range(self) -> None:
+        with dpp_db.connect() as db:
+            for n in range(3, 50):
+                db.execute("INSERT INTO meals(date,time,name) VALUES(?,'14:00','Plato')", (ago(n),))
+        for days in (7, 30, 90):
+            s = self.client.get(f"/api/analytics/overview?days={days}", headers=_env.AUTH).get_json()
+            self.assertEqual(s["summary"]["streak_days"], 50, days)
+            self.assertEqual(sum(w["logged_days"] for w in s["weekly"]), 2)
+        # 49 days since the first meal ever, two of them complete: the 41 before it were not missed.
+        self.assertEqual(s["summary"]["logging_pct"], round(2 / 49 * 100))
+
+    def test_the_first_week_is_whole(self) -> None:
+        start = TODAY - timedelta(days=29)
+        monday = start - timedelta(days=start.weekday())
+        with dpp_db.connect() as db:
+            row = db.execute("INSERT INTO workouts(date,time,name,minutes,kcal) VALUES(?,'10:00','Bici',40,300)", (monday.isoformat(),)).lastrowid
+        try:
+            first = self.client.get("/api/analytics/overview?days=30", headers=_env.AUTH).get_json()["weekly"][0]
+            self.assertEqual((first["week"], first["workout_min"]), (monday.isoformat(), 40))
+        finally:
+            with dpp_db.connect() as db:
+                db.execute("DELETE FROM workouts WHERE id=?", (row,))
+
+    def test_figures_are_written_like_in_the_browser(self) -> None:
+        from dpp_body_trends import _es
+        self.assertEqual([_es(x) for x in (-1.25, 74.75, 0, None, 1.24)], ["−1,3", "74,8", "0,0", "0,0", "1,2"])
+
     def test_bad_input_and_no_session(self) -> None:
         for days in (None, [], {}, {"ayer": True}):
             self.assertEqual(self.mark(days).status_code, 400, days)

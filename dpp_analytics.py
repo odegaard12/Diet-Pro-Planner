@@ -157,10 +157,15 @@ def adaptive_tdee(end: date | None = None, window: int = 28) -> dict[str, Any] |
     }
 
 
-def _streak(days_by_date: dict[str, dict[str, Any]], today: date) -> int:
-    cursor = today if days_by_date.get(today.isoformat(), {}).get("meals") else today - timedelta(days=1)
+def _logged_dates() -> set[str]:
+    with dpp_db.connect() as db:
+        return {row["date"] for row in db.execute("SELECT DISTINCT date FROM meals")}
+
+
+def _streak(logged: set[str], today: date) -> int:
+    cursor = today if today.isoformat() in logged else today - timedelta(days=1)
     count = 0
-    while days_by_date.get(cursor.isoformat(), {}).get("meals"):
+    while cursor.isoformat() in logged:
         count += 1
         cursor -= timedelta(days=1)
     return count
@@ -213,14 +218,19 @@ def overview(days: int = 60) -> dict[str, Any]:
             eta = (today + timedelta(days=round(days_to_goal))).isoformat()
 
     complete = [d for d in series if d["complete"]]
-    past = [d for d in series if d["date"] < today.isoformat()]
+    logged_dates = _logged_dates()
+    first_log = min(logged_dates, default=today.isoformat())  # days before the first meal ever were not missed
+    past = [d for d in series if first_log <= d["date"] < today.isoformat()]
     protein_hits = sum(1 for d in complete if d["protein"] >= protein_goal)
     kcal_hits = sum(1 for d in complete if abs(d["kcal"] - d["kcal_target"]) <= d["kcal_target"] * 0.1)
     weekday = [d["kcal"] for d in complete if date.fromisoformat(d["date"]).weekday() < 5]
     weekend = [d["kcal"] for d in complete if date.fromisoformat(d["date"]).weekday() >= 5]
 
     weeks: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for d in series:
+    first_monday = (start - timedelta(days=start.weekday())).isoformat()  # the first week whole, not cut by the range
+    for d in ordered:
+        if d["date"] < first_monday:
+            continue
         monday = date.fromisoformat(d["date"]) - timedelta(days=date.fromisoformat(d["date"]).weekday())
         weeks[monday.isoformat()].append(d)
     weekly = []
@@ -252,7 +262,7 @@ def overview(days: int = 60) -> dict[str, Any]:
         "logged_days": sum(1 for d in series if d["meals"]),
         "complete_days": len(complete),
         "logging_pct": round(sum(1 for d in past if d["complete"]) / len(past) * 100) if past else None,
-        "streak_days": _streak(all_days, today),
+        "streak_days": _streak(logged_dates, today),
         "avg_kcal": round(mean(d["kcal"] for d in complete)) if complete else None,
         "avg_protein": round(mean(d["protein"] for d in complete), 1) if complete else None,
         "protein_hit_days": protein_hits,

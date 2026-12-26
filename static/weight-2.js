@@ -9,7 +9,7 @@
     muscle_mass_kg: 'Músculo',
     skeletal_muscle_kg: 'Músculo esq.',
     visceral_fat: 'Visceral',
-    bmr_kcal: 'BMR',
+    bmr_kcal: 'Metabolismo basal',
     biocharge: 'BioCharge',
   };
 
@@ -32,8 +32,11 @@
     return Number(value).toLocaleString('es-ES', {
       maximumFractionDigits: digits ?? 1,
       minimumFractionDigits: 0,
-    });
+      useGrouping: 'always',
+    }).replace('-', '−');
   }
+
+  const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'});
 
   function unit(name) {
     return metricUnits[name] || '';
@@ -46,7 +49,7 @@
       recovery: 'Recuperación',
       system: 'Sistema',
     };
-    return labels[type] || 'Insight';
+    return labels[type] || 'Dato';
   }
 
   function trendText(delta, suffix) {
@@ -54,7 +57,7 @@
       return 'Sin tendencia suficiente';
     }
     const sign = Number(delta) > 0 ? '+' : '';
-    return `Cambio desde primera lectura: ${sign}${fmt(delta, 2)} ${suffix || ''}`.trim();
+    return `Desde la primera lectura: ${sign}${fmt(delta, 1)} ${suffix || ''}`.trim();
   }
 
   function metricCell(row, name, suffix, digits) {
@@ -108,7 +111,7 @@
 
     cards.push(card(
       'Peso oficial',
-      latestWeight ? fmt(latestWeight.kg, 2) : '—',
+      latestWeight ? fmt(latestWeight.kg, 1) : '—',
       'kg',
       weightDelta(data),
       'Registra pesos oficiales para tendencia'
@@ -124,9 +127,9 @@
       'biocharge',
     ].forEach((name) => {
       const latest = latestMetric(data, name);
-      cards.push(card(
+      if (latest) cards.push(card(
         metricLabels[name] || name,
-        latest ? fmt(latest.value, name === 'bmr_kcal' ? 0 : 1) : '—',
+        fmt(latest.value, name === 'bmr_kcal' ? 0 : 1),
         unit(name),
         metricDelta(data, name),
         'Sin datos en rango'
@@ -143,7 +146,7 @@
     document.getElementById('insights').innerHTML = insights.map((item) => `
       <article class="w2-insight ${esc(item.level || 'neutral')}">
         <span>${esc(typeLabel(item.type))}</span>
-        <h3>${esc(item.title || 'Insight')}</h3>
+        <h3>${esc(item.title || '')}</h3>
         <p>${esc(item.message || '')}</p>
       </article>
     `).join('');
@@ -176,7 +179,7 @@
     const rows = bodyByDate(data).slice(0, 40);
     document.getElementById('snapshots').innerHTML = rows.map((row) => `
       <tr>
-        <td>${esc(row.date)}${row.time ? ` · ${esc(row.time)}` : ''}</td>
+        <td>${esc(day(row.date))}${row.time ? ` · ${esc(row.time)}` : ''}</td>
         <td>${row.weight ? `${fmt(row.weight.kg, 2)} kg${row.weight.official ? '' : ' ref.'}` : '—'}</td>
         <td>${metricCell(row, 'body_fat_pct', '%', 1)}</td>
         <td>${metricCell(row, 'water_pct', '%', 1)}</td>
@@ -205,7 +208,7 @@
 
     if (data.status !== 'ok') throw new Error(data.error || 'API error');
 
-    document.getElementById('rangeLabel').textContent = `${data.range.from} → ${data.range.to}`;
+    document.getElementById('rangeLabel').textContent = `${day(data.range.from)} – ${day(data.range.to)}`;
     renderInsights(data);
     renderCards(data);
     renderTable(data);

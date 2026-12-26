@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.16.0
+
+**Changed**
+- The dots of the week in "Hoy" follow the same rule as the label of the day: target with its share of sport, 85 to 110 %. Before, a day of sport could say "En objetivo" and show the dot of a bad day. Today gets no verdict until it is over, and each day is also told to screen readers.
+- "Peso, composición y recuperación" writes dates and figures the Spanish way and explains itself in plain words, without a card for each reading the scale never gave.
+
+**Fixed**
+- "Días seguidos" and the share of complete days changed with the range chosen: the streak is now counted on all the meals, and days before the first meal ever are not counted as missed.
+- The first week of "Resumen semanal" was cut by the range and showed less sport and fewer days than it had.
+- The weekly rate in "Hoy" and "Peso" uses the last weigh-in of each day, like "Progreso".
+- Past days no longer say "aún sin proteína hoy".
+
 ## v0.15.0
 
 **Changed**
