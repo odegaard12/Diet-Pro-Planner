@@ -1,6 +1,6 @@
 /* Demo without a server: answers come from api.json, the clock stops on the day it was built and nothing is saved. */
 {
-  const Real = Date, gap = Real.now() - +new Real('2026-12-25T18:10:00');
+  const Real = Date, gap = Real.now() - +new Real('2026-12-26T18:10:00');
   globalThis.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() - gap); } static now() { return Real.now() - gap; } };
   delete Navigator.prototype.serviceWorker;
   const real = globalThis.fetch.bind(globalThis), NO = 'Esto es una demostración: aquí no se guarda nada.';
