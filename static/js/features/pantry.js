@@ -14,6 +14,7 @@
   const FILTERS = [['all', 'Todo'], ['ok', 'Hay'], ['low', 'Queda poco'], ['out', 'No hay']];
 
   let items = [], filter = 'all', dirty = false, timer = 0, sending = null;
+  let loaded = false, changes = 0; // the whole list is sent: nothing can be saved before it has been read
 
   const stockOf = (i) => (!i.available || i.stock === 'out' ? 'out' : i.stock === 'low' ? 'low' : 'ok');
   const setStock = (i, stock) => { i.stock = stock; i.available = stock !== 'out'; };
@@ -32,8 +33,9 @@
       window.dppLoadPantryNames?.(true); // recipes and the shopping list look at what is at home
     } catch (e) { dirty = true; toast(`La despensa no se ha guardado: ${e.message}`); } finally { sending = null; }
   }
-  function changed() { dirty = true; clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 600); draw(); }
-  window.addEventListener('online', () => { if (dirty) save().catch(() => {}); });
+  function changed() { dirty = true; changes += 1; clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 600); draw(); }
+  window.addEventListener('online', () => { if (dirty) save().catch(() => {}); else refresh(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); }); // changed on another device
   window.addEventListener('pagehide', () => { if (dirty && !sending) save().catch(() => {}); });
 
   function row(i) {
@@ -58,6 +60,7 @@
 
   function add(name) {
     if (!name) return document.querySelector('#pantryName')?.focus();
+    if (!loaded) return toast('La despensa aún se está cargando: prueba en un momento');
     const old = named(name);
     if (old) setStock(old, 'ok');
     else items.push({id: `new-${newClientId()}`, name, available: true, stock: 'ok', category: COMMON_CATEGORY[name] || window.DPPMenu.pantryCategory(name), priority: 'normal', notes: ''});
@@ -91,17 +94,24 @@
     });
   }
 
+  async function refresh() {
+    if (page !== 'pantry') return;
+    try {
+      const at = changes;
+      if (!dirty && !sending) { const got = (await api(ENDPOINT)).pantry.items || []; if (at === changes) items = got; loaded = true; }
+      if (page === 'pantry') draw();
+    } catch (e) { if (page === 'pantry' && !loaded) $('#pantryList').innerHTML = `<p class="muted">No pude leer la despensa: ${esc(e.message)}</p>`; }
+  }
+
   async function renderPantry() {
     setTitle('Despensa');
     $('#view').innerHTML = `<form class="pantry-add"><input id="pantryName" aria-label="Buscar o añadir a la despensa" placeholder="Buscar o añadir: pollo, yogur…" autocomplete="off" maxlength="120" enterkeyhint="done"><button class="btn">Añadir</button></form>
       <div id="pantryFilters" class="chips food-kinds"></div><div id="pantryList"><p class="muted">Cargando…</p></div><div id="pantryCommon"></div>
       <p class="muted page-hint">Se guarda solo. Toca un nombre para cambiar el grupo, la nota o borrarlo.</p>`;
     $('.pantry-add').addEventListener('submit', (ev) => { ev.preventDefault(); add(typed()); });
-    $('#pantryName').addEventListener('input', draw);
-    try {
-      if (!dirty && !sending) items = (await api(ENDPOINT)).pantry.items || [];
-      if (page === 'pantry') draw();
-    } catch (e) { if (page === 'pantry') $('#pantryList').innerHTML = `<p class="muted">No pude leer la despensa: ${esc(e.message)}</p>`; }
+    $('#pantryName').addEventListener('input', () => { if (loaded) draw(); });
+    if (loaded) draw();
+    await refresh();
   }
 
   document.addEventListener('click', (ev) => {

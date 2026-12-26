@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.17.0
+
+**Changed**
+- While a meal is written, "Registrar" says what the day adds up to with it ("hoy llevas 1.240 de 2.000 kcal y 85 de 120 g de proteína") instead of a generic tip that asked for chicken in a snack. The figures follow the grams as they are typed.
+- "Despensa" looks again at what is at home when the app comes back to the screen, so two phones do not work on different lists.
+
+**Fixed**
+- Changing the grams and tapping "Guardar comida" straight away did nothing: the button was redrawn under the finger.
+- Adding to "Despensa" before it had finished loading could replace the whole list with that one food.
+- A planned activity could take the workout of another sport that had its own plan that day, and that one was shown as missed.
+- "Crear copia ahora" no longer drops goals typed and not saved yet.
+
 ## v0.16.0
 
 **Changed**

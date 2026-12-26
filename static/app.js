@@ -169,16 +169,6 @@ function foodByName(n) { return state.foods.find((f) => f.name === n); }
 function foodById(id) { return state.foods.find((f) => Number(f.id) === Number(id)); }
 function calcFood(f, g) { const k = Number(g || 0) / 100; return {food_id: f.id, food_name: f.name, grams: Number(g || 0), kcal: f.kcal * k, protein: f.protein * k, carbs: f.carbs * k, fat: f.fat * k, sugar: f.sugar * k, salt: f.salt * k}; }
 function calcList(items) { return items.reduce((a, i) => { a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.fat += Number(i.fat || 0); a.carbs += Number(i.carbs || 0); a.oil += /^\s*(aceite|aove)\b/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a; }, {kcal: 0, protein: 0, fat: 0, carbs: 0, oil: 0}); }
-function mealAdvice(items) {
-  const t = calcList(items); let cls = 'good', label = 'BIEN', text = 'Buen plato para bajar peso y mantener fuerza.';
-  if (t.kcal < 250) { cls = 'warn'; label = 'POCO'; text = 'Puede quedarse corto: añade proteína o fruta si toca entrenar.'; }
-  if (t.protein < 20) { cls = 'warn'; label = 'MÁS PROTEÍNA'; text = 'Sube pollo, huevos, atún, yogur o queso fresco.'; }
-  if (t.kcal > 850) { cls = 'bad'; label = 'ALTO'; text = 'Ración alta: reduce carbohidrato, pan o cantidad total.'; }
-  if (t.oil > 10) { cls = 'bad'; label = 'ACEITE ALTO'; text = 'Aceite alto: 5 g normal, 10 g máximo.'; }
-  if (t.kcal >= 350 && t.kcal <= 750 && t.protein >= 25 && t.oil <= 10) { cls = 'good'; label = 'BIEN'; text = 'Buen plato: saciante, proteína decente y aceite controlado.'; }
-  return {cls, label, text, t};
-}
-
 function shiftDay(n) { const d = new Date(day() + 'T12:00:00'); d.setDate(d.getDate() + n); setSelectedDate(localIso(d)); render(); }
 function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n); }
 function mealCardCompact(m) { return window.DPPDashboardMealCard.mealCardCompact(m); }

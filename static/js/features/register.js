@@ -10,7 +10,7 @@ let mealEdit = null; // the logged meal being corrected: {id, was, from, kept: t
 let mealHeadOpen = false;
 
 function mealTypeNow(h = new Date().getHours()) { return h < 12 ? 'Desayuno' : h < 16 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
-function keepDraft(el) { mealDraft[el.id] = el.value; mealHead(); if (el.id === 'mName') renderSuggestions(); }
+function keepDraft(el) { mealDraft[el.id] = el.value; mealHead(); mealTotals(); if (el.id === 'mName') renderSuggestions(); }
 function mealHead() {
   const d = mealDraft.mDate || day(), box = $('#mWhen');
   if (box) box.innerHTML = `<b>${esc(mealDraft.mName || mealTypeNow())}</b> ${d === today() ? 'hoy' : esc(shortDate(d))} a las ${esc(mealDraft.mTime || nowHM())}`;
@@ -107,20 +107,35 @@ function loadTemplateToMeal(id) {
   go('register'); toast('Cambia lo que haga falta y guarda');
 }
 
+/* What the day adds up to with this meal; one being corrected counts once. */
+function mealDayText(t) {
+  const d = mealDraft.mDate || day(), sum = window.dppDay(d), old = mealEdit && state.meals.find((m) => Number(m.id) === mealEdit.id && m.date === d)?.totals;
+  const n = (v) => fmt(Math.round(v)), of = (v) => (v ? ` de ${n(v)}` : ''), oilMax = Number(window.DPP_PROFILE?.profile?.oil_max_g || 10);
+  return `Con esto, ${d === today() ? 'hoy llevas' : `el ${shortDate(d)} suma`} ${n(sum.kcal - (old?.kcal || 0) + t.kcal)}${of(sum.target)}\u00a0kcal y ${n(sum.protein - (old?.protein || 0) + t.protein)}${of(sum.proteinTarget)}\u00a0g de proteína.${t.oil > oilMax ? ` Lleva ${n(t.oil)}\u00a0g de aceite.` : ''}`;
+}
+const itemFigures = (it) => `${fmt(Math.round(it.kcal))}\u00a0kcal · ${fmt(Math.round(it.protein))}\u00a0g prot.`;
+/* Only the figures: redrawing the buttons while the grams lose the focus would swallow the tap on "Guardar". */
+function mealTotals() {
+  const p = $('#mealSave p'); if (!p) return;
+  const t = calcList(mealItems);
+  p.innerHTML = `<b>${fmt(Math.round(t.kcal))}\u00a0kcal</b><small>${fmt(Math.round(t.protein))}\u00a0g de proteína</small>`;
+  $('#mealBuilder .meal-advice').textContent = mealDayText(t);
+}
 function renderMealBuilder() {
   const box = $('#mealBuilder'), save = $('#mealSave'); if (!box) return;
-  const a = mealAdvice(mealItems), n = mealItems.length;
-  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${fmt(Math.round(it.kcal))}\u00a0kcal · ${fmt(Math.round(it.protein))}\u00a0g prot.</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" onchange="changeMealGram(${idx},this.value)"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice">${esc(a.text)}</p>`
+  const n = mealItems.length;
+  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${itemFigures(it)}</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" oninput="changeMealGram(${idx},this)" onchange="this.value=mealItems[${idx}].grams"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice"></p>`
     : '<p class="muted">Toca un alimento de la lista para añadirlo.</p>';
-  save.innerHTML = n ? `<p><b>${fmt(Math.round(a.t.kcal))}\u00a0kcal</b><small>${fmt(Math.round(a.t.protein))}\u00a0g de proteína</small></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
+  save.innerHTML = n ? `<p></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
     <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como plantilla</button></span>`
     : mealEdit ? '<span><button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button></span>' : '';
+  mealTotals();
 }
-function changeMealGram(idx, val) {
-  const it = mealItems[idx], f = foodById(it.food_id), g = Math.max(0, Number(val) || 0), k = it.grams > 0 ? g / it.grams : 1;
+function changeMealGram(idx, input) {
+  const it = mealItems[idx], f = foodById(it.food_id), g = Math.max(0, Number(input.value) || 0), k = it.grams > 0 ? g / it.grams : 1;
   if (f) mealItems[idx] = calcFood(f, g);
   else if (g) ['grams', 'kcal', 'protein', 'carbs', 'fat', 'sugar', 'salt'].forEach((x) => { it[x] = Number(it[x]) * k; }); // no longer in the catalogue
-  renderMealBuilder();
+  input.closest('.item-row').querySelector('small').textContent = itemFigures(mealItems[idx]); mealTotals();
 }
 function removeMealItem(idx) { mealItems.splice(idx, 1); renderMealBuilder(); renderSuggestions(); }
 function clearMeal() {

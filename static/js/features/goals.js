@@ -134,7 +134,8 @@
       renderGoals();
     });
   };
-  window.dppBackupNow = async (btn) => { await busy(btn, async () => { const r = await api('/api/backup', {method: 'POST'}); toast(`${r.message}: ${r.name}`); renderGoals(); }); };
+  window.dppBackupNow = async (btn) => { await busy(btn, async () => { const r = await api('/api/backup', {method: 'POST'}); toast(`${r.message}: ${r.name}`); btn.closest('article').outerHTML = dataPanel(await api('/api/backup')); }); // the rest of the page may have changes not saved yet
+  };
 
   window.DPP.registerPage({id: 'goals', icon: '🎯', label: 'Objetivos', sub: 'Metas y datos', title: 'Objetivos y datos', render: renderGoals});
 })();

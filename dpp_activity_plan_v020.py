@@ -172,9 +172,30 @@ def _match_plans(
     for workout in workouts:
         workouts_by_day.setdefault(str(workout.get("date") or ""), []).append(dict(workout))
 
+    # Every plan takes a workout of its own sport first: only what is left can count as a change of sport.
+    ordered = sorted(plans, key=lambda item: (str(item.get("date")), str(item.get("time")), int(item.get("id") or 0)))
+    active = [i for i, plan in enumerate(ordered) if str(plan.get("manual_status") or "planned") not in {"cancelled", "skipped"}]
     used: set[int] = set()
+    found: dict[int, tuple[dict[str, Any], float, str]] = {}
+    for status in ("completed", "changed"):
+        for i in active:
+            if i in found:
+                continue
+            plan = ordered[i]
+            sport = _category(plan.get("sport_type") or plan.get("title"))
+            pool = [
+                workout for workout in workouts_by_day.get(str(plan.get("date")), [])
+                if int(workout.get("id") or 0) not in used
+                and (status == "changed" or _category(workout.get("name") or workout.get("notes")) == sport)
+            ]
+            match = max(pool, key=lambda workout: _match_score(plan, workout), default=None)
+            score = _match_score(plan, match) if match else 0
+            if match and (status == "completed" or score >= 18):
+                used.add(int(match.get("id") or 0))
+                found[i] = (match, score, status)
+
     output: list[dict[str, Any]] = []
-    for raw_plan in sorted(plans, key=lambda item: (str(item.get("date")), str(item.get("time")), int(item.get("id") or 0))):
+    for i, raw_plan in enumerate(ordered):
         plan = dict(raw_plan)
         manual = str(plan.get("manual_status") or "planned")
         plan["matched_workout"] = None
@@ -185,23 +206,8 @@ def _match_plans(
             output.append(plan)
             continue
 
-        candidates = [
-            workout for workout in workouts_by_day.get(str(plan.get("date")), [])
-            if int(workout.get("id") or 0) not in used
-        ]
-        same = [
-            workout for workout in candidates
-            if _category(plan.get("sport_type") or plan.get("title")) == _category(workout.get("name") or workout.get("notes"))
-        ]
-        pool = same or candidates
-        match = max(pool, key=lambda workout: _match_score(plan, workout), default=None)
-        score = _match_score(plan, match) if match else 0
-
-        if match and (same or score >= 18):
-            used.add(int(match.get("id") or 0))
-            plan["matched_workout"] = match
-            plan["match_score"] = score
-            plan["status"] = "completed" if same else "changed"
+        if i in found:
+            plan["matched_workout"], plan["match_score"], plan["status"] = found[i]
         elif str(plan.get("date")) > today_iso:
             plan["status"] = "upcoming"
         elif str(plan.get("date")) == today_iso:
