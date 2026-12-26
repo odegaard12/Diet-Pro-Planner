@@ -154,8 +154,8 @@ def _references(db) -> list[dict]:
             broken.append(f'{r["name"]}: falta {", ".join(missing[:3])}')
     if not broken:
         return []
-    return [_finding("templates_missing_foods", "warn", "Plantillas con alimentos que ya no existen",
-                     "Al cargarlas faltarán esos alimentos. Recréalos en Alimentos o edita la plantilla.",
+    return [_finding("templates_missing_foods", "warn", "Recetas con alimentos que ya no existen",
+                     "Al cargarlas faltarán esos alimentos. Recréalos en Alimentos o edita la receta.",
                      broken, len(broken), "templates")]
 
 

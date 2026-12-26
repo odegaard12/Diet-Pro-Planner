@@ -98,7 +98,7 @@
     return `<div class="day-head"><label class="day-pick"><b class="cap">${esc(big)}</b><input id="dashDate" type="date" value="${esc(d)}" max="${today()}" aria-label="Elegir día" onchange="setSelectedDate(this.value);render()"></label>${pill}${d === today() ? '' : '<button class="btn small" type="button" onclick="setSelectedDate(today());render()">Hoy</button>'}</div>`;
   }
 
-  /* ---------- qué comer ahora: lo que queda hoy y dos toques para registrar ---------- */
+  /* ---------- qué comer ahora: lo que queda hoy y dos toques para apuntar ---------- */
   /* Alimentos de tu catálogo (por 100 g) que cubren la proteína que falta sin pasarte de kcal; prefiere los que ya compraste. */
   function proteinPicks(left, free) {
     if (left < 15 || free < 80) return [];
@@ -114,7 +114,7 @@
   function comeBack(d) {
     const last = window.dppLastLog();
     if (!last || last >= window.DPPWeek.addDays(d, -14)) return '';
-    return `<div class="next-meal"><p>No apuntas nada desde el ${new Date(last + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}. Pésate y sigue desde hoy: tus comidas, recetas y pesos de antes siguen aquí.</p><div><button class="btn primary" type="button" onclick="openWeightForm()">Pesarme</button><button class="btn" type="button" onclick="go('register')">Registrar comida</button></div></div>`;
+    return `<div class="next-meal"><p>No apuntas nada desde el ${new Date(last + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}. Pésate y sigue desde hoy: tus comidas, recetas y pesos de antes siguen aquí.</p><div><button class="btn primary" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('register')">Apuntar comida</button></div></div>`;
   }
 
   function nextMeal(d, eaten, target, free) {
@@ -129,7 +129,7 @@
       : `Te quedan ${fmt(free)}\u00a0kcal${left ? ` y ${fmt(left)}\u00a0g de proteína` : ''} para ${slot} y lo que falte.`;
     const picks = proteinPicks(left, free);
     const tip = picks.length ? `<p class="prot-tip">Para la proteína:${picks.map((x) => `<span><strong>${fmt(x.g)}\u00a0g de ${esc(x.name)}</strong> · +${fmt(Math.round(x.p))}\u00a0g · ${fmt(Math.round(x.k))}\u00a0kcal</span>`).join('')}</p>` : '';
-    return `<div class="next-meal"><p>${esc(msg)}</p>${next ? `<p class="menu-next">En tu menú, ${next.label.toLowerCase()}: <strong>${esc(next.d.t.name)}</strong> · ${fmt(Math.round(next.d.kcal))}\u00a0kcal · ${fmt(Math.round(next.d.protein))}\u00a0g de proteína. <button class="text-btn" type="button" onclick="go('plan')">Ver menú</button></p>` : tip}<div>${next ? `<button class="btn primary" type="button" onclick="menuEat('${d}', '${next.id}', this)">Registrar este plato</button><button class="btn" type="button" onclick="go('register')">Otra comida</button>` : `<button class="btn primary" type="button" onclick="go('register')">Registrar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button>`}<button class="btn" type="button" onclick="openWeightForm()">Pesarme</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div></div>`;
+    return `<div class="next-meal"><p>${esc(msg)}</p>${next ? `<p class="menu-next">En tu menú, ${next.label.toLowerCase()}: <strong>${esc(next.d.t.name)}</strong> · ${fmt(Math.round(next.d.kcal))}\u00a0kcal · ${fmt(Math.round(next.d.protein))}\u00a0g de proteína. <button class="text-btn" type="button" onclick="go('plan')">Ver menú</button></p>` : ''}<div>${next ? `<button class="btn primary" type="button" onclick="menuEat('${d}', '${next.id}', this)">Apuntar este plato</button><button class="btn" type="button" onclick="go('register')">Otra comida</button>` : `<button class="btn primary" type="button" onclick="go('register')">Apuntar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button>`}<button class="btn" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div>${next ? '' : tip}</div>`;
   }
 
   /* ---------- big balance ---------- */
@@ -144,8 +144,8 @@
     const segs = meals.map((m, i) => `<i style="width:${(Number(m.totals?.kcal || 0) / scale * 100).toFixed(1)}%" class="seg ${i % 2 ? 'b' : 'a'}"></i>`).join('');
     const legend = meals.map((m) => `<span>${esc(m.name)} ${fmt(Math.round(m.totals?.kcal || 0))}</span>`).join('') + (sport ? `<span class="accent">Entreno +${fmt(sport)}</span>` : '');
     return {eaten, target, free, html: `<section class="balance">
-      <div class="balance-top"><span>Balance del día</span><span>objetivo ${fmt(target)}</span></div>
-      <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : 'kcal libres'}</span></div>
+      <div class="balance-top"><span>Calorías del día</span><span>objetivo ${fmt(target)}</span></div>
+      <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : d === today() ? 'kcal te quedan' : 'kcal quedaron'}</span></div>
       <div class="balance-bar">${segs}</div>
       <div class="balance-legend">${legend || (d === today() ? '' : '<span>Aún no hay comidas este día</span>')}</div>
       ${nextMeal(d, eaten, target, free)}
@@ -189,7 +189,7 @@
     const delta = recent.length > 1 ? Number(recent[recent.length - 1].kg) - Number(recent[0].kg) : null;
     const weightTile = lw
       ? tile('Peso', kgText(lw.kg), 'kg', spark(recent.map((w) => Number(w.kg))), age > 7 ? `último hace ${age} días` : (delta === null ? 'sigue pesándote' : `${delta > 0 ? '+' : ''}${fmt(delta)}\u00a0kg en ${recent.length} pesajes`), age > 7 ? 'warn' : (delta !== null && delta <= 0 ? 'good' : ''))
-      : tile('Peso', '—', 'kg', spark([]), 'registra tu peso de la mañana', 'warn');
+      : tile('Peso', '—', 'kg', spark([]), 'apunta tu peso de la mañana', 'warn');
 
     const sportDays = last7.map(sportOf);
     const sessions = state.workouts.filter((w) => last7.includes(w.date)).length;
@@ -213,12 +213,12 @@
 
   function timeline(d, free) {
     const items = [
-      ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></button><strong>${fmt(Math.round(m.totals?.kcal || 0))}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
+      ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></button><strong>${fmt(Math.round(m.totals?.kcal || 0))}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">Repetir</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
       ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)}\u00a0min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong title="${/estimación local/.test(w.notes || '') ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${/estimación local/.test(w.notes || '') ? '≈' : ''}+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
     ].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
-    const empty = items.length ? '' : '<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">Nada registrado este día. Pulsa «+ Comida» para añadir lo que comes; los entrenos de Strava entran solos.</div></div>';
-    return `<div class="sec-head"><h2 class="sec-title">Tu día</h2><button class="btn small" type="button" onclick="go('register')">+ Comida</button></div><section class="timeline">${rows}${empty}
+    const empty = items.length ? '' : `<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">${d === today() ? 'Aquí irá saliendo lo que apuntes hoy.' : 'Nada apuntado este día.'}</div></div>`;
+    return `<div class="sec-head"><h2 class="sec-title">Tu día</h2>${items.length || d !== today() ? '<button class="btn small" type="button" onclick="go(\'register\')">+ Comida</button>' : ''}</div><section class="timeline">${rows}${empty}
       ${coachFits(d, free) ? `<div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">Coach: siguiente comida</span><p class="muted">Calculando…</p></div></section></div>` : ''}
     </section>
     <p class="day-foot">${items.some((i) => i.kind === 'meal') ? 'Toca una comida para corregirla. ' : ''}<button class="text-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${incompleteDays().includes(d) ? 'Este día vuelve a contar como completo' : 'Me falta algo por apuntar este día'}</button></p>`;

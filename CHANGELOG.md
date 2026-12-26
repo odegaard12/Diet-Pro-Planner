@@ -3,7 +3,10 @@
 ## v0.17.0
 
 **Changed**
-- While a meal is written, "Registrar" says what the day adds up to with it ("hoy llevas 1.240 de 2.000 kcal y 85 de 120 g de proteína") instead of a generic tip that asked for chicken in a snack. The figures follow the grams as they are typed.
+- One word for each thing: "Apuntar" (it was also "Registrar" and "Pesarme") and "Recetas" (it was also "Plantillas"). "Progreso" and "Peso" drop the technical terms: "Lo que comes", "Gastas al día", "Por la mañana" and "A otra hora".
+- "Ajustes" is a short list of closed parts, each one saying what it holds now, instead of one long form.
+- "Hoy" says "kcal te quedan", puts the buttons before the protein ideas and no longer shows two buttons to add a meal on an empty day. The repeat icon is now the word "Repetir".
+- While a meal is written, "Apuntar" says what the day adds up to with it ("hoy llevas 1.240 de 2.000 kcal y 85 de 120 g de proteína") instead of a generic tip that asked for chicken in a snack. The figures follow the grams as they are typed.
 - "Despensa" looks again at what is at home when the app comes back to the screen, so two phones do not work on different lists.
 
 **Fixed**

@@ -20,7 +20,7 @@
       <div class="dpp-coach-visual">
         <div class="dpp-coach-main">
           <div class="dpp-coach-label">Coach: siguiente comida</div>
-          <div class="dpp-coach-decision">${esc(next.primary || 'Registra comida real para afinar la recomendación.')}</div>
+          <div class="dpp-coach-decision">${esc(next.primary || 'Apunta comida real para afinar la recomendación.')}</div>
           <div class="dpp-coach-why">${esc(next.why || c.headline || '')}</div>
         </div>
         <details class="dpp-coach-grid coach-why">

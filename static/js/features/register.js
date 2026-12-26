@@ -1,5 +1,5 @@
 /*
- * Diet Pro Planner · Registrar (classic script, loaded after app.js and before register-scan.js).
+ * Diet Pro Planner · Apuntar (classic script, loaded after app.js and before register-scan.js).
  * A meal fills with taps: your usual meals for this time of day, the foods you use most, or "pollo 150" and Enter.
  * The same screen corrects a meal already logged.
  */
@@ -100,7 +100,7 @@ function repeatIntoMeal(id) {
 }
 /* From a recipe: with the grams on its card, added to what is already in the meal. */
 function loadTemplateToMeal(id) {
-  const t = state.templates.find((x) => String(x.id) === String(id)); if (!t) { toast('Plantilla no encontrada'); return; }
+  const t = state.templates.find((x) => String(x.id) === String(id)); if (!t) { toast('Receta no encontrada'); return; }
   const found = cardItems(id).map((i) => { const f = foodByName(i.food_name); return f ? calcFood(f, i.grams) : null; }).filter(Boolean);
   if (!mealItems.length && !mealDraft.mName) mealDraft.mName = t.name;
   mealItems = mealItems.concat(found); mealDraft.mNotes = mealDraft.mNotes || t.notes || '';
@@ -127,7 +127,7 @@ function renderMealBuilder() {
   box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${itemFigures(it)}</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" oninput="changeMealGram(${idx},this)" onchange="this.value=mealItems[${idx}].grams"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice"></p>`
     : '<p class="muted">Toca un alimento de la lista para añadirlo.</p>';
   save.innerHTML = n ? `<p></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
-    <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como plantilla</button></span>`
+    <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como receta</button></span>`
     : mealEdit ? '<span><button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button></span>' : '';
   mealTotals();
 }
@@ -171,10 +171,10 @@ async function saveMeal(btn) {
   });
 }
 function saveMealAsTemplate() {
-  dppSheet('Guardar como plantilla', `<div class="field"><label>Nombre</label><input id="tplName" maxlength="80" placeholder="Ej. Desayuno de diario" value="${esc(MEAL_TYPES.includes(mealDraft.mName || mealTypeNow()) ? '' : mealDraft.mName)}"></div><button class="btn block" type="button" onclick="storeMealTemplate(this)">Guardar plantilla</button>`);
+  dppSheet('Guardar como receta', `<div class="field"><label>Nombre</label><input id="tplName" maxlength="80" placeholder="Ej. Desayuno de diario" value="${esc(MEAL_TYPES.includes(mealDraft.mName || mealTypeNow()) ? '' : mealDraft.mName)}"></div><button class="btn block" type="button" onclick="storeMealTemplate(this)">Guardar receta</button>`);
 }
 const storeMealTemplate = (btn) => busy(btn, async () => {
   const name = $('#tplName').value.trim(); if (!name) { toast('Escribe un nombre'); return; }
   await api('/api/templates', {method: 'POST', body: JSON.stringify({name, notes: mealDraft.mNotes || '', kind: 'meal', payload: {items: mealItems.map((i) => ({food: i.food_name, grams: i.grams}))}})});
-  dppCloseSheet(); toast('Plantilla guardada'); await load();
+  dppCloseSheet(); toast('Receta guardada'); await load();
 });

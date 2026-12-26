@@ -4,10 +4,10 @@
 
   const ICON = {error: '⛔', warn: '⚠️', info: 'ℹ️'};
   const LABEL = {error: 'Error', warn: 'Revisar', info: 'Aviso'};
-  const FIX = {foods: 'Alimentos', history: 'Historial', weights: 'Peso', sport: 'Entrenos', templates: 'Plantillas', goals: 'Ajustes'};
+  const FIX = {foods: 'Alimentos', history: 'Historial', weights: 'Peso', sport: 'Entrenos', templates: 'Recetas', goals: 'Ajustes'};
 
-  window.dppAuditCardHtml = () => `<article class="card goals-card" id="dataAudit"><h3>Revisión de datos</h3>
-    <p class="muted">Busca erratas probables (pesos o raciones disparatados, plantillas rotas, copias antiguas). Solo lee: no cambia nada.</p>
+  window.dppAuditCardHtml = () => `<article id="dataAudit">
+    <p class="muted">Busca erratas probables (pesos o raciones disparatados, recetas rotas, copias antiguas). Solo lee: no cambia nada.</p>
     <div class="goals-actions"><button class="btn secondary" type="button" onclick="dppRunAudit(this)">Revisar ahora</button></div>
     <div id="dataAuditResult" aria-live="polite"></div></article>`;
 

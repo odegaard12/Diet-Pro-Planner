@@ -127,7 +127,7 @@ async function load() { const again = !!state; state = await api('/api/state'); 
 /* Five sections (same on desktop sidebar and phone bottom bar); related pages are tabs inside one section. */
 const SECTIONS = [
   {id: 'hoy', label: 'Hoy', icon: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', tabs: [['home', 'Hoy']]},
-  {id: 'comidas', label: 'Comidas', icon: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>', tabs: [['register', 'Registrar'], ['templates', 'Plantillas'], ['foods', 'Alimentos'], ['pantry', 'Despensa'], ['plan', 'Menú']]},
+  {id: 'comidas', label: 'Comidas', icon: '<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>', tabs: [['register', 'Apuntar'], ['templates', 'Recetas'], ['foods', 'Alimentos'], ['pantry', 'Despensa'], ['plan', 'Menú']]},
   {id: 'deporte', label: 'Deporte', icon: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', tabs: [['sport', 'Entrenos'], ['activity-plan', 'Semana'], ['integrations', 'Strava']]},
   {id: 'progreso', label: 'Progreso', icon: '<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>', tabs: [['progress', 'Tendencias'], ['weights', 'Peso'], ['history', 'Historial']]},
   {id: 'ajustes', label: 'Ajustes', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', tabs: [['goals', 'Objetivos']]},
@@ -194,7 +194,7 @@ async function saveWeight(btn) {
   });
 }
 
-/* ---------- Plantillas ---------- */
+/* ---------- Recetas ---------- */
 function templateItems(t) { let p = {items: []}; try { p = JSON.parse(t.payload); } catch (e) { /* keep empty */ } return (p.items || []).map((it) => { const f = foodByName(it.food); return f ? calcFood(f, it.grams) : null; }).filter(Boolean); }
 /* Fuente de una receta importada de un libro: editorial, título, año, enlace y la diferencia con las kcal del libro. */
 function templateSource(t) {
@@ -213,13 +213,13 @@ function templateGuide(t) {
 }
 function templateCard(t) {
   const items = templateItems(t); const total = calcList(items);
-  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Registrar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
+  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Apuntar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
 }
 const cardItems = (id) => [...document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`)].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
 async function saveTemplateMeal(id, btn) {
   const t = state.templates.find((x) => Number(x.id) === Number(id)), items = cardItems(id);
-  if (!items.length) { toast('La plantilla no tiene alimentos del catálogo'); return; }
-  await busy(btn, async () => { await apiQueued('/api/meals', {date: day(), time: nowHM(), name: t.name, notes: t.notes, items}); toast('Plantilla registrada'); await load(); if (page === 'templates') go('home'); });
+  if (!items.length) { toast('La receta no tiene alimentos del catálogo'); return; }
+  await busy(btn, async () => { await apiQueued('/api/meals', {date: day(), time: nowHM(), name: t.name, notes: t.notes, items}); toast('Comida apuntada'); await load(); if (page === 'templates') go('home'); });
 }
 
 /* ---------- Alimentos ---------- */
@@ -337,11 +337,11 @@ function weightNote() {
 function drawWeightChart() {
   const byDay = new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)]));
   const box = $('#wChart'); if (!box) return;
-  if (byDay.size < 2) { box.innerHTML = '<div class="empty">Con dos pesos oficiales aparece la gráfica.</div>'; return; }
+  if (byDay.size < 2) { box.innerHTML = '<div class="empty">Con dos pesos de la mañana aparece la gráfica.</div>'; return; }
   const from = [...byDay.keys()].find((d) => (new Date(today()) - new Date(d)) / 86400000 < 90) || [...byDay.keys()].at(-1);
   const dates = []; for (const d = new Date(from + 'T12:00:00'), end = new Date(today() + 'T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toLocaleDateString('sv-SE'));
   const values = dates.map((d) => byDay.get(d) ?? null), {s1} = window.DPPCharts.COLORS;
-  window.DPPCharts.timeChart(box, {dates, ariaLabel: 'Peso oficial de los últimos 90 días', series: [{label: 'Peso oficial', type: 'line', join: true, color: s1, values, unit: ' kg', digits: 1, endLabel: true}]});
+  window.DPPCharts.timeChart(box, {dates, ariaLabel: 'Peso de la mañana en los últimos 90 días', series: [{label: 'Peso', type: 'line', join: true, color: s1, values, unit: ' kg', digits: 1, endLabel: true}]});
 }
 /* Long lists render 30 rows; "Ver más" adds 30 more (phones choked on 20 000 px pages). */
 const LIST_LIMITS = {};
@@ -351,17 +351,17 @@ function moreButton(key, total) { const shown = listLimit(key); return total > s
 /* Before noon it is the official weigh-in; later in the day, a reference. */
 function weightFields() {
   const last = latestWeight(), official = nowHM() < '12:00';
-  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Tipo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Oficial (mañana)</option><option value="0"${official ? '' : ' selected'}>Referencia</option></select></div></div>
-      <details class="more-fields"><summary>Fecha, hora y contexto</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Contexto</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
+  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Cuándo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Por la mañana</option><option value="0"${official ? '' : ' selected'}>A otra hora</option></select></div></div>
+      <details class="more-fields"><summary>Cambiar fecha, hora o nota</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Nota</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
       <button class="btn block" type="button" onclick="saveWeight(this)">Guardar peso</button>`;
 }
-function openWeightForm() { dppSheet('Registrar peso', weightFields()); $('#wKg').focus(); }
+function openWeightForm() { dppSheet('Apuntar peso', weightFields()); $('#wKg').focus(); }
 function renderWeights() {
   const all = [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Registrar peso</h3>
+  $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Apuntar peso</h3>
       ${weightFields()}</div>
-    <div class="card"><h3>Peso oficial</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
-    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? 'oficial' : 'referencia'}${w.context ? ' · ' + esc(w.context) : ''}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+    <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
+    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? esc(w.context || 'por la mañana') : `${w.context ? esc(w.context) + ' · ' : ''}no cuenta para la gráfica`}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
   drawWeightChart();
 }
 const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');
@@ -378,7 +378,7 @@ function linkFieldLabels() {
     l.htmlFor = c.id;
   });
   // Controls without a visible label still get an accessible name.
-  const named = {tplSelect: 'Plantilla', fPhoto: 'Foto de la etiqueta', planRaw: 'JSON del plan'};
+  const named = {tplSelect: 'Receta', fPhoto: 'Foto de la etiqueta', planRaw: 'JSON del plan'};
   document.querySelectorAll('#view input:not([type=hidden]), #view select, #view textarea').forEach((c) => {
     if (c.labels?.length || c.getAttribute('aria-label')) return;
     const name = c.dataset.food ? `Gramos de ${c.dataset.food}` : c.dataset.planField === 'day' ? 'Nombre del día' : c.dataset.planField === 'status' ? 'Estado del día' : (named[c.id] || c.placeholder || '');
@@ -391,7 +391,7 @@ function ui5ApplyShell() {
   const e = document.querySelector('.brand p'); if (e && window.DPP_VERSION) e.textContent = `En tu servidor · ${window.DPP_VERSION}`;
 }
 function openHelpModal() {
-  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una plantilla, cambia los gramos y guarda. ↻ repite una comida.</dd><dt>Peso</dt><dd>Oficial es el de la mañana. Después de comer, de noche o tras entrenar cuenta como referencia.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Ajustes</dt><dd>Tu meta de peso, kcal y proteína, y los colores: oscuro o claro.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
+  dppSheet('Ayuda', `<dl class="help-list"><dt>Comidas</dt><dd>Busca alimentos o carga una receta, cambia los gramos y guarda. «Repetir» la apunta otra vez hoy.</dd><dt>Peso</dt><dd>La gráfica usa solo el de la mañana, antes de desayunar: a otra hora el peso cambia por lo que has comido y bebido.</dd><dt>Progreso</dt><dd>Tendencia real, ritmo en kg por semana y tu gasto medido con tus propios datos.</dd><dt>Alimentos</dt><dd>Código de barras (Open Food Facts), foto de la etiqueta o a mano.</dd><dt>Ajustes</dt><dd>Tu meta de peso, kcal y proteína, y los colores: oscuro o claro.</dd><dt>Versión</dt><dd>${esc(window.DPP_VERSION || '—')}</dd></dl>`);
 }
 function openPrivacy() {
   dppSheet('Privacidad y datos', `<dl class="help-list"><dt>Qué se guarda</dt><dd>Comidas, pesos, entrenos, objetivos, menú, lista de la compra y fotos, en la carpeta <code>data</code> de tu servidor y en sus copias. Son datos de salud: no compartas el acceso.</dd>

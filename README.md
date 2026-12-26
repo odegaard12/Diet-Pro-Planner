@@ -71,7 +71,7 @@ Five sections, the same on desktop (sidebar) and phone (bottom bar); the pages i
 | Section | Tabs |
 | --- | --- |
 | **Hoy** | Day summary, timeline and Coach |
-| **Comidas** | Registrar · Plantillas y recetas · Alimentos · Despensa · Menú (Semana, Compra, Menú escrito) |
+| **Comidas** | Apuntar · Recetas · Alimentos · Despensa · Menú (Semana, Compra, Menú escrito) |
 | **Deporte** | Entrenos · Semana · Strava |
 | **Progreso** | Tendencias · Peso · Historial (meals and workouts grouped by day, with daily totals) |
 | **Ajustes** | Objetivos, Ayuda, Exportar datos, Salir |

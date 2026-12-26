@@ -114,7 +114,7 @@
       latestWeight ? fmt(latestWeight.kg, 1) : '—',
       'kg',
       weightDelta(data),
-      'Registra pesos oficiales para tendencia'
+      'Apunta pesos oficiales para tendencia'
     ));
 
     [

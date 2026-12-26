@@ -9,7 +9,7 @@
     const p = window.DPP_PROFILE?.profile || {};
     return [
       {done: !!(p.birth_year && p.sex), title: 'Cuéntanos de ti', hint: 'Sexo, año de nacimiento y altura afinan tus calorías y tu proteína.', page: 'goals', cta: 'Abrir Ajustes'},
-      {done: (state.weights || []).length > 0, title: 'Registra tu peso', hint: 'Con dos pesos oficiales aparece tu tendencia.', page: 'weights', cta: 'Registrar peso'},
+      {done: (state.weights || []).length > 0, title: 'Apunta tu peso', hint: 'Con dos pesos oficiales aparece tu tendencia.', page: 'weights', cta: 'Apuntar peso'},
       {done: (state.meals || []).length > 0, title: 'Añade tu primera comida', hint: 'Busca un alimento (o pega su código de barras) y ajusta los gramos.', page: 'register', cta: 'Añadir comida'},
     ];
   }
