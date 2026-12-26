@@ -9,10 +9,13 @@ Method notes (kept deliberately simple and explainable):
 - Adaptive TDEE: average intake on fully logged days minus the energy implied
   by the weight slope (7700 kcal/kg) over the last 28 complete days.
   Needs >= 14 logged days and >= 6 weigh-ins; otherwise it is not used.
+- Today and the days marked "me falta algo por apuntar" never count as complete.
 """
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from collections import defaultdict
 from datetime import date, timedelta
 from statistics import mean
@@ -22,16 +25,28 @@ from flask import jsonify, request
 
 import dpp_db
 import dpp_profile
+import dpp_validate as v
 
 KCAL_PER_KG = 7700.0
 TREND_REACH_DAYS = 14
 COMPLETE_DAY_MIN_KCAL = 800
 COMPLETE_DAY_MIN_MEALS = 2
+MAX_MARKED_DAYS = 400
 
 
 def _daterange(start: date, end: date):
     for offset in range((end - start).days + 1):
         yield start + timedelta(days=offset)
+
+
+def incomplete_days(db: sqlite3.Connection) -> list[str]:
+    """Days the user marked as not fully logged (``app_settings``, key ``incomplete_days``)."""
+    row = db.execute("SELECT value FROM app_settings WHERE key='incomplete_days'").fetchone()
+    try:
+        saved = json.loads(row["value"]) if row else []
+    except ValueError:
+        saved = []
+    return saved if isinstance(saved, list) else []
 
 
 def _load_days(start: date, end: date) -> dict[str, dict[str, Any]]:
@@ -76,8 +91,9 @@ def _load_days(start: date, end: date) -> dict[str, dict[str, Any]]:
                 continue
             # Last official reading of the day wins (ordered by official, time).
             days[row["date"]].update({"weight": round(float(row["kg"]), 2), "weight_official": bool(row["official"])})
+        open_days = {date.today().isoformat(), *incomplete_days(db)}
     for day in days.values():
-        day["complete"] = day["meals"] >= COMPLETE_DAY_MIN_MEALS and day["kcal"] >= COMPLETE_DAY_MIN_KCAL
+        day["complete"] = day["date"] not in open_days and day["meals"] >= COMPLETE_DAY_MIN_MEALS and day["kcal"] >= COMPLETE_DAY_MIN_KCAL
     return days
 
 
@@ -316,6 +332,19 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
 
 
 def register_analytics_routes(app) -> None:
+    @app.post("/api/incomplete-days")
+    def incomplete_days_save():
+        change = v.json_body().get("days")
+        if not isinstance(change, dict) or not 0 < len(change) <= MAX_MARKED_DAYS:
+            raise v.ApiError("días no válidos")
+        change = {v.iso_date(d): bool(on) for d, on in change.items()}
+        with dpp_db.connect() as db:
+            db.execute("BEGIN IMMEDIATE")  # read and write as one step: two phones may save at once
+            marked = sorted(({*incomplete_days(db)} | {d for d, on in change.items() if on}) - {d for d, on in change.items() if not on})[-MAX_MARKED_DAYS:]
+            db.execute("INSERT INTO app_settings(key,value,updated_at) VALUES('incomplete_days',?,CURRENT_TIMESTAMP) "
+                       "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP", (v.strict_json(marked),))
+        return jsonify({"ok": True, "incomplete_days": marked})
+
     @app.get("/api/analytics/overview")
     def analytics_overview():
         try:

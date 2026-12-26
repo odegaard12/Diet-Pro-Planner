@@ -49,13 +49,27 @@
     return `<div class="wk-strip"><button type="button" class="wk-nav" aria-label="Semana anterior" onclick="shiftDay(-7)">‹</button>${days}<button type="button" class="wk-nav" aria-label="Semana siguiente" onclick="shiftDay(7)" ${isoAdd(monday, 7) > today() ? 'disabled' : ''}>›</button></div>`;
   }
 
-  /* Días que marcas como "incompleto" (se te olvidó apuntar): se guardan en este dispositivo. */
-  function incompleteDays() { try { return JSON.parse(localStorage.getItem('dppIncompleteDays') || '[]'); } catch (e) { return []; } }
-  window.dppToggleIncomplete = (d) => {
+  /* Days marked as "incomplete" (something was not logged): kept on the server, they do not count in averages or real expenditure. */
+  function incompleteDays() { return state?.incomplete_days || []; }
+  function markDays(days) {
     const set = new Set(incompleteDays());
-    if (set.has(d)) set.delete(d); else set.add(d);
-    try { localStorage.setItem('dppIncompleteDays', JSON.stringify([...set].slice(-120))); } catch (e) { /* sin almacenamiento */ }
-    render();
+    Object.entries(days).forEach(([d, on]) => (on ? set.add(d) : set.delete(d)));
+    state.incomplete_days = [...set];
+  }
+  window.dppToggleIncomplete = async (d) => {
+    const days = {[d]: !incompleteDays().includes(d)};
+    markDays(days); render();
+    try { await apiQueued('/api/incomplete-days', {days}); await window.DPP?.loadProfile?.(); } catch (e) { await load().catch(() => {}); toast(e.message, true); }
+  };
+  window.dppMarksPending = () => {
+    let old = []; // up to v0.14 the marks lived only on this device: send them once
+    try { old = JSON.parse(localStorage.getItem('dppIncompleteDays') || '[]'); } catch (e) { /* no storage */ }
+    if (old.length) {
+      const days = Object.fromEntries(old.map((d) => [d, true]));
+      markDays(days);
+      apiQueued('/api/incomplete-days', {days}).then(() => localStorage.removeItem('dppIncompleteDays')).catch(() => {});
+    }
+    readQueue().filter((j) => j.path === '/api/incomplete-days').forEach((j) => markDays(JSON.parse(j.body).days));
   };
 
   function header(d, eaten, target, loading) {

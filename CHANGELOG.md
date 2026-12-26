@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.15.0
+
+**Changed**
+- "Me falta algo por apuntar" is kept on the server: the mark is the same on every device, also when made without coverage, and those days no longer count in the averages, the real expenditure or the target that follows it. Marks made on a device before this version are sent once.
+
+**Fixed**
+- "Progreso" counted today as a complete day as soon as it had two meals, which lowered the averages of energy, protein and macros until dinner.
+
 ## v0.14.1
 
 **Fixed**
