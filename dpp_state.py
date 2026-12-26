@@ -9,6 +9,7 @@ import sqlite3
 from datetime import date, datetime
 from typing import Any
 
+import dpp_analytics
 import dpp_config as config
 import dpp_db
 import dpp_validate as v
@@ -365,6 +366,7 @@ def build_state(limit: int | None = 300) -> dict[str, Any]:
         templates = rows(db.execute("SELECT * FROM templates ORDER BY name COLLATE NOCASE"))
         plans = rows(db.execute("SELECT * FROM plans ORDER BY id DESC LIMIT ?", (-1 if limit is None else 1,)))
         week_menu = dpp_week_menu.read(db)
-    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans, "week_menu": week_menu}
+        incomplete_days = dpp_analytics.incomplete_days(db)
+    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans, "week_menu": week_menu, "incomplete_days": incomplete_days}
 
 
