@@ -32,10 +32,7 @@
     return base ? base + Math.min(sportOf(d), Number(p.max_sport_bonus_kcal || 0)) * Number(p.sport_bonus_factor || 0) : 0;
   }
   window.dppDay = (d) => ({kcal: kcalOf(d), protein: protOf(d), target: dayTarget(d), proteinTarget: targets().protein});
-  function localDay(d) {
-    const kcal = kcalOf(d), target = dayTarget(d);
-    return {summary: {kcal, protein: protOf(d)}, analysis: target ? {kcal_margin: target - kcal} : {}};
-  }
+  const localDay = (d) => { const s = window.dppDay(d); return {summary: {kcal: s.kcal, protein: s.protein}, analysis: s.target ? {kcal_margin: s.target - s.kcal} : {}}; };
   /* One verdict for the label of the day and its dot in the week. */
   const verdict = window.dppDayVerdict = (eaten, target) => (eaten > target * 1.1 ? 'over' : eaten < target * 0.6 ? 'few' : eaten < target * 0.85 ? 'under' : 'ok');
 
