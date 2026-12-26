@@ -19,11 +19,8 @@ from flask import jsonify, request, send_from_directory
 
 import dpp_config as config
 import dpp_db
+from dpp_analytics import _fmt
 from dpp_validate import public_error
-
-
-def _db_path() -> str:
-    return str(config.DB_PATH)
 
 
 def _connect() -> sqlite3.Connection:
@@ -342,6 +339,11 @@ def _latest_metric(body: Dict[str, Any], name: str) -> Optional[float]:
     return _safe_float(latest.get("value"))
 
 
+def _es(value: Any, digits: int = 1) -> str:
+    number = float(value or 0)
+    return _fmt(number + (1e-9 if number > 0 else -1e-9 if number else 0), digits).replace("-", "−")  # halves away from zero, like the browser
+
+
 def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, str]]:
     out: List[Dict[str, str]] = []
 
@@ -355,21 +357,21 @@ def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, s
                     "type": "weight",
                     "level": "good",
                     "title": "Peso oficial bajando",
-                    "message": f"Último oficial {latest.get('kg')} kg. Cambio del rango: {delta} kg.",
+                    "message": f"Último, {_es(latest.get('kg'))} kg. En este periodo, {_es(delta)} kg.",
                 })
             elif delta > 0.3:
                 out.append({
                     "type": "weight",
                     "level": "watch",
                     "title": "Peso oficial subiendo",
-                    "message": f"Último oficial {latest.get('kg')} kg. Revisa sal, hidratos, sueño y entrenos antes de juzgar grasa.",
+                    "message": f"Último, {_es(latest.get('kg'))} kg. Puede ser sal, hidratos o poco sueño: espera unos días antes de pensar en grasa.",
                 })
             else:
                 out.append({
                     "type": "weight",
                     "level": "neutral",
                     "title": "Peso oficial estable",
-                    "message": f"Último oficial {latest.get('kg')} kg. La tendencia del rango está bastante plana.",
+                    "message": f"Último, {_es(latest.get('kg'))} kg. Casi no ha cambiado en este periodo.",
                 })
 
     fat = body.get("metrics", {}).get("body_fat_pct", {}).get("summary", {})
@@ -380,8 +382,8 @@ def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, s
             out.append({
                 "type": "composition",
                 "level": "neutral",
-                "title": "Grasa corporal como tendencia",
-                "message": f"Última lectura {latest.get('value')}%. Cambio del rango: {delta} puntos. Úsalo semanalmente, no día a día.",
+                "title": "Grasa corporal",
+                "message": f"Última lectura, {_es(latest.get('value'))} %. En este periodo, {'+' if delta > 0 else ''}{_es(delta)} puntos. Míralo por semanas, no día a día.",
             })
 
     bio = body.get("metrics", {}).get("biocharge", {}).get("summary", {})
@@ -390,11 +392,11 @@ def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, s
         value = _safe_float(latest.get("value"))
         if value is not None:
             level = "good" if value >= 70 else "watch" if value < 60 else "neutral"
-            msg = "Buena disponibilidad para entrenar/seguir plan." if value >= 70 else "Recuperación justa: evita recortar agresivo." if value < 60 else "Recuperación aceptable: mantén rutina limpia."
+            msg = "Buen día para entrenar." if value >= 70 else "Recuperación justa: hoy no recortes de más." if value < 60 else "Recuperación normal: sigue con tu rutina."
             out.append({
                 "type": "recovery",
                 "level": level,
-                "title": f"BioCharge / Hybrid Charge {int(round(value))}",
+                "title": f"BioCharge {int(round(value))}",
                 "message": msg,
             })
 
@@ -403,7 +405,7 @@ def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, s
             "type": "system",
             "level": "neutral",
             "title": "Aún faltan datos",
-            "message": "Registra varios pesos oficiales y snapshots de báscula para generar tendencias útiles.",
+            "message": "Apunta varios pesos y lecturas de la báscula para ver tendencias.",
         })
 
     return out
@@ -423,7 +425,6 @@ def get_body_trends_payload() -> Dict[str, Any]:
         "body": body,
         "insights": _insights(weights, body),
         "meta": {
-            "db_path": _db_path(),
             "warning": "Smart-scale body-composition values are trend context, not absolute daily truth.",
         },
     }
