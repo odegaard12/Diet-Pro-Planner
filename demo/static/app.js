@@ -31,7 +31,7 @@ function toast(msg, lock, action) { if (!lock && Date.now() < toastLockUntil) re
   t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show', 'has-action'), action ? 8000 : 2600); }
 /* Offline queue: new meals, weights, workouts and menu or shopping changes saved without connection wait on this device
    (localStorage) and are sent in order as soon as the Raspberry is reachable again. */
-const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts', '/api/week-menu'];
+const QUEUE_KEY = 'dppQueue', FAILED_KEY = 'dppQueueFailed', QUEUEABLE = ['/api/meals', '/api/weights', '/api/workouts', '/api/week-menu', '/api/incomplete-days'];
 function readQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
 function writeQueue(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) { /* private mode */ } }
 function enqueue(path, body) { const q = readQueue(); q.push({path, body, at: Date.now()}); writeQueue(q); }
@@ -123,7 +123,7 @@ async function busy(btn, fn) {
   try { return await fn(); } catch (e) { toast(e.message || 'Error'); } finally { if (btn) btn.disabled = false; }
 }
 
-async function load() { const again = !!state; state = await api('/api/state'); window.dppMenuPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
+async function load() { const again = !!state; state = await api('/api/state'); window.dppMenuPending?.(); window.dppMarksPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
 /* Five sections (same on desktop sidebar and phone bottom bar); related pages are tabs inside one section. */
 const SECTIONS = [
   {id: 'hoy', label: 'Hoy', icon: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', tabs: [['home', 'Hoy']]},
