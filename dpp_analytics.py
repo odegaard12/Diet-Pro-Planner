@@ -225,8 +225,10 @@ def overview(days: int = 60) -> dict[str, Any]:
     macro = None
     if complete:
         p, c, f = (mean(d[k] for d in complete) for k in ("protein", "carbs", "fat"))
-        total = p * 4 + c * 4 + f * 9 or 1
-        macro = {"protein_pct": round(p * 400 / total), "carbs_pct": round(c * 400 / total), "fat_pct": round(f * 900 / total),
+        total = p * 4 + c * 4 + f * 9
+        p_pct, c_pct = (round(x * 400 / total) if total else 0 for x in (p, c))
+        # Fat takes the rest: three roundings on their own can add up to 101.
+        macro = {"protein_pct": p_pct, "carbs_pct": c_pct, "fat_pct": 100 - p_pct - c_pct if total else 0,
                  "protein_g": round(p, 1), "carbs_g": round(c, 1), "fat_g": round(f, 1)}
 
     summary = {
