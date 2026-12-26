@@ -152,6 +152,7 @@ class CoreApiTests(unittest.TestCase):
         self.assertAlmostEqual(tdee["tdee"], 2550, delta=15)
         self.assertAlmostEqual(tdee["weight_slope_kg_week"], -0.5, delta=0.02)
         data = self.client.get("/api/analytics/overview?days=30", headers=_env.AUTH).get_json()
+        self.assertEqual(sum(v for k, v in data["macro_split"].items() if k.endswith("_pct")), 100)
         self.assertTrue(data["ok"])
         self.assertEqual(len(data["series"]), 30)
         self.assertAlmostEqual(data["summary"]["rate_kg_week"], -0.5, delta=0.02)

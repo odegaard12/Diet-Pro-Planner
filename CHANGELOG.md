@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.14.1
+
+**Fixed**
+- "Hoy" suggested two different things for the same meal: the dish of the weekly menu and, further down, a full plate from the coach, also for a snack or on a past day. The coach now speaks only at lunch and dinner, with energy left for it and no dish in the menu.
+- The shares of protein, carbohydrate and fat in "Progreso" always add up to 100 %.
+
 ## v0.14.0
 
 **Added**
