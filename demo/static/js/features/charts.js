@@ -69,7 +69,8 @@
       el('line', {x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: COLORS.grid, 'stroke-width': 1}, svg);
       el('text', {x: L - 8, y: y(t) + 4, 'text-anchor': 'end', 'font-size': 11, fill: COLORS.text, class: 'tick'}, svg).textContent = nf(t, opts.tickDigits ?? 1);
     });
-    [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i && dates[v]).forEach((i) => {
+    const parts = Math.max(1, Math.min(n - 1, Math.floor(pw / 110)));
+    Array.from({length: parts + 1}, (_, k) => Math.round((n - 1) * k / parts)).filter((v, i, a) => a.indexOf(v) === i && dates[v]).forEach((i) => {
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       el('text', {x: i === 0 ? L : i === n - 1 ? W - R : x(i), y: H - 8, 'text-anchor': anchor, 'font-size': 11, fill: COLORS.text}, svg).textContent = shortDate(dates[i]);
     });
@@ -95,7 +96,7 @@
           else d += `${started ? ' L' : ' M'}${x(i)},${y(v)}`;
           started = true;
         });
-        el('path', {d: d.trim(), fill: 'none', stroke: color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, svg);
+        el('path', {d: d.trim(), fill: 'none', stroke: color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...(s.dash ? {'stroke-dasharray': '5 4'} : {})}, svg);
         const lastIdx = s.values.map((v, i) => (v !== null && v !== undefined && isFinite(v) ? i : -1)).filter((i) => i >= 0).pop();
         if (s.endLabel && lastIdx !== undefined) {
           const before = s.values.slice(Math.max(0, lastIdx - 14), lastIdx).find((v) => v !== null && v !== undefined); // falling line: label goes below it
@@ -111,7 +112,8 @@
     });
 
     if (opts.ref && isFinite(opts.ref.value)) {
-      el('line', {x1: L, x2: W - R, y1: y(opts.ref.value), y2: y(opts.ref.value), stroke: COLORS.ref, 'stroke-width': 1.5}, svg);
+      el('line', {x1: L, x2: W - R, y1: y(opts.ref.value), y2: y(opts.ref.value), stroke: COLORS.ref, 'stroke-width': 1.5, 'stroke-dasharray': '5 4'}, svg);
+      el('text', {x: L + 2, y: y(opts.ref.value) - 6, 'font-size': 12, 'font-weight': 600, class: 'ref'}, svg).textContent = opts.ref.label;
     }
 
     // Crosshair + tooltip (values lead, labels follow; built with textContent).
@@ -142,14 +144,13 @@
     hit.addEventListener('pointerdown', (ev) => show(ev.clientX));
     hit.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('opacity', 0); });
 
-    if (opts.series.length > 1 || opts.ref) {
+    if (opts.series.length > 1) {
       const legend = document.createElement('div'); legend.className = 'dpp-chart-legend';
       opts.series.forEach((s) => {
         const item = document.createElement('span');
-        const key = document.createElement('i'); key.className = s.type === 'bar' ? 'bar' : s.type === 'dots' ? 'dot' : 'line'; key.style.background = s.color || COLORS.s1;
+        const key = document.createElement('i'); key.className = s.type === 'bar' ? 'bar' : s.type === 'dots' ? 'dot' : 'line'; if (s.dash) { key.style.borderTop = `2px dashed ${s.color}`; key.style.height = '0'; } else key.style.background = s.color || COLORS.s1;
         item.appendChild(key); item.appendChild(document.createTextNode(s.label)); legend.appendChild(item);
       });
-      if (opts.ref) { const item = document.createElement('span'); const key = document.createElement('i'); key.className = 'line'; key.style.background = COLORS.ref; item.appendChild(key); item.appendChild(document.createTextNode(opts.ref.label)); legend.appendChild(item); }
       host.insertBefore(legend, svg);
     }
   }
