@@ -138,7 +138,7 @@ def adaptive_tdee(end: date | None = None, window: int = 28) -> dict[str, Any] |
     if len(logged) < 14 or len(weighed) < 6 or slope is None:
         return {
             "tdee": None, "confidence": "insuficiente", "logged_days": len(logged), "weigh_ins": len(weighed),
-            "window_days": window, "message": "Faltan datos: registra al menos 14 días completos y 6 pesajes en 4 semanas.",
+            "window_days": window, "message": "Hacen falta 14 días completos y 6 pesajes en 4 semanas para calcularlo.",
         }
     avg_intake = mean(d["kcal"] for d in logged)
     tdee = max(1200.0, min(5500.0, avg_intake - slope * KCAL_PER_KG))
@@ -312,13 +312,14 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
         diff = round(tdee["tdee"] - computed["kcal_base_target"])
         out.append({
             "tone": "info",
-            "title": f"Gasto real ≈ {_fmt(tdee['tdee'])} kcal/día",
-            "text": f"Calculado con {tdee['logged_days']} días registrados y {tdee['weigh_ins']} pesajes (confianza {tdee['confidence']}). "
-                    + (f"Tu objetivo base queda {_fmt(diff)} kcal por debajo." if diff >= 0
-                       else f"Tu objetivo base está {_fmt(-diff)} kcal por encima: comiendo eso no bajarías."),
+            "title": f"Gastas unas {_fmt(tdee['tdee'])} kcal al día",
+            "text": f"Sale de {tdee['logged_days']} días apuntados y {tdee['weigh_ins']} pesajes (fiabilidad {tdee['confidence']}). "
+                    + ("Tu objetivo es casi lo mismo: así te mantienes." if abs(diff) < 50
+                       else f"Tu objetivo son {_fmt(diff)} menos: así bajas de peso." if diff > 0
+                       else f"Tu objetivo son {_fmt(-diff)} más: comiendo todo eso no bajarías."),
         })
     elif tdee:
-        out.append({"tone": "info", "title": "Gasto real: aún calibrando", "text": tdee.get("message", "")})
+        out.append({"tone": "info", "title": "Aún no se sabe cuánto gastas", "text": tdee.get("message", "")})
     if s["complete_days"]:
         pct = round(s["protein_hit_days"] / s["complete_days"] * 100)
         out.append({
@@ -331,13 +332,13 @@ def _insights(s: dict[str, Any], tdee: dict[str, Any] | None, computed: dict[str
         if abs(gap) >= 250:
             out.append({
                 "tone": "warn" if gap > 0 else "info",
-                "title": "Patrón de fin de semana",
+                "title": "El fin de semana comes distinto",
                 "text": f"El fin de semana comes {_fmt(abs(gap))} kcal {'más' if gap > 0 else 'menos'} de media que entre semana.",
             })
     if s["streak_days"] >= 3:
         out.append({"tone": "good", "title": f"Racha de {s['streak_days']} días", "text": "Días seguidos registrando comida. La constancia es lo que hace fiables los datos."})
     elif s["logging_pct"] is not None and s["logging_pct"] < 60:
-        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']} % de días completos: las tendencias pierden precisión."})
+        out.append({"tone": "warn", "title": "Registro incompleto", "text": f"Solo {s['logging_pct']} % de días completos: con días a medias, las cuentas salen peor."})
     return out
 
 

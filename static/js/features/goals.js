@@ -33,7 +33,7 @@
       <article><span>Proteína al día</span><b>${nf(c.protein?.target_g)}\u00a0g</b><small>vale entre ${nf(c.protein?.goal_min_g)} y ${nf(c.protein?.max_g)}\u00a0g</small></article></div>${note}
       <details class="goals-fold"><summary><b>De dónde salen</b><small>gasto, peso e IMC</small></summary><div class="goals-computed">
       <article><span>Gasto en reposo</span><b>${c.bmr_kcal ? nf(c.bmr_kcal) + ' kcal' : '—'}</b><small>${c.tdee_without_workouts_kcal ? 'con tu día, sin deporte ≈ ' + nf(c.tdee_without_workouts_kcal) + ' kcal' : 'completa sexo y año de nacimiento'}</small></article>
-      <article><span>Gasto real medido</span><b>${t.tdee ? nf(t.tdee) + ' kcal' : 'aún no'}</b><small>${t.tdee ? `con ${t.logged_days} días apuntados · fiabilidad ${esc(t.confidence)}` : esc(t.message || '')}</small></article>
+      <article><span>Lo que gastas de verdad</span><b>${t.tdee ? nf(t.tdee) + ' kcal' : 'aún no'}</b><small>${t.tdee ? `con ${t.logged_days} días apuntados · fiabilidad ${esc(t.confidence)}` : esc(t.message || '')}</small></article>
       <article><span>Peso actual · IMC</span><b>${nf(c.weight_kg, 1)}\u00a0kg</b><small>IMC ${nf(c.bmi, 1)} · para tu ritmo, ${nf(c.deficit_kcal)}\u00a0kcal menos al día</small></article>
     </div></details>`;
   }

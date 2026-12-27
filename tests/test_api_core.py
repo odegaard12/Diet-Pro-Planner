@@ -158,7 +158,7 @@ class CoreApiTests(unittest.TestCase):
         self.assertAlmostEqual(data["summary"]["rate_kg_week"], -0.5, delta=0.02)
         self.assertEqual(data["summary"]["protein_hit_days"], data["summary"]["complete_days"])
         self.assertTrue(data["summary"]["eta"])
-        self.assertTrue(any("Gasto real" in i["title"] for i in data["insights"]))
+        self.assertTrue(any("Gastas unas" in i["title"] for i in data["insights"]))
 
     def test_analytics_helpers(self) -> None:
         self.assertEqual(_trend([None, 80.0, None, 80.0]), [None, 80.0, 80.0, 80.0])

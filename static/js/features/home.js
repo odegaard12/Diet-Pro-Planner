@@ -219,7 +219,7 @@
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
     const empty = items.length ? '' : `<div class="tl-row"><time></time><i></i><div class="tl-card empty-card">${d === today() ? 'Aquí irá saliendo lo que apuntes hoy.' : 'Nada apuntado este día.'}</div></div>`;
     return `<div class="sec-head"><h2 class="sec-title">Tu día</h2>${items.length || d !== today() ? '<button class="btn small" type="button" onclick="go(\'register\')">+ Comida</button>' : ''}</div><section class="timeline">${rows}${empty}
-      ${coachFits(d, free) ? `<div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">Coach: siguiente comida</span><p class="muted">Calculando…</p></div></section></div>` : ''}
+      ${coachFits(d, free) ? `<div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">Tu siguiente comida</span><p class="muted">Calculando…</p></div></section></div>` : ''}
     </section>
     <p class="day-foot">${items.some((i) => i.kind === 'meal') ? 'Toca una comida para corregirla. ' : ''}<button class="text-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${incompleteDays().includes(d) ? 'Este día vuelve a contar como completo' : 'Me falta algo por apuntar este día'}</button></p>`;
   }

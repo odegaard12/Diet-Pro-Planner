@@ -282,7 +282,7 @@ def _v012_build_insights(d: str):
     elif mt["kcal"] < 900 and len(meals) <= 1:
         advice.append({
             "severity": "info",
-            "title": "Todavía hay poco registrado",
+            "title": "Todavía hay poco apuntado",
             "text": "Planifica comida/cena para no llegar con demasiada hambre a la noche.",
         })
 
