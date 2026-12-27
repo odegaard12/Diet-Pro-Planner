@@ -33,7 +33,7 @@
       btn.className = 'dpp-mobile-nav__item';
       btn.dataset.dppSection = s.id;
       btn.innerHTML = '<span class="dpp-mobile-nav__icon">' + nav.navIcon(s.icon) + '</span><span class="dpp-mobile-nav__label">' + s.label + '</span>';
-      btn.addEventListener('click', () => window.go(s.tabs[0][0]));
+      btn.addEventListener('click', () => nav.openSection(s));
       bar.appendChild(btn);
     });
     document.body.appendChild(bar);

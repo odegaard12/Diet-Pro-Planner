@@ -73,6 +73,7 @@
         <label>Mes<select onchange="dppHistoryFilter('month', this.value)">${option('', 'Todos', month)}${months().map((m) => option(m, monthName(m), month)).join('')}</select></label></div>
       <p class="muted hist-lead" id="histLead" role="status"></p><div id="histList"></div>`;
     drawList();
+    needHistory();
   };
   window.dppHistorySearch = (text) => { query = text; shown = DAYS_PER_PAGE; drawList(); };
   window.dppHistoryFilter = (what, value) => { if (what === 'kind') kind = value; else month = value; shown = DAYS_PER_PAGE; drawList(); };
