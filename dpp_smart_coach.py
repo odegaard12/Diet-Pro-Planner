@@ -404,6 +404,12 @@ def _pantry_avoid_items(pantry: Dict[str, Any]) -> List[str]:
 
 
 
+def _mid(name: Any) -> str:
+    """A pantry name in the middle of a sentence: "Arroz" -> "arroz", but "AOVE" stays."""
+    text = str(name)
+    return text if text[1:2].isupper() else text[:1].lower() + text[1:]
+
+
 def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfast_only: bool) -> Optional[Dict[str, Any]]:
     if not pantry.get("available"):
         return None
@@ -413,11 +419,9 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
         pantry,
         ["protein", "protein_fat"],
         ["pollo", "pavo", "atun", "huevo", "jamon", "merluza", "salmon", "ternera"],
-    ) or _pantry_find(
-        pantry,
-        ["protein_drink", "dairy"],
-        ["yogur", "batido", "queso fresco"],
     )
+    # A yoghurt or a shake is not the plate: it completes a meal, it does not go with rice.
+    side = None if protein else _pantry_find(pantry, ["protein_drink", "dairy"], ["yogur", "batido", "queso fresco"])
     vegetable = _pantry_find(
         pantry,
         ["vegetable", "verdura"],
@@ -429,8 +433,21 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
         ["arroz", "pasta", "patata", "pan"],
     )
 
-    used = [x.get("name") for x in [protein, vegetable, carb] if x and x.get("name")]
+    used = [x.get("name") for x in [protein, side, vegetable, carb] if x and x.get("name")]
     avoid = _pantry_avoid_items(pantry)
+
+    if side:
+        name = str(side.get("name"))
+        active = training_type in ["padel", "entreno_fuerte", "carrera", "bici"] or breakfast_only
+        carb_text = f"{_mid(carb['name'])} {carb_portion(carb['name'], active)}" if carb else "un hidrato medido"
+        return {
+            "title": "Siguiente mejor comida",
+            "primary": f"Huevos, pescado, carne o legumbre, con {_mid(vegetable['name']) if vegetable else 'verdura'} 250-300 g y {carb_text}. De postre, {_mid(name)}.",
+            "why": f"En tu despensa no queda carne, pescado ni huevos. {name} suma proteína, pero no llega para la comida entera.",
+            "avoid": avoid,
+            "pantry_used": used,
+            "source": "pantry_rules"
+        }
 
     if not protein:
         return {
@@ -446,13 +463,13 @@ def _build_pantry_next_meal(pantry: Dict[str, Any], training_type: str, breakfas
     vegetable_name = vegetable.get("name", "verdura") if vegetable else "verdura"
     carb_name = carb.get("name", "arroz/pasta") if carb else "hidrato medido"
 
-    protein_amount = "220-250 g" if _norm_text(protein_name).find("pollo") >= 0 else "1 ración alta"
+    protein_amount = "220-250 g" if _norm_text(protein_name).find("pollo") >= 0 else "1 ración grande"
     vegetable_amount = "250-300 g"
     carb_amount = carb_portion(carb_name, training_type in ["padel", "entreno_fuerte", "carrera", "bici"] or breakfast_only)
 
-    primary = f"{protein_name} {protein_amount} + {vegetable_name} {vegetable_amount} + {carb_name} {carb_amount}."
+    primary = f"{protein_name} {protein_amount}, con {_mid(vegetable_name)} {vegetable_amount} y {_mid(carb_name)} {carb_amount}."
 
-    why = "Uso tu despensa: priorizo proteína disponible, verdura y un hidrato medido."
+    why = "Sale de lo que tienes en la despensa: proteína, verdura y un hidrato medido."
     if breakfast_only:
         why += " Solo has apuntado el desayuno: aquí va la proteína que falta."
     if training_type in ["padel", "entreno_fuerte", "carrera", "bici"]:

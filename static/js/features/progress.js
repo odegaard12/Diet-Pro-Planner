@@ -82,7 +82,7 @@
       dates, zeroBased: true, ariaLabel: 'Calorías diarias frente al objetivo', tickDigits: 0,
       series: [
         {label: 'Lo que comes', type: 'bar', color: C().s1, values: s.map((x) => (x.meals ? x.kcal : null)), unit: ' kcal', digits: 0},
-        {label: 'Objetivo del día', type: 'step', color: C().ref, values: s.map((x) => x.kcal_target), unit: ' kcal', digits: 0, width: 1.5},
+        {label: 'Objetivo del día', type: 'step', color: C().ref, values: s.map((x) => x.kcal_target), unit: ' kcal', digits: 0, width: 1.5, dash: true},
       ],
       extraTooltip: [{label: 'Deporte', color: C().s2, values: s.map((x) => x.workout_kcal), unit: ' kcal', digits: 0}],
     });
