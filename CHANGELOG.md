@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.19.0
+
+**Added**
+- A workout typed by hand and any weigh-in can be corrected: in "Entrenos" with "Corregir", in "Historial" and in "Peso" by tapping it. Until now the only way was to delete it and write it again. When the minutes change, estimated calories follow them; the figure of a watch stays. Workouts from Strava are corrected in Strava.
+- "Semana": an activity of today or earlier that is not done has "Ya lo hice", which opens the workout with the planned day, sport and minutes already written.
+
+**Changed**
+- Reading a label no longer talks about "OCR", "cache" or field names in English: it says how reliable the reading is and which figure to look at on the package.
+
+**Fixed**
+- "Guardar entreno" with nothing written saved a workout of 0 minutes, and "Guardar peso" without a weight answered with a range. Both now say what is missing and go to that field.
+- "Compartir" with the whole shopping list ticked shared an empty list.
+
 ## v0.18.0
 
 **Fixed**

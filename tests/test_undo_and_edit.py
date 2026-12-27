@@ -65,6 +65,26 @@ class UndoAndEditTests(unittest.TestCase):
         self.assertNotIn("987", strava.read_ignored_ids())
         self.assertEqual(self.logged("workouts")[0]["external_id"], "987")
 
+    def test_a_workout_is_corrected(self) -> None:
+        def one():
+            return self.logged("workouts")[0]
+        self.call("post", "/api/exercises", {"name": "Prueba MET", "met": 6})
+        self.call("post", "/api/workouts", {"date": DAY, "time": "19:00", "name": "Prueba MET", "minutes": 30, "notes": "x"})
+        path, estimate = f"/api/workouts/{one()['id']}", one()["kcal"]
+        self.assertGreater(estimate, 0)
+        self.call("put", path, {"minutes": 60, "kcal": estimate})  # an estimate follows the minutes
+        self.assertAlmostEqual(one()["kcal"], estimate * 2, delta=1)
+        self.assertEqual((one()["time"], one()["notes"]), ("19:00", "x"))
+        self.call("put", path, {"kcal": 500})
+        self.call("put", path, {"minutes": 45, "kcal": 500})  # the figure of a watch does not
+        self.assertEqual((one()["minutes"], one()["kcal"]), (45, 500))
+        self.call("post", "/api/workouts", {"date": DAY, "time": "20:00", "name": "Prueba MET", "minutes": 45, "notes": "x"})
+        self.call("put", path, {"time": "20:00"}, 409)
+        self.call("put", "/api/workouts/999999", {"minutes": 1}, 404)
+        with dpp_db.connect() as db:
+            db.execute("UPDATE workouts SET source='strava' WHERE date=?", (DAY,))
+        self.call("put", path, {"minutes": 1}, 409)
+
     def test_a_deleted_food_comes_back_with_its_photo_and_its_meals(self) -> None:
         def food():
             return next((f for f in self.call("get", "/api/state")["foods"] if f["name"] == "Prueba uno"), None)

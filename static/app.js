@@ -187,9 +187,11 @@ async function repeatMeal(id, btn) {
 function normText(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 /* How often each food was eaten: the ones you use come first in every list. */
 function foodUses() { const n = new Map(); state.meals.forEach((m) => (m.items || []).forEach((i) => n.set(i.food_name, (n.get(i.food_name) || 0) + 1))); return n; }
-async function saveWeight(btn) {
+async function saveWeight(btn, id, k = id ? 'x' : 'w') {
   await busy(btn, async () => {
-    const r = await apiQueued('/api/weights', {date: $('#wDate').value, time: $('#wTime').value, kg: $('#wKg').value, official: $('#wOfficial').value === '1', context: $('#wCtx').value});
+    const body = {date: $(`#${k}Date`).value, time: $(`#${k}Time`).value, kg: $(`#${k}Kg`).value, official: $(`#${k}Official`).value === '1', context: $(`#${k}Ctx`).value};
+    if (!(Number(body.kg) > 0)) { $(`#${k}Kg`).focus(); throw new Error('Pon el peso'); }
+    const r = id ? await api('/api/weights/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/weights', body);
     dppCloseSheet(); toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado'); await load();
   });
 }
@@ -292,7 +294,7 @@ function applyLabelResult(r) {
   if (product.brand) $('#fBrand').value = product.brand;
   ocr3Set('#fKcal', n.kcal); ocr3Set('#fProt', n.protein); ocr3Set('#fCarbs', n.carbs); ocr3Set('#fFat', n.fat); ocr3Set('#fSugar', n.sugar); ocr3Set('#fSalt', n.salt);
   ocr3Set('#fTypical', n.typical_g || product.typical_g || serving.grams);
-  const parts = [`${r.engine === 'ai' ? 'Lectura con IA' : `OCR ${r.ocr_engine || 'local'} · modo ${r.ocr_mode || '-'}`} · confianza ${conf}${r.cache_hit || r.cached ? ' · cache' : ''}.`];
+  const parts = [`Leído de la etiqueta${r.engine === 'ai' ? ' con IA' : ''}, fiabilidad ${conf}.`];
   if (product.name) parts.push(`Producto: ${product.name}${product.brand ? ' · ' + product.brand : ''}.`);
   if (serving.grams) parts.push(`Ración etiqueta ${serving.grams}\u00a0g: ${serving.kcal ?? '-'}\u00a0kcal · ${serving.protein ?? '-'}\u00a0g prot · ${serving.fat ?? '-'}\u00a0g grasa · ${serving.salt ?? '-'}\u00a0g sal.`);
   if (extra.saturated !== undefined || extra.calcium_mg !== undefined) parts.push(`Extra por 100 g: saturadas ${extra.saturated ?? '-'}\u00a0g · calcio ${extra.calcium_mg ?? '-'} mg.`);
@@ -301,14 +303,14 @@ function applyLabelResult(r) {
   $('#fSource').value = parts.join('\n\n');
   const cls = conf === 'alta' ? 'good' : conf === 'media' ? 'info' : conf === 'baja' ? 'warn' : 'bad';
   const preview = $('#photoPreview');
-  if (preview) preview.innerHTML = `${/^\/uploads\/[\w.-]+$/.test(selectedFoodPhoto) ? `<img class="food-photo preview" src="${esc(selectedFoodPhoto)}" alt="foto etiqueta">` : ''}<div class="ocr3-status">${ocr3Badge('foto guardada', 'good')}${ocr3Badge(r.engine === 'ai' ? 'IA' : (r.cache_hit ? 'OCR desde cache' : 'OCR leído'), 'good')}${ocr3Badge('confianza ' + conf, cls)}<small>Campos: ${esc(Object.keys(n).join(', ') || 'sin valores seguros')}</small>${warnings[0] ? `<small class="ocr3-warn">${esc(warnings[0])}</small>` : ''}<span id="aiLabelSlot"></span></div>`;
+  if (preview) preview.innerHTML = `${/^\/uploads\/[\w.-]+$/.test(selectedFoodPhoto) ? `<img class="food-photo preview" src="${esc(selectedFoodPhoto)}" alt="foto etiqueta">` : ''}<div class="ocr3-status">${ocr3Badge('Fiabilidad ' + conf, cls)}<small>${Object.keys(n).length ? 'Cifras rellenas abajo: compáralas con el envase.' : 'No se ha leído ninguna cifra: escríbelas a mano o prueba con otra foto.'}</small>${warnings[0] ? `<small class="ocr3-warn">${esc(warnings[0])}</small>` : ''}<span id="aiLabelSlot"></span></div>`;
   window.DPPAICoach?.offerLabel?.('#aiLabelSlot', selectedFoodPhoto, conf);
 }
 async function uploadFoodPhoto() {
   const file = $('#fPhoto')?.files?.[0]; if (!file) return;
-  const preview = $('#photoPreview'); if (preview) preview.innerHTML = ocr3Badge('leyendo OCR...', 'info');
+  const preview = $('#photoPreview'); if (preview) preview.innerHTML = ocr3Badge('Leyendo la etiqueta…', 'info');
   const form = new FormData(); form.append('photo', file);
-  try { const r = await apiForm('/api/food-photo-ocr', form); applyLabelResult(r); toast(r.cache_hit ? 'OCR desde cache: revisa y guarda' : 'OCR leído: revisa y guarda'); } catch (e) { if (preview) preview.innerHTML = ocr3Badge('error OCR', 'bad'); toast(e.message || 'Error OCR'); }
+  try { const r = await apiForm('/api/food-photo-ocr', form); applyLabelResult(r); toast(Object.keys(r.nutrition || {}).length ? 'Etiqueta leída: revisa y guarda' : 'No se ha podido leer la etiqueta'); } catch (e) { if (preview) preview.innerHTML = ocr3Badge('No se pudo leer', 'bad'); toast(e.message || 'No se pudo leer la etiqueta'); }
 }
 async function saveFood(btn) {
   await busy(btn, async () => {
@@ -349,19 +351,20 @@ function listLimit(key) { return LIST_LIMITS[key] || 30; }
 function showMore(key, n) { const y = window.scrollY; LIST_LIMITS[key] = n; $('#view').classList.add('no-rise'); render(); window.scrollTo(0, y); }
 function moreButton(key, total) { const shown = listLimit(key); return total > shown ? `<button class="btn secondary more-btn" type="button" onclick="showMore('${key}', ${shown + 30})">Ver más (${total - shown})</button>` : ''; }
 /* Before noon it is the official weigh-in; later in the day, a reference. */
-function weightFields() {
-  const last = latestWeight(), official = nowHM() < '12:00';
-  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="wKg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Cuándo</label><select id="wOfficial"><option value="1"${official ? ' selected' : ''}>Por la mañana</option><option value="0"${official ? '' : ' selected'}>A otra hora</option></select></div></div>
-      <details class="more-fields"><summary>Cambiar fecha, hora o nota</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="wDate" type="date" value="${esc(today())}"></div><div class="field span-6"><label>Hora</label><input id="wTime" type="time" value="${esc(nowHM())}"></div><div class="field span-12"><label>Nota</label><input id="wCtx" placeholder="mañana, después del baño"></div></div></details>
-      <button class="btn block" type="button" onclick="saveWeight(this)">Guardar peso</button>`;
+function weightFields(w, k = w ? 'x' : 'w') { // two forms may be on screen: the page and the sheet that corrects
+  const last = latestWeight(), official = w ? !!w.official : nowHM() < '12:00';
+  return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="${k}Kg" type="number" step="0.01" min="0" inputmode="decimal"${w ? ` value="${Number(w.kg)}"` : ''} placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Cuándo</label><select id="${k}Official"><option value="1"${official ? ' selected' : ''}>Por la mañana</option><option value="0"${official ? '' : ' selected'}>A otra hora</option></select></div></div>
+      <details class="more-fields"${w ? ' open' : ''}><summary>Cambiar fecha, hora o nota</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="${k}Date" type="date" value="${esc(w?.date || today())}"></div><div class="field span-6"><label>Hora</label><input id="${k}Time" type="time" value="${esc(w?.time || nowHM())}"></div><div class="field span-12"><label>Nota</label><input id="${k}Ctx" value="${esc(w?.context || '')}" placeholder="mañana, después del baño"></div></div></details>
+      <button class="btn block" type="button" onclick="saveWeight(this, ${Number(w?.id) || 0})">${w ? 'Guardar cambios' : 'Guardar peso'}</button>`;
 }
-function openWeightForm() { dppSheet('Apuntar peso', weightFields()); $('#wKg').focus(); }
+function openWeightForm(w) { dppSheet(w ? 'Corregir peso' : 'Apuntar peso', weightFields(w)); $(w ? '#xKg' : '#wKg').focus(); }
+const editWeight = (id) => openWeightForm(state.weights.find((w) => Number(w.id) === Number(id)));
 function renderWeights() {
   const all = [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Apuntar peso</h3>
       ${weightFields()}</div>
     <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
-    <div class="section-title"><div><h3>Historial</h3><p>${all.length} registros</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><div><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? esc(w.context || 'por la mañana') : `${w.context ? esc(w.context) + ' · ' : ''}no cuenta para la gráfica`}</small></div><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+    <div class="section-title"><div><h3>Historial</h3><p>${all.length} ${all.length === 1 ? 'registro' : 'registros. Toca uno para corregirlo.'}</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><button class="open-meal" type="button" title="Corregir este peso" onclick="editWeight(${Number(w.id)})"><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? esc(w.context || 'por la mañana') : `${w.context ? esc(w.context) + ' · ' : ''}no cuenta para la gráfica`}</small></button><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
   drawWeightChart();
 }
 const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');

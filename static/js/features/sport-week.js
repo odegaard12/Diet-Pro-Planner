@@ -17,6 +17,7 @@
     const done = p.matched_workout ? doneCell(p.matched_workout) : `<span class="${p.status === 'missed' ? 'warn' : 'muted'}">${esc(STATUS[p.status] ?? '')}</span>`;
     return `<details class="t-row"><summary><span class="t-day">${label}</span><span><b>${esc(p.title)}</b><small>${p.time ? esc(p.time) + ' · ' : ''}${facts(p, p.target_kcal)}</small></span>${done}</summary>
       <div class="t-more"><p>Intensidad ${esc((EFFORT[p.intensity] || 'Moderada').toLowerCase())}${p.notes ? ' · ' + esc(p.notes) : ''}</p>
+        ${off || p.matched_workout || p.date > today() ? '' : `<button class="btn small" type="button" onclick="activityPlanDone(${id})">Ya lo hice</button>`}
         <button class="btn small secondary" type="button" onclick="activityPlanForm({id: ${id}})">Editar</button>
         ${off ? `<button class="btn small secondary" type="button" onclick="activityPlanSetStatus(${id}, 'planned', this)">Recuperar</button>` : p.matched_workout ? '' : `<button class="btn small secondary" type="button" onclick="activityPlanSetStatus(${id}, 'skipped', this)">Omitir</button>`}
         <button class="btn small danger" type="button" onclick="activityPlanDelete(${id})">Borrar</button></div></details>`;
@@ -97,6 +98,12 @@
     monday = mondayOf(date); renderWeekPage();
   });
   window.activityPlanSetStatus = (id, status, btn) => busy(btn, async () => { await api(`/api/activity-plan/${id}/status`, {method: 'POST', body: JSON.stringify({status})}); await loadWeek(); });
+  /* Opens the workout form with what was planned; once saved, the server pairs both. */
+  window.activityPlanDone = (id) => {
+    const p = data.plans.find((x) => Number(x.id) === id), names = state.exercises.map((e) => e.name), like = (t) => names.find((n) => t && normText(n).includes(normText(t)));
+    const known = like(p.title) || like(p.sport_type); // without a known exercise nothing can be estimated: the planned kcal are the best figure
+    openWorkoutForm({date: p.date, time: p.time, name: known || p.sport_type || p.title, minutes: p.minutes, distance_km: p.distance_km, kcal: known ? 0 : p.target_kcal});
+  };
   window.activityPlanDelete = (id) => remove(`/api/activity-plan/${id}`, 'Actividad borrada', loadWeek);
 
   window.DPP.registerPage({id: 'activity-plan', render: renderWeekPage});

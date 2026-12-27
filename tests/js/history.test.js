@@ -47,3 +47,9 @@ test('nothing found says so, and an empty search brings everything back', () => 
 });
 
 test('a new app says where to start instead of offering a search', () => assert.match(open([], []).view(), /Todavía no hay nada apuntado/));
+
+test('a workout typed by hand opens to be corrected; one from Strava does not', () => {
+  const h = open([], [{...RUNS[0], id: 7}, {...RUNS[0], id: 8, source: 'strava'}]);
+  assert.match(h.list(), /editWorkout\(7\)/);
+  assert.doesNotMatch(h.list(), /editWorkout\(8\)/);
+});

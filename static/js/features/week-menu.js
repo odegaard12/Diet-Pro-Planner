@@ -132,6 +132,7 @@
   window.shopAdd = (ev) => { ev.preventDefault(); const name = $('#shopNew').value.trim(); if (name) busy(null, async () => { const saving = change({extra: {[name]: true}}); $('#shopNew')?.focus(); await saving; }); };
   window.shopRemove = (btn) => busy(btn, () => change({extra: {[btn.dataset.name]: false}}));
   window.shopShare = () => {
+    if (!allRows().some((r) => !r.done)) { toast('Ya lo tienes todo: no queda nada que compartir'); return; }
     const text = 'Lista de la compra\n' + groups().map((g) => ({...g, rows: g.rows.filter((r) => !r.done)})).filter((g) => g.rows.length).map((g) => `\n${g.aisle}\n${g.rows.map((r) => `- ${r.name}${r.qty ? ` (${r.qty})` : ''}`).join('\n')}`).join('\n');
     if (navigator.share) { navigator.share({text}).catch(() => { /* closed without sharing */ }); return; }
     (navigator.clipboard?.writeText(text) || Promise.reject(new Error('sin portapapeles'))).then(() => toast('Lista copiada')).catch(() => toast('No se pudo copiar la lista'));

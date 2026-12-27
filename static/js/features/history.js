@@ -28,7 +28,7 @@
   function workoutRow(w) {
     const bits = [`${fmt(w.minutes)}\u00a0min`, Number(w.distance_km) > 0 ? `${fmt(w.distance_km)}\u00a0km` : '', `${fmt(w.kcal)}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
     const note = cleanWorkoutNote(w.notes);
-    return `<div class="hist-row sport"><time>${esc(w.time || '')}</time><div class="hist-main"><b>${esc(w.name || 'Entreno')}</b><span class="hist-kcal">${bits}</span>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>
+    return `<div class="hist-row sport"><time>${esc(w.time || '')}</time><div class="hist-main">${w.source === 'strava' ? `<b>${esc(w.name || 'Entreno')}</b>` : `<button class="open-meal" type="button" title="Corregir este entreno" onclick="editWorkout(${Number(w.id)})"><b>${esc(w.name || 'Entreno')}</b></button>`}<span class="hist-kcal">${bits}</span>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Borrar entreno" onclick="deleteWorkout(${Number(w.id)})">×</button></div></div>`;
   }
 
