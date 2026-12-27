@@ -44,6 +44,17 @@ class CoachTests(unittest.TestCase):
             for active in (True, False):
                 self.assertEqual("en seco" in smart.carb_portion(name, active), dry, name)
 
+    def test_a_yoghurt_is_never_the_plate(self) -> None:
+        import dpp_smart_coach as smart
+        rice = {"name": "Arroz", "category": "carb", "available": True}
+        yoghurt = {"name": "Yogur natural", "category": "dairy", "available": True}
+        meal = smart._build_pantry_next_meal({"available": True, "items": [yoghurt, rice]}, "", False)
+        self.assertIn("De postre, yogur natural", meal["primary"])
+        self.assertTrue(meal["primary"].startswith("Huevos, pescado"))
+        chicken = {"name": "Pechuga de pollo", "category": "protein", "available": True}
+        meal = smart._build_pantry_next_meal({"available": True, "items": [yoghurt, chicken, rice]}, "", False)
+        self.assertEqual(meal["primary"], "Pechuga de pollo 220-250 g, con verdura 250-300 g y arroz 40-50 g en seco.")
+
 
 if __name__ == "__main__":
     unittest.main()

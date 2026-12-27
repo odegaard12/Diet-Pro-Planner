@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.21.0
+
+**Changed**
+- Charts are easier to read: the target is a dashed line with its name written on it, there are more dates along the bottom, and "Calorías" and "Proteína" line up side by side.
+- The suggested meal reads as a sentence: "Pechuga de pollo 220-250 g, con verdura 250-300 g y arroz 40-50 g en seco."
+
+**Fixed**
+- With no meat, fish or eggs in the pantry, the suggested lunch or dinner was a yoghurt with rice and vegetables. The yoghurt is now the dessert, and the plate asks for real protein.
+
 ## v0.20.0
 
 **Added**
