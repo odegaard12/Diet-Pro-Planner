@@ -107,7 +107,7 @@
       tick();
     } catch (e) {
       window.dppStopScan();
-      toast(`Cámara no disponible: ${e.message || e}`);
+      toast(cameraProblem(e));
     }
   };
 

@@ -1,4 +1,4 @@
-/* Recetas y recetas (v0.7.0): search + filters + compact rows; tapping a row opens the usual card to change grams. */
+/* Recetas (v0.7.0): search + filters + compact rows; tapping a row opens the usual card to change grams. */
 (function () {
   'use strict';
 
@@ -49,6 +49,21 @@
   };
   window.dppTplPhotoDelete = (id, btn) => busy(btn, async () => { await api(`/api/templates/${Number(id)}/photo`, {method: 'DELETE'}); toast('Foto quitada'); await load(); });
 
+  /* Your own recipes can be changed; those of the catalogue cannot. */
+  const ownActions = (t) => `<div class="own-tpl"><button type="button" class="text-btn" onclick="dppTplGrams(${Number(t.id)}, this)">Guardar estos gramos en la receta</button><button type="button" class="text-btn" onclick="dppTplName(${Number(t.id)})">Cambiar nombre</button><button type="button" class="text-btn danger" onclick="dppTplDelete(${Number(t.id)})">Borrar receta</button></div>`;
+  const change = (id, body) => api(`/api/templates/${Number(id)}`, {method: 'PUT', body: JSON.stringify(body)});
+  window.dppTplGrams = (id, btn) => busy(btn, async () => { await change(id, {items: cardItems(id)}); toast('Receta actualizada'); await load(); });
+  window.dppTplName = (id) => {
+    const t = state.templates.find((x) => Number(x.id) === Number(id));
+    dppSheet('Cambiar nombre', `<div class="field"><label for="tplNewName">Nombre</label><input id="tplNewName" maxlength="80" value="${esc(t.name)}"></div><button class="btn block" type="button" onclick="dppTplRename(${Number(id)}, this)">Guardar</button>`);
+    $('#tplNewName').focus();
+  };
+  window.dppTplRename = (id, btn) => busy(btn, async () => {
+    const name = $('#tplNewName').value.trim(); if (!name) throw new Error('Escribe un nombre');
+    await change(id, {name}); dppCloseSheet(); toast('Nombre cambiado'); await load();
+  });
+  window.dppTplDelete = (id) => { open = null; return remove(`/api/templates/${Number(id)}`, 'Receta borrada; las comidas apuntadas no cambian'); };
+
   const meta = (t) => { try { const p = JSON.parse(t.payload || '{}'); return {recipe: !!p.recipe, category: p.recipe ? (p.category || 'comida') : 'mine'}; } catch (e) { return {recipe: false, category: 'mine'}; } };
 
   function totals(t) {
@@ -63,7 +78,7 @@
     return `<div class="food-row tpl-row has-thumb" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="dppToggleTpl(${Number(t.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();dppToggleTpl(${Number(t.id)})}">
         ${thumb(t)}<div><b>${esc(t.name)}</b><small>${esc(LABEL[m.category] || m.category)} · ${line ? esc(line) : `${s.n} ingrediente${s.n === 1 ? '' : 's'}`}${info.ok && m.recipe ? ' · Sana' : ''}</small></div>
         <span class="food-kcal">${Math.round(s.kcal)}<small>kcal</small></span><span class="food-prot">${Math.round(s.protein)}\u00a0g<small>prot</small></span></div>
-      ${isOpen ? `<div class="tpl-open">${photoBlock(t)}${window.dppRecipePanel(info)}${templateCard(t)}</div>` : ''}`;
+      ${isOpen ? `<div class="tpl-open">${photoBlock(t)}${window.dppRecipePanel(info)}${templateCard(t)}${m.recipe ? '' : ownActions(t)}</div>` : ''}`;
   }
 
   const val = (id) => document.querySelector(id)?.value || '';
@@ -83,11 +98,11 @@
   function renderList() {
     const box = document.querySelector('#tplList');
     if (!box) return;
-    const q = normText(val('#tplFilter')); const maxMin = Number(val('#tplTime')); const diff = val('#tplDiff'); const home = val('#tplHome');
+    const q = val('#tplFilter').trim(); const maxMin = Number(val('#tplTime')); const diff = val('#tplDiff'); const home = val('#tplHome');
     const sana = !!document.querySelector('#tplSana')?.checked;
     const list = state.templates.filter((t) => {
       if (cat !== 'all' && meta(t).category !== cat) return false;
-      return !q || normText(t.name).includes(q) || normText(t.notes).includes(q);
+      return !q || recipeMatches(q, t);
     }).map((t) => ({t, i: window.dppRecipeInfo(t, meta(t).category)})).filter(({i}) => {
       if (maxMin && !(i.mins && i.mins <= maxMin)) return false;
       if (diff && i.diff !== diff) return false;
@@ -96,15 +111,17 @@
       return !sana || i.ok;
     }).sort(SORTS[val('#tplSort')] || SORTS.rec);
     const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = list.length === state.templates.length ? `${list.length} recetas` : `${list.length} de ${state.templates.length}`;
-    box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty">Nada con ese filtro. Prueba a quitar alguno, o guarda tus comidas habituales desde Apuntar con «Guardar como receta».</div>') + moreButton('tpls', list.length);
+    box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty"><p>Ninguna receta cumple todo eso.</p><button type="button" class="btn secondary" onclick="dppTplReset()">Quitar la búsqueda y los filtros</button><p>Tus comidas habituales se guardan desde Apuntar con «Guardar como receta».</p></div>') + moreButton('tpls', list.length);
   }
 
   window.dppToggleTpl = (id) => { open = open === Number(id) ? null : Number(id); renderList(); };
   window.dppTplCat = (c) => { cat = c; open = null; renderTemplates(); };
   window.dppTplFilter = () => { keep(); open = null; renderList(); };
 
+  window.dppTplReset = () => { FILTERS.forEach((id) => { delete kept[id]; }); cat = 'all'; open = null; renderTemplates(); $('#tplFilter').focus(); };
+
   window.renderTemplates = function () {
-    $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Buscar receta: pollo, avena, tortilla…" aria-label="Buscar receta" oninput="dppTplFilter()"></div>
+    $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Plato o ingredientes: arroz pollo…" aria-label="Buscar receta" oninput="dppTplFilter()"></div>
       <div class="chips food-kinds" role="group" aria-label="Tipo">${CATS.map(([k, l]) => `<button type="button" class="chip${cat === k ? ' active' : ''}" aria-pressed="${cat === k}" onclick="dppTplCat('${k}')">${l}</button>`).join('')}</div>
       <details class="tpl-more"${wide.matches || filtersOn() ? ' open' : ''}><summary><span id="tplCount"></span><i>Filtrar y ordenar</i></summary>
       <div class="tpl-filters" role="group" aria-label="Filtros">
