@@ -91,7 +91,7 @@ input, select, textarea { font-size: 16px; }
 .pg-mini b { font-size: 22px; order: 2; }
 .goals-computed > article { flex-wrap: wrap; }
 .empty, .totals, .dpp-coach-avoid { border-radius: 0; }
-.empty { border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: transparent; }
+.empty { border: 0; border-bottom: 1px solid var(--border); background: transparent; }
 .pg-range { display: flex; gap: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; overflow-x: auto; }
 .pg-range button { flex: 0 0 auto; white-space: nowrap; min-height: 48px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-size: 16px; }
 .pg-range button.is-active, .pg-range button[aria-pressed="true"] { background: transparent; color: var(--primary); border-bottom-color: var(--primary); }

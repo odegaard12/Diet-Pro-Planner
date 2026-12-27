@@ -28,11 +28,12 @@
 .tpl-photo-actions .btn { min-height: 44px; }
 @media (max-width: 480px) {
   .food-row.has-thumb { grid-template-columns: 44px 1fr auto; }
-  /* kcal over protein: the name gets the width */
-  .tpl-row.has-thumb { grid-template-columns: 56px 1fr auto; }
-  .tpl-row.has-thumb > :first-child, .tpl-row.has-thumb > div:nth-child(2) { grid-row: 1 / 3; }
-  .tpl-row .food-kcal { align-self: end; }
-  .tpl-row .food-prot { grid-column: 3; align-self: start; }
+  /* kcal and protein under the name, which gets the whole width */
+  .tpl-row.has-thumb { grid-template-columns: 56px auto 1fr; }
+  .tpl-row.has-thumb > :first-child { grid-row: 1 / 3; }
+  .tpl-row.has-thumb > div:nth-child(2) { grid-column: 2 / 4; }
+  .tpl-row.has-thumb > .food-kcal, .tpl-row.has-thumb > .food-prot { min-width: 84px; text-align: left; font-size: 17px; }
+  .tpl-row.has-thumb > .food-kcal small, .tpl-row.has-thumb > .food-prot small { display: inline; margin-left: 4px; }
 }
 
 /* Qué comer ahora (Hoy) */
