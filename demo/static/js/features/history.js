@@ -22,7 +22,7 @@
     const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)}\u00a0g`).join('\u00a0· ');
     return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name || 'Comida')}</b></button><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))}\u00a0kcal · ${fmt(m.totals?.protein || 0)}\u00a0g prot</span>
       ${items ? `<p class="hist-items">${items}</p>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
-      <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">↻</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
+      <div class="hist-actions"><button class="text-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">Repetir</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
   }
 
   function workoutRow(w) {
@@ -56,12 +56,12 @@
     const more = dates.length > shown
       ? `<button class="btn secondary more-btn" type="button" onclick="window.dppHistoryMore()">Ver días anteriores (${dates.length - shown})</button>` : '';
     const count = [meals.length || !query.trim() ? (meals.length >= 300 ? 'últimas ' : '') + plural(meals.length, 'comida') : '', workouts.length || !query.trim() ? plural(workouts.length, 'entreno') : ''].filter(Boolean).join(' y ');
-    $('#histLead').textContent = !dates.length ? 'Nada con ese nombre.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count} · ↻ repite una comida hoy`;
+    $('#histLead').textContent = !dates.length ? 'Nada con ese nombre.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count}. Toca una comida para corregirla.`;
     $('#histList').innerHTML = dates.slice(0, shown).map((d) => dayCard(d, days.get(d).meals, days.get(d).workouts)).join('') + more;
   }
 
   window.renderHistory = function () {
-    if (!state.meals.length && !state.workouts.length) { $('#view').innerHTML = '<div class="empty">Todavía no hay nada registrado. Empieza por Comidas › Registrar.</div>'; return; }
+    if (!state.meals.length && !state.workouts.length) { $('#view').innerHTML = '<div class="empty">Todavía no hay nada apuntado. Empieza por Comidas › Apuntar.</div>'; return; }
     $('#view').innerHTML = `<div class="food-search"><input id="histSearch" type="search" placeholder="¿Cuándo comí…? Plato, alimento o entreno" aria-label="Buscar en el historial" value="${esc(query)}" oninput="dppHistorySearch(this.value)"></div>
       <p class="muted hist-lead" id="histLead" role="status"></p><div id="histList"></div>`;
     drawList();

@@ -82,7 +82,7 @@
 .pg-range button { padding: 7px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-weight: 650; cursor: pointer; }
 .pg-range button.is-active { background: var(--primary); color: var(--primary-ink); }
 .pg-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.pg-tile { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.pg-tile { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .pg-tile span { font-size: 12px; font-weight: 650; color: var(--text-2); }
 .pg-tile b { font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pg-tile small { color: var(--text-2); }
@@ -183,3 +183,12 @@
   .dpp-coach-decision { font-size: 17px; }
 }
 
+/* Ajustes: each part closed, with what it holds now. */
+.goals-fold { border-bottom: 1px solid var(--border); }
+#view .goals-fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none; }
+.goals-fold > summary::-webkit-details-marker { display: none; }
+.goals-fold > summary > b { font-size: 17px; }
+.goals-fold > summary > small { grid-column: 1; color: var(--text-2); font-size: 15px; }
+.goals-fold > summary::after { content: "›"; grid-column: 2; grid-row: 1 / 3; color: var(--text-2); font-size: 22px; transition: transform .15s; }
+.goals-fold[open] > summary::after { transform: rotate(90deg); }
+.goals-fold[open] { padding-bottom: 16px; }

@@ -1,4 +1,4 @@
-/* Registrar: add a product by barcode (v0.5.1). Type or paste the digits in the search box; the camera is optional. */
+/* Apuntar: add a product by barcode (v0.5.1). Type or paste the digits in the search box; the camera is optional. */
 (function () {
   'use strict';
 

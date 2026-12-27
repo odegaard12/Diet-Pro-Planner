@@ -1,14 +1,14 @@
-/* Plantillas y recetas (v0.7.0): search + filters + compact rows; tapping a row opens the usual card to change grams. */
+/* Recetas y recetas (v0.7.0): search + filters + compact rows; tapping a row opens the usual card to change grams. */
 (function () {
   'use strict';
 
-  const CATS = [['all', 'Todas'], ['mine', 'Mis plantillas'], ['desayuno', 'Desayuno'], ['comida', 'Comida'], ['cena', 'Cena'], ['merienda', 'Merienda'], ['postre', 'Postre'], ['deporte', 'Deporte']];
+  const CATS = [['all', 'Todas'], ['mine', 'Mis recetas'], ['desayuno', 'Desayuno'], ['comida', 'Comida'], ['cena', 'Cena'], ['merienda', 'Merienda'], ['postre', 'Postre'], ['deporte', 'Deporte']];
   const LABEL = Object.fromEntries(CATS);
   let cat = 'all';
   let open = null;
   const maxBytes = 8 * 1024 * 1024;
 
-  /* Sin foto propia, la plantilla enseña la de su ingrediente principal (el de más proteína). Los alimentos
+  /* Sin foto propia, la receta enseña la de su ingrediente principal (el de más proteína). Los alimentos
      genéricos no tienen foto: se usa la de un producto que sea lo mismo («Lentejas cocidas» → «Lentejas cocidas · Carrefour»). */
   const SKIP = new Set('de del la el los las con sin en al a y o por para crudo cruda natural fresco fresca entero entera lata escurrido escurrida escurridas ya aprox'.split(' '));
   const OTHER = /empanad|kebab|churrer|desecad|crispy|rebozad|frit[oa]|croqueta|pizza|relleno|salsa|sabor|galleta|helad|crema|bebida|barrita|chocolat|vegetal|crujiente|en tomate|escabeche|lonchas|ahumad|molde/; // otro producto, aunque empiece igual
@@ -95,8 +95,8 @@
       if (home === 'near' && (i.missing.length > 2 || !i.total)) return false;
       return !sana || i.ok;
     }).sort(SORTS[val('#tplSort')] || SORTS.rec);
-    const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = list.length === state.templates.length ? `${list.length} recetas y plantillas` : `${list.length} de ${state.templates.length}`;
-    box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty">Nada con ese filtro. Prueba a quitar alguno, o guarda tus comidas habituales desde Registrar con «Guardar como plantilla».</div>') + moreButton('tpls', list.length);
+    const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = list.length === state.templates.length ? `${list.length} recetas` : `${list.length} de ${state.templates.length}`;
+    box.innerHTML = (list.slice(0, listLimit('tpls')).map(({t, i}) => row(t, i)).join('') || '<div class="empty">Nada con ese filtro. Prueba a quitar alguno, o guarda tus comidas habituales desde Apuntar con «Guardar como receta».</div>') + moreButton('tpls', list.length);
   }
 
   window.dppToggleTpl = (id) => { open = open === Number(id) ? null : Number(id); renderList(); };
@@ -104,7 +104,7 @@
   window.dppTplFilter = () => { keep(); open = null; renderList(); };
 
   window.renderTemplates = function () {
-    $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Buscar receta: pollo, avena, tortilla…" aria-label="Buscar plantilla o receta" oninput="dppTplFilter()"></div>
+    $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Buscar receta: pollo, avena, tortilla…" aria-label="Buscar receta" oninput="dppTplFilter()"></div>
       <div class="chips food-kinds" role="group" aria-label="Tipo">${CATS.map(([k, l]) => `<button type="button" class="chip${cat === k ? ' active' : ''}" aria-pressed="${cat === k}" onclick="dppTplCat('${k}')">${l}</button>`).join('')}</div>
       <details class="tpl-more"${wide.matches || filtersOn() ? ' open' : ''}><summary><span id="tplCount"></span><i>Filtrar y ordenar</i></summary>
       <div class="tpl-filters" role="group" aria-label="Filtros">

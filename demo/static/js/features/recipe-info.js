@@ -78,7 +78,7 @@
     const bits = [];
     if (i.mins) bits.push(`${i.mins}\u00a0min`);
     if (i.diff) bits.push(i.diff);
-    if (i.total) bits.push(i.missing.length ? `faltan ${i.missing.length} de ${i.total}` : 'todo en casa');
+    if (i.total) bits.push(i.missing.length ? `te ${i.missing.length === 1 ? 'falta' : 'faltan'} ${i.missing.length}` : 'lo tienes todo');
     return bits.join('\u00a0· ');
   };
 
