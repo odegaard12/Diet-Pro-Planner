@@ -3,7 +3,7 @@
   'use strict';
 
   const DAYS_PER_PAGE = 7;
-  let shown = DAYS_PER_PAGE, query = '';
+  let shown = DAYS_PER_PAGE, query = '', kind = '', month = '';
 
   /** "Hoy", "Ayer" or "lun 19 oct" (with the year when it is not the current one). */
   window.friendlyDate = function (iso) {
@@ -32,7 +32,7 @@
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Borrar entreno" onclick="deleteWorkout(${Number(w.id)})">×</button></div></div>`;
   }
 
-  const has = (...texts) => normText(texts.join(' ')).includes(normText(query.trim()));
+  const has = (...texts) => matches(query, ...texts);
   const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
   function dayCard(date, meals, workouts) {
@@ -42,12 +42,13 @@
     const rows = [...meals.map((m) => [m.time || '', mealRow(m)]), ...workouts.map((w) => [w.time || '', workoutRow(w)])]
       .sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]).join('');
     return `<section class="card hist-day"><header><h3>${esc(window.friendlyDate(date))}</h3>
-      <span class="hist-total"${query.trim() ? ' hidden' : ''}><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
+      <span class="hist-total"${query.trim() || kind ? ' hidden' : ''}><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
   }
 
   function drawList() {
-    const meals = state.meals.filter((m) => has(m.name, m.notes, ...(m.items || []).map((i) => i.food_name)));
-    const workouts = state.workouts.filter((w) => has(w.name, cleanWorkoutNote(w.notes)));
+    const inMonth = (x) => !month || String(x.date).startsWith(month);
+    const meals = state.meals.filter((m) => kind !== 'sport' && inMonth(m) && has(m.name, m.notes, ...(m.items || []).map((i) => i.food_name)));
+    const workouts = state.workouts.filter((w) => kind !== 'food' && inMonth(w) && has(w.name, cleanWorkoutNote(w.notes)));
     const days = new Map();
     const slot = (d) => { if (!days.has(d)) days.set(d, {meals: [], workouts: []}); return days.get(d); };
     meals.forEach((m) => slot(m.date).meals.push(m));
@@ -55,17 +56,25 @@
     const dates = [...days.keys()].sort().reverse();
     const more = dates.length > shown
       ? `<button class="btn secondary more-btn" type="button" onclick="window.dppHistoryMore()">Ver días anteriores (${dates.length - shown})</button>` : '';
-    const count = [meals.length || !query.trim() ? (meals.length >= 300 ? 'últimas ' : '') + plural(meals.length, 'comida') : '', workouts.length || !query.trim() ? plural(workouts.length, 'entreno') : ''].filter(Boolean).join(' y ');
-    $('#histLead').textContent = !dates.length ? 'Nada con ese nombre.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count}. Toca una comida para corregirla.`;
+    const all = !query.trim() && !kind && !month;
+    const count = [meals.length || all ? (meals.length >= 300 ? 'últimas ' : '') + plural(meals.length, 'comida') : '', workouts.length || all ? plural(workouts.length, 'entreno') : ''].filter(Boolean).join(' y ');
+    $('#histLead').textContent = !dates.length ? 'No hay nada con esa búsqueda.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count}. Toca una comida para corregirla.`;
     $('#histList').innerHTML = dates.slice(0, shown).map((d) => dayCard(d, days.get(d).meals, days.get(d).workouts)).join('') + more;
   }
+
+  const option = (value, text, chosen) => `<option value="${esc(value)}"${value === chosen ? ' selected' : ''}>${esc(text)}</option>`;
+  const months = () => [...new Set([...state.meals, ...state.workouts].map((x) => String(x.date).slice(0, 7)))].sort().reverse();
+  const monthName = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString('es-ES', {month: 'long', year: 'numeric'}).replace(' de ', ' ');
 
   window.renderHistory = function () {
     if (!state.meals.length && !state.workouts.length) { $('#view').innerHTML = '<div class="empty">Todavía no hay nada apuntado. Empieza por Comidas › Apuntar.</div>'; return; }
     $('#view').innerHTML = `<div class="food-search"><input id="histSearch" type="search" placeholder="¿Cuándo comí…? Plato, alimento o entreno" aria-label="Buscar en el historial" value="${esc(query)}" oninput="dppHistorySearch(this.value)"></div>
+      <div class="list-bar"><label>Ver<select onchange="dppHistoryFilter('kind', this.value)">${option('', 'Todo', kind)}${option('food', 'Comidas', kind)}${option('sport', 'Entrenos', kind)}</select></label>
+        <label>Mes<select onchange="dppHistoryFilter('month', this.value)">${option('', 'Todos', month)}${months().map((m) => option(m, monthName(m), month)).join('')}</select></label></div>
       <p class="muted hist-lead" id="histLead" role="status"></p><div id="histList"></div>`;
     drawList();
   };
   window.dppHistorySearch = (text) => { query = text; shown = DAYS_PER_PAGE; drawList(); };
+  window.dppHistoryFilter = (what, value) => { if (what === 'kind') kind = value; else month = value; shown = DAYS_PER_PAGE; drawList(); };
   window.dppHistoryMore = () => { shown += DAYS_PER_PAGE; drawList(); };
 })();

@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, '../../static/js/features/histo
 
 function open(meals, workouts) {
   const els = {};
-  const c = {state: {meals, workouts}, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
+  const c = {state: {meals, workouts}, matches: (q, ...t) => { const n = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n(q).split(/\s+/).every((w) => n(t.join(' ')).includes(w)); }, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
     cleanWorkoutNote: (n) => n || '', normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
   c.window = c;
   vm.runInContext(src, vm.createContext(c));
@@ -40,7 +40,7 @@ test('by food, by note and without accents; the totals of the day would be wrong
 test('nothing found says so, and an empty search brings everything back', () => {
   const h = open(MEALS, RUNS);
   h.c.dppHistorySearch('pizza');
-  assert.equal(h.lead(), 'Nada con ese nombre.');
+  assert.equal(h.lead(), 'No hay nada con esa búsqueda.');
   assert.equal(h.list(), '');
   h.c.dppHistorySearch('  ');
   assert.match(h.lead(), /^3 comidas/);
@@ -52,4 +52,14 @@ test('a workout typed by hand opens to be corrected; one from Strava does not', 
   const h = open([], [{...RUNS[0], id: 7}, {...RUNS[0], id: 8, source: 'strava'}]);
   assert.match(h.list(), /editWorkout\(7\)/);
   assert.doesNotMatch(h.list(), /editWorkout\(8\)/);
+});
+
+test('only one kind, only one month', () => {
+  const h = open(MEALS, RUNS);
+  assert.match(h.view(), /value="2027-02"/);
+  h.c.dppHistoryFilter('kind', 'food'); h.c.dppHistoryFilter('month', '2027-03');
+  assert.match(h.lead(), /^2 comidas\. /);
+  h.c.dppHistoryFilter('kind', 'sport');
+  assert.match(h.lead(), /^1 entreno\. /);
+  assert.match(h.list(), /hist-total" hidden/); // the day also had meals: its total would be wrong
 });

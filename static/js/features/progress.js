@@ -113,7 +113,7 @@
   function view(d) {
     const s = d.summary;
     const empty = !d.series.some((x) => x.meals || x.weight !== null);
-    const ranges = [30, 60, 90, 180].map((n) => `<button class="${n === range ? 'is-active' : ''}" onclick="dppProgressRange(${n})">${n} días</button>`).join('');
+    const ranges = [30, 60, 90, 180].map((n) => `<button type="button" class="${n === range ? 'is-active' : ''}" aria-pressed="${n === range}" onclick="dppProgressRange(${n})">${n} días</button>`).join('');
     const hasWeights = d.series.some((x) => x.weight !== null);
     const hasDays = s.complete_days > 0;
     const week = empty ? '' : window.dppWeekLine(d.weekly, window.DPPWeek.mondayOf(today()));
@@ -138,12 +138,15 @@
 
   async function renderProgress() {
     $('#view').innerHTML = '<section class="card"><h3>Calculando progreso…</h3><p class="muted">Tu peso, lo que comes y lo que gastas.</p></section>';
+    const asked = range, gone = () => page !== 'progress' || asked !== range; // another page or another range came first
     try {
-      data = await api(`/api/analytics/overview?days=${range}`);
-      if (page !== 'progress') return;
+      const got = await api(`/api/analytics/overview?days=${asked}`);
+      if (gone()) return;
+      data = got;
       $('#view').innerHTML = view(data);
       drawCharts(data);
     } catch (e) {
+      if (gone()) return;
       $('#view').innerHTML = `<section class="card note-box"><h3>No pude calcular el progreso</h3><p>${esc(e.message)}</p><button class="btn" onclick="render()">Reintentar</button></section>`;
     }
   }

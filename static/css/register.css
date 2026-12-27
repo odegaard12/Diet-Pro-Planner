@@ -90,3 +90,10 @@ body:has(.meal-save .btn) .toast { bottom: calc(196px + env(safe-area-inset-bott
 .pg-tile { padding-left: 0; padding-right: 0; }
 .pg-tile span { font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0; }
 #pantryCommon + .page-hint { margin-top: 18px; }
+.own-tpl { display: flex; flex-wrap: wrap; gap: 0 20px; } .own-tpl .text-btn.danger { margin: 0; }
+
+/* Filters and order above a list: plain text, one line. */
+.list-bar { display: flex; align-items: center; justify-content: space-between; gap: 0 20px; margin-bottom: 6px; }
+.list-bar > span { white-space: nowrap; font-size: 14px; }
+.list-bar label { display: flex; min-width: 0; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+.list-bar select { width: auto; min-width: 0; max-width: 220px; text-overflow: ellipsis; min-height: 44px; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; background-color: transparent; }

@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import _env  # noqa: F401  (isolated data dir + auth token; must come first)
 from flask import Flask
@@ -87,6 +88,29 @@ class ProtectedApplicationSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 403)
         payload = response.get_json()
         self.assertIn("red local", payload.get("error", ""))
+
+    def test_the_visitor_cannot_choose_its_address_behind_a_proxy(self) -> None:
+        with patch.dict(os.environ, {"DPP_TRUSTED_PROXIES": "198.51.100.2"}):
+            for sent, real in (("127.0.0.1, 203.0.113.9", "203.0.113.9"), ("127.0.0.1, 203.0.113.9, 198.51.100.2", "203.0.113.9"),
+                               ("127.0.0.1", "127.0.0.1"), ("", "198.51.100.2")):
+                with self.subTest(sent=sent), self.app.test_request_context(
+                        "/", headers={"X-Forwarded-For": sent}, environ_overrides={"REMOTE_ADDR": "198.51.100.2"}):
+                    self.assertEqual(dpp_security._request_address(), real)
+
+    def test_a_burst_of_passwords_is_counted_before_checking_them(self) -> None:
+        checked = []
+        address = {"REMOTE_ADDR": "198.51.100.77"}
+
+        def slow_check(_body):  # while one is being checked, another one arrives
+            checked.append(1)
+            if len(checked) < 30:
+                self.app.test_client().post("/api/auth/login", json={"token": "x"}, environ_overrides=address)
+            return False, "token"
+
+        with patch.object(dpp_security, "_check_credentials", slow_check):
+            self.app.test_client().post("/api/auth/login", json={"token": "x"}, environ_overrides=address)
+        dpp_security._LOGIN_FAILURES.pop(address["REMOTE_ADDR"], None)
+        self.assertEqual(len(checked), dpp_security.LOGIN_MAX_FAILURES)
 
     def test_local_only_write_allows_real_local_requests(self) -> None:
         response = self.client.post(

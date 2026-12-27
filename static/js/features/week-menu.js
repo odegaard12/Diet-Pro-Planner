@@ -97,12 +97,12 @@
   /* ---------- choose from the recipes ---------- */
   window.menuPick = function (date, slot) {
     picking = {date, slot};
-    dppSheet(`${slotOf(slot).label} del ${longDay(date)}`, '<input id="mpQ" type="search" placeholder="Buscar entre todas las recetas" aria-label="Buscar plato" oninput="menuPickList()"><div id="mpList" class="menu-pick"></div>');
+    dppSheet(`${slotOf(slot).label} del ${longDay(date)}`, '<input id="mpQ" type="search" placeholder="Plato o ingredientes" aria-label="Buscar plato" oninput="menuPickList()"><div id="mpList" class="menu-pick"></div>');
     menuPickList();
   };
   window.menuPickList = function () {
-    const q = normText($('#mpQ').value).trim(), cat = slotOf(picking.slot).cat;
-    const list = state.templates.filter((t) => (q ? normText(t.name).includes(q) : catOf(t) === cat)).map((t) => ({t, i: window.dppRecipeInfo(t, catOf(t))}))
+    const q = $('#mpQ').value.trim(), cat = slotOf(picking.slot).cat;
+    const list = state.templates.filter((t) => (q ? recipeMatches(q, t) : catOf(t) === cat)).map((t) => ({t, i: window.dppRecipeInfo(t, catOf(t))}))
       .sort((a, b) => b.i.ok - a.i.ok || a.i.missing.length - b.i.missing.length || a.t.name.localeCompare(b.t.name, 'es'));
     $('#mpList').innerHTML = list.slice(0, 60).map(({t, i}) => `<button type="button" class="menu-dish" onclick="menuSet(${Number(t.id)}, this)"><span><b>${esc(t.name)}</b><small>${esc(window.dppRecipeLine(i))}</small></span><span class="n">${fmt(Math.round(i.kcal))}<small>kcal</small></span></button>`).join('') || '<p class="muted">Ningún plato con ese nombre.</p>';
   };

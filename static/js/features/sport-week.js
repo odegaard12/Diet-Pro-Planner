@@ -49,6 +49,7 @@
       if (from !== monday) return; // a faster tap already asked for another week
       data = r; draw();
     } catch (e) {
+      if (from !== monday) return;
       const box = document.querySelector('#weekTable');
       if (box) box.innerHTML = `<div class="empty">No se pudo cargar la semana: ${esc(e.message)}</div>`;
     }

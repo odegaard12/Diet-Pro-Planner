@@ -222,28 +222,25 @@ def safe_next_path(value) -> str:
     return text[:500]
 
 
-def _login_blocked(address: str) -> int:
-    """Seconds until the address may retry, or 0."""
+def _take_login_attempt(address: str) -> int:
+    """Seconds until the address may retry, or 0 when this attempt may go on.
+
+    The attempt counts as failed BEFORE the password is checked (a right one clears it): counting it
+    afterwards let a burst of simultaneous requests through before the first failure was written down.
+    """
     now = time.monotonic()
     with _LOGIN_LOCK:
-        failures = _LOGIN_FAILURES.get(address)
-        if not failures:
-            return 0
+        failures = _LOGIN_FAILURES.get(address) or ()
         while failures and now - failures[0] > LOGIN_WINDOW_SECONDS:
             failures.popleft()
         if len(failures) >= LOGIN_MAX_FAILURES:
             return int(LOGIN_WINDOW_SECONDS - (now - failures[0])) + 1
-    return 0
-
-
-def _record_login_failure(address: str) -> None:
-    now = time.monotonic()
-    with _LOGIN_LOCK:
         if len(_LOGIN_FAILURES) > 5000:
             # Bound memory: forget addresses whose last failure left the window.
             for key in [k for k, q in _LOGIN_FAILURES.items() if not q or now - q[-1] > LOGIN_WINDOW_SECONDS]:
                 _LOGIN_FAILURES.pop(key, None)
         _LOGIN_FAILURES[address].append(now)
+    return 0
 
 
 def _clear_login_failures(address: str) -> None:
@@ -277,9 +274,12 @@ def _matches_trusted_proxy(remote_addr: str) -> bool:
 def _request_address() -> str:
     remote_addr = str(request.remote_addr or "").strip()
     if _matches_trusted_proxy(remote_addr):
-        forwarded = str(request.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
-        if forwarded:
-            return forwarded
+        # Each proxy adds the address it saw at the END. Whatever comes before our own proxies was written by the
+        # visitor, who could pass for a computer at home or change address on every password attempt.
+        hops = [hop.strip() for hop in ",".join(request.headers.getlist("X-Forwarded-For")).split(",") if hop.strip()]
+        for hop in reversed(hops):
+            if not _matches_trusted_proxy(hop):
+                return hop
     return remote_addr
 
 
@@ -654,10 +654,9 @@ def protect_request():
     if candidate and not header_ok:
         # Wrong bearer tokens count towards the same brute-force limit as the login form.
         address = _request_address() or "unknown"
-        retry_after = _login_blocked(address)
+        retry_after = _take_login_attempt(address)
         if retry_after:
             return _too_many_attempts(retry_after)
-        _record_login_failure(address)
     session_ok = not header_ok and _session_is_valid()
     if not (header_ok or session_ok):
         return _reject_for_missing_auth(kind)
@@ -746,7 +745,7 @@ def register_security(app) -> None:
         if request.headers.get("Origin") and not _same_origin_request():
             return jsonify({"ok": False, "error": "Origen no permitido"}), 403
         address = _request_address() or "unknown"
-        retry_after = _login_blocked(address)
+        retry_after = _take_login_attempt(address)
         if retry_after:
             return _too_many_attempts(retry_after)
         body = request.get_json(silent=True)
@@ -758,7 +757,6 @@ def register_security(app) -> None:
         revoke_session(previous)
         session.clear()
         if not ok:
-            _record_login_failure(address)
             message = "Usuario o contraseña incorrectos" if login_mode() == "password" else "Token no válido"
             return jsonify({"ok": False, "error": message}), 401
         _clear_login_failures(address)

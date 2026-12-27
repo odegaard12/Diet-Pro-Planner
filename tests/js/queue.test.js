@@ -261,3 +261,18 @@ test('a tunnel error or a request that never answers waits in the queue', async 
     assert.equal(env.queue().length, 1);
   }
 });
+
+test('without connection the message is in Spanish, also when only the tunnel answers', async () => {
+  const env = makeEnv();
+  env.responder = offline;
+  await assert.rejects(env.run("api('/api/x', {method: 'PUT'})"), /Sin conexión con la Raspberry/);
+  env.responder = () => err(502);
+  await assert.rejects(env.run("api('/api/x', {method: 'PUT'})"), /Sin conexión con la Raspberry/);
+});
+
+test('a search needs every word, in any order and without accents', () => {
+  const env = makeEnv();
+  assert.equal(env.run("matches('hacendado yogúr', 'Yogur natural', 'Hacendado')"), true);
+  assert.equal(env.run("matches('yogur lidl', 'Yogur natural', 'Hacendado')"), false);
+  assert.equal(env.run("matches('  ', 'Yogur')"), true);
+});

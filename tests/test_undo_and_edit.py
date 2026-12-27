@@ -65,6 +65,31 @@ class UndoAndEditTests(unittest.TestCase):
         self.assertNotIn("987", strava.read_ignored_ids())
         self.assertEqual(self.logged("workouts")[0]["external_id"], "987")
 
+    def test_own_recipes_change_and_come_back_and_the_catalogue_is_safe(self) -> None:
+        def mine():
+            return next((t for t in self.call("get", "/api/state")["templates"] if t["name"].startswith("Prueba receta")), None)
+        with dpp_db.connect() as db:
+            db.execute("DELETE FROM templates WHERE name LIKE 'Prueba receta%'")
+            db.execute("INSERT INTO templates(name,notes,kind,payload) VALUES('Catalogo de prueba','','meal','{\"recipe\": true, \"items\": []}') ON CONFLICT(name) DO NOTHING")
+            fixed = db.execute("SELECT id FROM templates WHERE name='Catalogo de prueba'").fetchone()[0]
+        items = [{"food": "Prueba uno", "grams": 100}]
+        self.call("post", "/api/templates", {"name": "Prueba receta", "kind": "meal", "payload": {"items": items}})
+        path = f"/api/templates/{mine()['id']}"
+        self.call("put", path, {"name": "Prueba receta dos", "items": [{"food_name": "Prueba uno", "grams": 70}]})
+        self.assertEqual(mine()["name"], "Prueba receta dos")
+        self.assertIn("70", mine()["payload"])
+        self.call("put", path, {"name": "Catalogo de prueba"}, 409)
+        self.call("post", "/api/templates", {"name": "Catalogo de prueba", "payload": {"items": items}}, 409)
+        self.call("delete", f"/api/templates/{fixed}", None, 409)
+        dpp_photos.write_photo("templates", mine()["id"], b"jpeg")
+        token = self.call("delete", path)["undo"]
+        self.assertIsNone(mine())
+        self.call("post", "/api/undo", {"token": token})
+        self.assertEqual(dpp_photos.read_photo("templates", mine()["id"]), b"jpeg")
+        self.call("delete", f"/api/templates/{mine()['id']}")
+        with dpp_db.connect() as db:
+            db.execute("DELETE FROM templates WHERE id=?", (fixed,))
+
     def test_a_workout_is_corrected(self) -> None:
         def one():
             return self.logged("workouts")[0]

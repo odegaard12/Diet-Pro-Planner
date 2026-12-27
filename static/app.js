@@ -41,9 +41,11 @@ function newClientId() {
 }
 /* fetch() for our API. Redirects are never followed: only an access proxy in front of the app answers with one, when its own
    session has expired, so it counts as "sign in again" instead of looking like a lost connection. */
+const NO_NET = 'Sin conexión con la Raspberry: prueba en un momento';
 async function send(path, opts = {}, secs = 0) {
   const limit = secs && typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? {signal: AbortSignal.timeout(secs * 1000)} : {};
-  const r = await fetch(path, {credentials: 'same-origin', redirect: 'manual', ...limit, ...opts});
+  // The browser says it in English ("Failed to fetch"); still a TypeError, which is how apiQueued() knows it can wait offline.
+  const r = await fetch(path, {credentials: 'same-origin', redirect: 'manual', ...limit, ...opts}).catch(() => { throw new TypeError(NO_NET); });
   return r.type === 'opaqueredirect' ? new Response('{"error":"Sesión caducada"}', {status: 401, headers: {'Content-Type': 'application/json'}}) : r;
 }
 const GATEWAY = (s) => s === 502 || s === 504 || (s >= 520 && s <= 530); // the tunnel answers but the Raspberry does not
@@ -92,7 +94,7 @@ async function apiQueued(path, payload) {
   const body = JSON.stringify({...payload, client_id: newClientId()});
   try {
     const r = await send(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body}, 15);
-    if ((r.status === 503 && !navigator.onLine) || GATEWAY(r.status)) throw new TypeError('offline');
+    if ((r.status === 503 && !navigator.onLine) || GATEWAY(r.status)) throw new TypeError(NO_NET);
     if (r.status === 401) enqueue(path, body); // handle() reloads to sign in; it is sent right after
     return await handle(r);
   } catch (e) {
@@ -108,6 +110,7 @@ async function handle(r) {
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k.startsWith('dpp-')).map((k) => caches.delete(k))); } } catch (e) { /* no Cache Storage */ }
     location.reload(); throw new Error('Sesión caducada');
   }
+  if (GATEWAY(r.status)) throw new Error(NO_NET);
   if (!r.ok) { let e = `Error ${r.status}`; try { e = (await r.json()).error || e; } catch (x) { /* not JSON */ } throw new Error(e); }
   return r.json();
 }
@@ -185,6 +188,11 @@ async function repeatMeal(id, btn) {
 }
 
 function normText(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+/* The browser explains a camera problem in English and in its own terms. */
+const cameraProblem = (e) => ({NotAllowedError: 'Da permiso a la cámara en el navegador y vuelve a probar', NotFoundError: 'Este aparato no tiene cámara', NotReadableError: 'Otra aplicación está usando la cámara'}[e?.name] || 'No se pudo abrir la cámara');
+/* A search finds every word, in any order and without accents: "yogur hacendado", "arroz pollo". */
+function matches(q, ...texts) { const t = normText(texts.join(' ')); return normText(q).split(/\s+/).every((w) => t.includes(w)); }
+const recipeMatches = (q, t) => matches(q, t.name, t.notes, ...templateItems(t).map((i) => i.food_name));
 /* How often each food was eaten: the ones you use come first in every list. */
 function foodUses() { const n = new Map(); state.meals.forEach((m) => (m.items || []).forEach((i) => n.set(i.food_name, (n.get(i.food_name) || 0) + 1))); return n; }
 async function saveWeight(btn, id, k = id ? 'x' : 'w') {
@@ -215,7 +223,7 @@ function templateGuide(t) {
 }
 function templateCard(t) {
   const items = templateItems(t); const total = calcList(items);
-  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Apuntar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
+  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" aria-label="Gramos de ${esc(it.food_name)}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Apuntar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
 }
 const cardItems = (id) => [...document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`)].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
 async function saveTemplateMeal(id, btn) {
@@ -228,15 +236,17 @@ async function saveTemplateMeal(id, btn) {
 function renderFoods() {
   $('#view').innerHTML = `<div class="food-search"><input id="foodFilter" type="search" aria-label="Buscar alimento" placeholder="Nombre, marca o código" value="${esc(foodQuery)}" oninput="foodQuery=this.value;renderFoodList()">
     <button class="btn" type="button" onclick="openFoodForm()">+ Nuevo</button></div>
-  <div class="chips food-kinds">${[['all','Todos'],['mine','Míos'],['super','Supermercado'],['generic','Genéricos']].map(([k,l]) => `<button type="button" class="chip${foodKind === k ? ' active' : ''}" onclick="foodKind='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="chips food-kinds" role="group" aria-label="Tipo">${[['all','Todos'],['mine','Míos'],['super','Supermercado'],['generic','Genéricos']].map(([k,l]) => `<button type="button" class="chip${foodKind === k ? ' active' : ''}" aria-pressed="${foodKind === k}" onclick="foodKind='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="list-bar"><span class="muted" id="foodCount" role="status"></span><label>Ordenar<select id="foodSort" onchange="foodSort=this.value;renderFoodList()">${[['used', 'Los que más usas'], ['name', 'Por nombre'], ['prot', 'Más proteína por kcal'], ['kcal', 'Menos kcal'], ['sugar', 'Menos azúcar']].map(([k, l]) => `<option value="${k}"${foodSort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
   <div id="foodList" class="food-rows"></div>
   <p class="muted page-hint">Las fotos de producto y los datos de etiqueta vienen de Open Food Facts (fotos CC BY-SA, datos ODbL). Las tuyas son privadas.</p>`;
   renderFoodList();
 }
 function renderFoodList() {
-  const q = normText($('#foodFilter')?.value);
+  const q = $('#foodFilter')?.value || '';
   const uses = foodUses();
-  const foods = state.foods.filter((f) => foodKindOf(f) && normText(`${f.name} ${f.brand} ${f.barcode || ''}`).includes(q)).sort((a, b) => (uses.get(b.name) || 0) - (uses.get(a.name) || 0));
+  const foods = state.foods.filter((f) => foodKindOf(f) && matches(q, f.name, f.brand, f.barcode || '')).sort(FOOD_SORTS[foodSort] || ((a, b) => (uses.get(b.name) || 0) - (uses.get(a.name) || 0)));
+  $('#foodCount').textContent = `${foods.length} alimento${foods.length === 1 ? '' : 's'}`;
   $('#foodList').innerHTML = (foods.slice(0, listLimit('foods')).map((f) => `<div class="food-row has-thumb" role="button" tabindex="0" onclick="editFood(${Number(f.id)})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();editFood(${Number(f.id)})}">${Number(f.photo_v) ? `<img class="thumb thumb-food" src="${photoUrl('foods', f)}" alt="Foto de ${esc(f.name)}" width="44" height="44" loading="lazy">` : `<span class="thumb thumb-none" aria-hidden="true">${esc(f.name.charAt(0))}</span>`}<div><b>${esc(f.brand ? f.name.replace(/ · [^·]+$/, '') : f.name)}</b><small>${[f.brand === 'Genérico (aprox.)' ? 'Genérico' : esc(f.brand || 'Mío'), `ración ${fmt(f.typical_g)}\u00a0g`, f.brand === 'Genérico (aprox.)' ? '' : foodOrigin(f)].filter(Boolean).join('\u00a0· ')}</small></div><span class="food-kcal">${f.brand === 'Genérico (aprox.)' ? '≈ ' : ''}${fmt(f.kcal)}<small>kcal/100 g</small></span><span class="food-prot">${fmt(f.protein)}\u00a0g<small>prot</small></span></div>`).join('') || '<div class="empty">Nada con esa búsqueda. Prueba el código de barras en «+ Nuevo».</div>') + moreButton('foods', foods.length);
 }
 function fillFoodForm(food) {
@@ -248,7 +258,8 @@ function fillFoodForm(food) {
   if (food.photo_path) selectedFoodPhoto = food.photo_path;
   selectedFoodImage = food.image_url || ''; // Open Food Facts picture: the server downloads it once when the food is saved
 }
-let foodKind = 'all', foodQuery = '';
+let foodKind = 'all', foodQuery = '', foodSort = 'used';
+const FOOD_SORTS = {name: (a, b) => a.name.localeCompare(b.name, 'es'), prot: (a, b) => (b.kcal > 0 ? b.protein / b.kcal : 0) - (a.kcal > 0 ? a.protein / a.kcal : 0), kcal: (a, b) => a.kcal - b.kcal, sugar: (a, b) => a.sugar - b.sugar};
 /* Origen de las cifras de un alimento, para que se vea qué es medido y qué es una media. */
 function foodOrigin(f) {
   if (/Open Food Facts/.test(f.source_note || '')) return '<span class="origin origin-label" title="Valores de la etiqueta del producto (Open Food Facts). Compáralos con tu envase.">etiqueta</span>';
