@@ -74,7 +74,7 @@
     dppSheet(d.t.name, `<p class="muted">${slotOf(slot).label} del ${esc(longDay(date))} · ${esc(window.dppRecipeLine(d.info))}</p>
       <div class="menu-size"><label for="mdSize">Cantidad</label><select id="mdSize" onchange="menuSize(${at}, this.value)">${sizes.map((x) => `<option value="${x}"${x === d.x ? ' selected' : ''}>${times(x)}</option>`).join('')}</select><b>${fmt(Math.round(d.kcal))}\u00a0kcal · ${fmt(Math.round(d.protein))}\u00a0g prot.</b></div>
       <ul class="menu-items">${d.items.map((i) => `<li><span>${esc(i.food_name)}${window.dppAtHome(i.food_name) ? '' : ' <small class="muted">falta en casa</small>'}</span><span class="n">${fmt(i.grams)}\u00a0g</span></li>`).join('')}</ul>
-      <div class="btn-row">${date === today() ? (d.eaten ? '<span class="muted">Ya está apuntado hoy.</span>' : `<button type="button" class="btn" onclick="menuEat(${at}, this)">Registrar ahora</button>`) : ''}<button type="button" class="btn secondary" onclick="menuOther(${at}, this)">Proponer otro</button><button type="button" class="btn secondary" onclick="menuPick(${at})">Elegir otro</button><button type="button" class="btn secondary" onclick="menuDrop(${at}, this)">Quitar</button></div>
+      <div class="btn-row">${date === today() ? (d.eaten ? '<span class="muted">Ya está apuntado hoy.</span>' : `<button type="button" class="btn" onclick="menuEat(${at}, this)">Apuntar ahora</button>`) : ''}<button type="button" class="btn secondary" onclick="menuOther(${at}, this)">Proponer otro</button><button type="button" class="btn secondary" onclick="menuPick(${at})">Elegir otro</button><button type="button" class="btn secondary" onclick="menuDrop(${at}, this)">Quitar</button></div>
       <details class="sheet-more"><summary>Cómo se hace</summary>${d.x === 1 ? '' : '<p class="muted">Los pasos están escritos para 1 ración.</p>'}${templateGuide(d.t)}</details>`);
   };
   const put = (date, slot, v) => change({days: {[date]: {[slot]: v}}});
@@ -89,7 +89,7 @@
   window.menuEat = (date, slot, btn) => busy(btn, async () => {
     const d = dish(menu(), date, slot);
     await apiQueued('/api/meals', {date: today(), time: nowHM(), name: d.t.name, notes: d.t.notes, items: d.items.map((i) => ({food_id: i.food_id, food_name: i.food_name, grams: i.grams}))});
-    toast('Comida registrada'); dppCloseSheet(); await load();
+    toast('Comida apuntada'); dppCloseSheet(); await load();
   });
   /* The next dish of today still to eat, for "Hoy". */
   window.dppMenuNext = () => SLOTS.slice(slotNow()).map((s) => ({id: s.id, label: s.label, d: dish(menu(), today(), s.id)})).find((x) => x.d && !x.d.eaten) || null;
@@ -97,7 +97,7 @@
   /* ---------- choose from the recipes ---------- */
   window.menuPick = function (date, slot) {
     picking = {date, slot};
-    dppSheet(`${slotOf(slot).label} del ${longDay(date)}`, '<input id="mpQ" type="search" placeholder="Buscar entre todas las plantillas" aria-label="Buscar plato" oninput="menuPickList()"><div id="mpList" class="menu-pick"></div>');
+    dppSheet(`${slotOf(slot).label} del ${longDay(date)}`, '<input id="mpQ" type="search" placeholder="Buscar entre todas las recetas" aria-label="Buscar plato" oninput="menuPickList()"><div id="mpList" class="menu-pick"></div>');
     menuPickList();
   };
   window.menuPickList = function () {

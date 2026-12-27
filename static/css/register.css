@@ -63,8 +63,8 @@ body:has(.meal-save .btn) .toast { bottom: calc(196px + env(safe-area-inset-bott
   .meal-save { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 0 -14px; padding: 10px 14px 0; border-top: 1px solid var(--border-strong); background: var(--bg); }
 }
 @media (max-width: 520px) {
-  .next-meal > div:last-child { display: grid; grid-template-columns: 1fr 1fr; }
-  .next-meal > div:last-child .btn { padding-left: 8px; padding-right: 8px; }
+  .next-meal > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .next-meal > div .btn { padding-left: 8px; padding-right: 8px; }
 }
 .tl-card small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
 

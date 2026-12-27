@@ -22,7 +22,7 @@ const RUNS = [{id: 1, date: '2027-03-08', name: 'Pádel', minutes: 60, kcal: 400
 
 test('without a search everything is there, with the totals of the day', () => {
   const h = open(MEALS, RUNS);
-  assert.match(h.lead(), /^3 comidas y 1 entreno · /);
+  assert.match(h.lead(), /^3 comidas y 1 entreno\. /);
   assert.equal(h.list().match(/hist-row/g).length, 4);
   assert.doesNotMatch(h.list(), /hist-total" hidden/);
 });
@@ -46,4 +46,4 @@ test('nothing found says so, and an empty search brings everything back', () => 
   assert.match(h.lead(), /^3 comidas/);
 });
 
-test('a new app says where to start instead of offering a search', () => assert.match(open([], []).view(), /Todavía no hay nada registrado/));
+test('a new app says where to start instead of offering a search', () => assert.match(open([], []).view(), /Todavía no hay nada apuntado/));
