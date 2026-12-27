@@ -126,7 +126,14 @@ async function busy(btn, fn) {
   try { return await fn(); } catch (e) { toast(e.message || 'Error'); } finally { if (btn) btn.disabled = false; }
 }
 
-async function load() { const again = !!state; state = await api('/api/state'); window.dppMenuPending?.(); window.dppMarksPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
+/* The page starts with the last 300 meals; the rest is asked for the first time something older is looked at. */
+let wholeHistory = false;
+async function needHistory(from) {
+  if (wholeHistory || !state?.partial || (from && from > [state.meals, state.weights].filter((l) => l.length >= 300).reduce((o, l) => { const d = l[l.length - 1].date; return d > o ? d : o; }, ''))) return;
+  wholeHistory = true;
+  try { await load(); } catch (e) { wholeHistory = false; toast('No se ha podido traer lo más antiguo: ' + e.message); }
+}
+async function load() { const again = !!state; state = await api('/api/state' + (wholeHistory ? '?all=1' : '')); window.dppMenuPending?.(); window.dppMarksPending?.(); if (again) $('#view')?.classList.add('no-rise'); renderNav(); render(); } // a refresh must not replay the entrance
 /* Five sections (same on desktop sidebar and phone bottom bar); related pages are tabs inside one section. */
 const SECTIONS = [
   {id: 'hoy', label: 'Hoy', icon: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', tabs: [['home', 'Hoy']]},
@@ -137,13 +144,15 @@ const SECTIONS = [
 ];
 const sectionOf = (p) => SECTIONS.find((s) => s.tabs.some(([id]) => id === p)) || SECTIONS[0];
 const navIcon = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-window.DPP_NAV = {sections: SECTIONS, sectionOf, navIcon};
+/* «Hoy» in the menu is today, also after looking at another day. */
+const openSection = (s) => { if (s.id === 'hoy') setSelectedDate(today()); go(s.tabs[0][0]); };
+window.DPP_NAV = {sections: SECTIONS, sectionOf, navIcon, openSection};
 function renderNav() {
   const cur = sectionOf(page);
   const nav = $('#nav');
   if (nav) {
     nav.innerHTML = SECTIONS.map((s) => `<button class="${s === cur ? 'active' : ''}" data-page="${s.tabs[0][0]}"${s === cur ? ' aria-current="page"' : ''}><span class="nav-ico">${navIcon(s.icon)}</span><span class="nav-copy"><b>${esc(s.label)}</b></span></button>`).join('');
-    nav.querySelectorAll('[data-page]').forEach((b) => { b.onclick = () => go(b.dataset.page); });
+    nav.querySelectorAll('[data-page]').forEach((b) => { b.onclick = () => openSection(sectionOf(b.dataset.page)); });
   }
   const tabs = $('#sectionTabs');
   if (tabs) {
@@ -187,6 +196,15 @@ async function repeatMeal(id, btn) {
   await busy(btn, async () => { await api(`/api/meals/${Number(id)}/duplicate`, {method: 'POST', body: JSON.stringify({date: today(), time: nowHM()})}); setSelectedDate(today()); await load(); toast('Comida repetida hoy'); });
 }
 
+/* A past day left empty that was much like the one before: copy it and correct what was different. */
+async function copyDay(from, to, btn) {
+  await busy(btn, async () => {
+    const list = byDate(state.meals, from); let n = 0;
+    try { for (const m of list) { await api(`/api/meals/${Number(m.id)}/duplicate`, {method: 'POST', body: JSON.stringify({date: to})}); n += 1; } } finally { if (n) await load(); }
+    toast(n === 1 ? 'Comida copiada. Corrígela si fue distinta' : `${n} comidas copiadas. Corrige lo que fuera distinto`);
+  });
+}
+
 function normText(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 /* The browser explains a camera problem in English and in its own terms. */
 const cameraProblem = (e) => ({NotAllowedError: 'Da permiso a la cámara en el navegador y vuelve a probar', NotFoundError: 'Este aparato no tiene cámara', NotReadableError: 'Otra aplicación está usando la cámara'}[e?.name] || 'No se pudo abrir la cámara');
@@ -195,12 +213,21 @@ function matches(q, ...texts) { const t = normText(texts.join(' ')); return norm
 const recipeMatches = (q, t) => matches(q, t.name, t.notes, ...templateItems(t).map((i) => i.food_name));
 /* How often each food was eaten: the ones you use come first in every list. */
 function foodUses() { const n = new Map(); state.meals.forEach((m) => (m.items || []).forEach((i) => n.set(i.food_name, (n.get(i.food_name) || 0) + 1))); return n; }
+/* A weight far from the last ones is nearly always a slip of the finger (90 for 80): it is saved, and said. */
+function weightJump(body, id) {
+  const near = state.weights.filter((w) => Number(w.id) !== Number(id) && Math.abs(new Date(w.date) - new Date(body.date)) <= 21 * 86400000)
+    .sort((a, b) => Math.abs(new Date(a.date) - new Date(body.date)) - Math.abs(new Date(b.date) - new Date(body.date)))[0];
+  const diff = near ? Number(body.kg) - Number(near.kg) : 0;
+  return Math.abs(diff) >= 5 ? `${fmt(Math.abs(diff))}\u00a0kg ${diff > 0 ? 'más' : 'menos'} que el ${shortDate(near.date)}` : '';
+}
 async function saveWeight(btn, id, k = id ? 'x' : 'w') {
   await busy(btn, async () => {
     const body = {date: $(`#${k}Date`).value, time: $(`#${k}Time`).value, kg: $(`#${k}Kg`).value, official: $(`#${k}Official`).value === '1', context: $(`#${k}Ctx`).value};
     if (!(Number(body.kg) > 0)) { $(`#${k}Kg`).focus(); throw new Error('Pon el peso'); }
     const r = id ? await api('/api/weights/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/weights', body);
-    dppCloseSheet(); toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado'); await load();
+    const jump = weightJump(body, id); dppCloseSheet(); await load();
+    if (jump && r.id) toast(`Guardado, pero son ${jump}. ¿Está bien?`, false, ['Corregir', () => editWeight(r.id)]);
+    else toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado');
   });
 }
 
@@ -376,7 +403,7 @@ function renderWeights() {
       ${weightFields()}</div>
     <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
     <div class="section-title"><div><h3>Historial</h3><p>${all.length} ${all.length === 1 ? 'registro' : 'registros. Toca uno para corregirlo.'}</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><button class="open-meal" type="button" title="Corregir este peso" onclick="editWeight(${Number(w.id)})"><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? esc(w.context || 'por la mañana') : `${w.context ? esc(w.context) + ' · ' : ''}no cuenta para la gráfica`}</small></button><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
-  drawWeightChart();
+  drawWeightChart(); needHistory();
 }
 const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');
 

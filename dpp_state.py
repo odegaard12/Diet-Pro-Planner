@@ -367,6 +367,6 @@ def build_state(limit: int | None = 300) -> dict[str, Any]:
         plans = rows(db.execute("SELECT * FROM plans ORDER BY id DESC LIMIT ?", (-1 if limit is None else 1,)))
         week_menu = dpp_week_menu.read(db)
         incomplete_days = dpp_analytics.incomplete_days(db)
-    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "workouts": workouts, "templates": templates, "plans": plans, "week_menu": week_menu, "incomplete_days": incomplete_days}
+    return {"today": today_iso(), "now": now_hm(), "foods": foods, "exercises": exercises, "weights": weights, "meals": meals, "partial": limit is not None and limit in (len(meals), len(weights)), "workouts": workouts, "templates": templates, "plans": plans, "week_menu": week_menu, "incomplete_days": incomplete_days}
 
 

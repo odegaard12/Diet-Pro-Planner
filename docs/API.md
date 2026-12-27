@@ -6,8 +6,7 @@ All `/api/*` routes require authentication except `/api/auth/login`, `/api/auth/
 ### Core
 
 - `GET /health`
-- `GET /api/state`
-- `GET /api/insights/today`
+- `GET /api/state` (last 300 meals and weigh-ins; `?all=1` for the whole history)
 - `POST /api/meals` · `PUT /api/meals/<id>` · `POST /api/meals/<id>/duplicate` · `DELETE /api/meals/<id>`
 - `POST /api/foods` · `DELETE /api/foods/<id>`
 - `POST /api/weights` · `PUT /api/weights/<id>` · `DELETE /api/weights/<id>`
@@ -41,7 +40,6 @@ the same `client_id` again returns the record already stored instead of creating
 ### Food Intelligence and Smart Coach
 
 - `GET /api/food-intel/day`
-- `GET /api/food-intel/health`
 - `GET /api/smart-coach/day`
 - `POST /api/smart-coach/alternative`
 - `POST /api/smart-coach/unavailable`

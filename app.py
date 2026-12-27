@@ -37,11 +37,6 @@ from dpp_state import (  # noqa: F401  (re-exported: other modules and tests use
     totals, _insert_meal_items, _client_id, _existing_by_client_id, create_meal, insert_meal,
     insert_meal_by_names, seed, init_db, meal_with_items, build_state,
 )
-from dpp_insights import (  # noqa: F401  (re-exported: tests and routes use app.<name>)
-    _v012_safe_float, _v012_day_meals, _v012_day_workouts, _v012_meal_totals, _v012_workout_totals,
-    _v012_latest_weight, _v012_official_weights, _v012_weight_summary, _v012_days_since_last_workout,
-    _v012_week_summary, _v012_card, _v012_build_insights,
-)
 from dpp_nutrition import (  # noqa: F401  (re-exported: tests and routes use app.<name>)
     _fi_qident, _fi_float, _fi_round, _fi_dicts, _fi_cols, _fi_has_table, _fi_clean_text, _fi_get_rows,
     _fi_find_food, _fi_item_name, _fi_item_grams, _fi_macro_from_food, _fi_macro_from_item, _fi_item_macros,
@@ -155,7 +150,7 @@ def favicon():
 
 @app.get("/api/state")
 def api_state():
-    state = build_state()
+    state = build_state(None if request.args.get("all") else 300)
     for kind in ("foods", "templates"):  # photo_v = mtime of the stored photo (0 = none); also busts the cache
         vers = dpp_photos.versions(kind)
         for row in state.get(kind, []):
@@ -537,26 +532,6 @@ def api_export():
 
 
 
-# V003_STRAVA_LAST_ENDPOINT
-@app.get("/api/strava/last")
-def api_strava_last():
-    with con() as db:
-        row = db.execute(
-            "SELECT date, time, name, notes FROM workouts WHERE notes LIKE 'Strava ·%' AND notes LIKE '%id=%' ORDER BY date DESC, time DESC, id DESC LIMIT 1"
-        ).fetchone()
-    if not row:
-        return jsonify({"ok": True, "found": False})
-    return jsonify({
-        "ok": True,
-        "found": True,
-        "date": row["date"],
-        "time": row["time"],
-        "name": row["name"],
-        "notes": row["notes"],
-    })
-
-
-
 @app.get("/api/strava/auto-status")
 def api_strava_auto_status():
     cfg = read_strava_auto_config()
@@ -656,26 +631,9 @@ def api_ocr_status():
 
 
 
-# DPP_V012_INSIGHTS_START
-# Dashboard inteligente v0.0.12.
-# Backend local-first: calcula estado diario, semáforo y consejos sin depender del render JS.
-
-# Targets now come from the editable profile: see dpp_profile.legacy_targets().
-
-@app.get("/api/insights/today")
-def api_v012_insights_today():
-    d = request.args.get("date") or today_iso()
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
-        return jsonify({"error": "Fecha inválida"}), 400
-    try:
-        return jsonify(_v012_build_insights(d))
-    except Exception as exc:
-        return jsonify({"error": v.public_error(exc)}), 500
-
 @app.get("/health")
 def api_v012_health():
     return jsonify({"ok": True, "app": config.APP_NAME, "version": config.VERSION})
-# DPP_V012_INSIGHTS_END
 
 init_db()
 
@@ -727,18 +685,6 @@ def api_food_intel_day():
         }
 
     return jsonify(_fi_build_day(d, planned_workout=planned_workout))
-
-@app.route("/api/food-intel/health")
-def api_food_intel_health():
-    return jsonify({
-        "ok": True,
-        "module": "food-intelligence",
-        "version": "v0.0.14.1",
-        "endpoints": [
-            "/api/food-intel/day",
-            "/api/food-intel/health",
-        ],
-    })
 
 # DPP_FOOD_INTEL_CORE_END
 

@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, '../../static/js/features/histo
 
 function open(meals, workouts) {
   const els = {};
-  const c = {state: {meals, workouts}, matches: (q, ...t) => { const n = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n(q).split(/\s+/).every((w) => n(t.join(' ')).includes(w)); }, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
+  const c = {state: {meals, workouts}, needHistory: () => {}, matches: (q, ...t) => { const n = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n(q).split(/\s+/).every((w) => n(t.join(' ')).includes(w)); }, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
     cleanWorkoutNote: (n) => n || '', normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
   c.window = c;
   vm.runInContext(src, vm.createContext(c));
