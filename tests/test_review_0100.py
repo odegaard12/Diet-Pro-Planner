@@ -213,7 +213,7 @@ class ReviewTests(unittest.TestCase):
     def test_zero_oil_limit_does_not_break_today(self):
         profile = {**dpp_profile.get_profile(), "oil_max_g": 0, "oil_normal_g": 0}
         with mock.patch.object(dpp_profile, "get_profile", return_value=profile):
-            self.assertEqual(self.call("get", "/api/insights/today").status_code, 200)
+            self.assertEqual(self.call("get", "/api/food-intel/day").status_code, 200)
 
     # -- Weights
     def test_editing_a_weight_keeps_its_date_and_reports_duplicates(self):
@@ -227,16 +227,15 @@ class ReviewTests(unittest.TestCase):
     def test_every_screen_agrees_on_the_current_weight(self):
         self.call("post", "/api/weights", json={"date": "2026-01-01", "time": "08:00", "kg": 80, "official": 1})
         self.call("post", "/api/weights", json={"date": "2026-01-03", "time": "20:00", "kg": 82, "official": 0})
-        insights = self.call("get", "/api/insights/today").get_json()
         self.assertEqual(dpp_profile.current_weight(), 80)
-        self.assertEqual(insights["weight"]["current_kg"], 80)
 
     # -- History, input and photos
     def test_export_has_the_whole_history(self):
         with dpp_db.connect() as db:
             db.executemany("INSERT INTO meals(date,time,name) VALUES('2026-01-01','10:00',?)", [(f"Comida {n}",) for n in range(310)])
         self.assertEqual(len(self.call("get", "/api/export").get_json()["meals"]), 310)
-        self.assertEqual(len(self.call("get", "/api/state").get_json()["meals"]), 300)
+        recent, whole = (self.call("get", "/api/state" + q).get_json() for q in ("", "?all=1"))
+        self.assertEqual((len(recent["meals"]), recent["partial"], len(whole["meals"]), whole["partial"]), (300, True, 310, False))
 
     def test_nan_in_a_pasted_plan_is_rejected(self):
         self.assertEqual(self.call("post", "/api/plans", json={"raw": '{"days": [], "kcal": NaN}'}).status_code, 400)

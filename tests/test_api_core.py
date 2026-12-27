@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import _env
 import dpp_db
 import dpp_entrypoint
+import dpp_profile
 from dpp_analytics import _trend, _slope_per_day, adaptive_tdee
 
 
@@ -118,9 +119,8 @@ class CoreApiTests(unittest.TestCase):
         self.assertEqual(computed["protein"]["target_g"], 160)
         self.assertEqual(computed["kcal_mode_used"], "auto")
         self.assertIsNotNone(computed["bmr_kcal"])
-        insights = self.client.get("/api/insights/today", headers=_env.AUTH).get_json()
-        self.assertEqual(insights["targets"]["goal_weight_kg"], 75)
-        self.assertEqual(insights["targets"]["protein_target_g"], 160)
+        targets = dpp_profile.legacy_targets()
+        self.assertEqual((targets["goal_weight_kg"], targets["protein_target_g"]), (75, 160))
         bad = self.client.put("/api/profile", json={"oil_normal_g": 20, "oil_max_g": 10}, headers=_env.AUTH)
         self.assertEqual(bad.status_code, 400)
         self.assertEqual(self.client.put("/api/profile", json={"kcal_mode": "magic"}, headers=_env.AUTH).status_code, 400)
@@ -159,6 +159,11 @@ class CoreApiTests(unittest.TestCase):
         self.assertEqual(data["summary"]["protein_hit_days"], data["summary"]["complete_days"])
         self.assertTrue(data["summary"]["eta"])
         self.assertTrue(any("Gastas unas" in i["title"] for i in data["insights"]))
+        with dpp_db.connect() as db:  # the scale going up 5 kg a week on 2000 kcal is not a measurement of anything
+            db.execute("UPDATE weights SET kg = 80 + (julianday(date) - julianday(?)) * 5.0 / 7", ((today - timedelta(days=35)).isoformat(),))
+        tdee = adaptive_tdee()
+        self.assertIsNone(tdee["tdee"])
+        self.assertIn("no cuadran", tdee["message"])
 
     def test_analytics_helpers(self) -> None:
         self.assertEqual(_trend([None, 80.0, None, 80.0]), [None, 80.0, 80.0, 80.0])

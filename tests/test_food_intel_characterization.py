@@ -111,11 +111,6 @@ class FoodIntelDayTests(unittest.TestCase):
         d = self.day([("12:00", "Comida", "", [("Brócoli", 150, 50, 4), ("Tomates cherry", 100, 20, 1)])])
         self.assertEqual(d["analysis"]["rules"]["fruit_veg_fiber"]["message"], "Fruta/verdura suficiente")
 
-    def test_other_food_intel_routes_are_untouched(self) -> None:
-        resp = self.client.get("/api/food-intel/health", headers=_env.AUTH)
-        self.assertEqual(resp.status_code, 200)
-        self.assertNotIn("oil_g", resp.get_json())
-
 
 class BodySnapshotTests(unittest.TestCase):
     ALIASES = ("biocharge_current", "biocharge_wakeup", "biocharge", "hybrid_charge", "hybird_charge")

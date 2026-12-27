@@ -260,7 +260,7 @@ class InjectionAndValidationTests(_Base):
 
     def test_sql_in_query_dates_returns_400(self) -> None:
         payloads = ["2026-01-01' OR '1'='1", "1; DROP TABLE meals;--", "2026-01-01 UNION SELECT * FROM foods"]
-        endpoints = ["/api/insights/today?date=", "/api/food-intel/day?date=", "/api/smart-coach/day?date=",
+        endpoints = ["/api/food-intel/day?date=", "/api/smart-coach/day?date=",
                      "/api/activity-plan?from="]
         meals_before = self.count("meals")
         for endpoint in endpoints:

@@ -276,3 +276,32 @@ test('a search needs every word, in any order and without accents', () => {
   assert.equal(env.run("matches('yogur lidl', 'Yogur natural', 'Hacendado')"), false);
   assert.equal(env.run("matches('  ', 'Yogur')"), true);
 });
+
+test('older days are asked for once, and only when something older is looked at', async () => {
+  const env = makeEnv();
+  env.run(`state = {partial: true, weights: [], meals: Array.from({length: 300}, (_, i) => ({date: i < 299 ? '2026-12-20' : '2026-10-10'}))}; render = () => {}; renderNav = () => {}`);
+  env.responder = () => ok({meals: [], weights: [], partial: false});
+  await env.run("needHistory('2026-12-01')");
+  assert.equal(env.calls.length, 0);
+  await env.run("needHistory('2026-10-05')");
+  assert.deepEqual(env.calls.map((c) => c.path), ['/api/state?all=1']);
+  await env.run('needHistory()');
+  assert.equal(env.calls.length, 1);
+});
+
+test('a weight far from the last ones is pointed out', () => {
+  const env = makeEnv();
+  env.run("state = {weights: [{id: 1, date: '2026-12-20', kg: 80.2}, {id: 2, date: '2026-10-01', kg: 90}]}");
+  assert.match(env.run("weightJump({date: '2026-12-22', kg: '90,4'.replace(',', '.')})"), /^10,2\u00a0kg más que el 20 dic/);
+  assert.equal(env.run("weightJump({date: '2026-12-22', kg: '79.5'})"), '');
+  assert.equal(env.run("weightJump({date: '2026-11-10', kg: '70'})"), '', 'nothing close to compare with');
+});
+
+test('an empty day takes the meals of the day before, with their own times', async () => {
+  const env = makeEnv();
+  env.run("state = {weights: [], meals: [{id: 7, date: '2026-12-19'}, {id: 8, date: '2026-12-19'}, {id: 9, date: '2026-12-18'}]}; render = () => {}; renderNav = () => {}");
+  env.responder = () => ok({ok: true, meals: [], weights: []});
+  await env.run("copyDay('2026-12-19', '2026-12-20', null)");
+  assert.deepEqual(env.calls.map((c) => c.path), ['/api/meals/7/duplicate', '/api/meals/8/duplicate', '/api/state']);
+  assert.deepEqual(env.calls[0].body, {date: '2026-12-20'});
+});

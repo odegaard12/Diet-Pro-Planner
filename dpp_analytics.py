@@ -141,7 +141,12 @@ def adaptive_tdee(end: date | None = None, window: int = 28) -> dict[str, Any] |
             "window_days": window, "message": "Hacen falta 14 días completos y 6 pesajes en 4 semanas para calcularlo.",
         }
     avg_intake = mean(d["kcal"] for d in logged)
-    tdee = max(1200.0, min(5500.0, avg_intake - slope * KCAL_PER_KG))
+    tdee = avg_intake - slope * KCAL_PER_KG
+    if not 1200 <= tdee <= 5500:  # nobody burns that: it must not pass for a measurement nor set the calories
+        return {
+            "tdee": None, "confidence": "insuficiente", "logged_days": len(logged), "weigh_ins": len(weighed),
+            "window_days": window, "message": "Lo que comes y cómo cambia tu peso no cuadran: suele faltar comida por apuntar o haber un peso mal escrito.",
+        }
     confidence = "alta" if len(logged) >= 21 and len(weighed) >= 10 else "media"
     return {
         "tdee": round(tdee),

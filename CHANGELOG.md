@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.20.0
+
+**Added**
+- "Hoy", on a past day left empty: "Copiar las comidas del día anterior", to correct only what was different.
+- "Historial", "Peso" and days long ago show everything ever logged. The page kept only the last 300 meals and weigh-ins, and older days looked empty. The rest is asked for the first time something older is looked at, so opening the app is as fast as before.
+- A weight five kilos or more away from the ones near it is saved, but the message says so and offers "Corregir": it is nearly always a slip of the finger, and it bends the trend.
+
+**Changed**
+- "Gastas al día" no longer shows a made-up limit (1,200 or 5,500 kcal) when what is logged and how the weight moves do not fit together. It says that the data do not add up, and the calorie target does not use it.
+- "Hoy" in the menu always opens today, also after looking at another day.
+
+**Removed**
+- `GET /api/insights/today`, `GET /api/food-intel/health` and `GET /api/strava/last`, which no screen used, and the module behind the first one.
+
 ## v0.19.0
 
 **Added**

@@ -221,7 +221,7 @@
     return `<div class="sec-head"><h2 class="sec-title">Tu día</h2>${items.length || d !== today() ? '<button class="btn small" type="button" onclick="go(\'register\')">+ Comida</button>' : ''}</div><section class="timeline">${rows}${empty}
       ${coachFits(d, free) ? `<div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">Tu siguiente comida</span><p class="muted">Calculando…</p></div></section></div>` : ''}
     </section>
-    <p class="day-foot">${items.some((i) => i.kind === 'meal') ? 'Toca una comida para corregirla. ' : ''}<button class="text-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${incompleteDays().includes(d) ? 'Este día vuelve a contar como completo' : 'Me falta algo por apuntar este día'}</button></p>`;
+    <p class="day-foot">${items.some((i) => i.kind === 'meal') ? 'Toca una comida para corregirla. ' : d < today() && byDate(state.meals, isoAdd(d, -1)).length ? `<button class="text-btn" type="button" onclick="copyDay('${isoAdd(d, -1)}', '${d}', this)">Copiar las comidas del día anterior</button> ` : ''}<button class="text-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${incompleteDays().includes(d) ? 'Este día vuelve a contar como completo' : 'Me falta algo por apuntar este día'}</button></p>`;
   }
 
   function homeHtml(d, data) {
@@ -233,6 +233,7 @@
   async function renderHome() {
     const token = ++renderToken;
     const d = day();
+    needHistory(isoAdd(d, -7));
     // Same day already on screen: refresh in place, without a blank flash.
     const view = $('#view'), again = shownDay === d && !!view.querySelector('.day-head');
     view.classList.toggle('no-rise', again);
