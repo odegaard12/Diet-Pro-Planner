@@ -33,6 +33,7 @@ body:has(.meal-save .btn) .toast { bottom: calc(196px + env(safe-area-inset-bott
 .meal-head .row { grid-template-columns: 1fr 1fr; }
 .meal-head .field { grid-column: auto; }
 .tpl-more > summary { font-size: 15px; color: var(--text-2); }
+.tpl-more > summary i::after { content: ' \25BE'; } .tpl-more[open] > summary i::after { content: ' \25B4'; }
 
 .item-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .item-row small { display: block; font-size: 15px; }
