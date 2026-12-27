@@ -356,21 +356,21 @@ def _insights(weights: Dict[str, Any], body: Dict[str, Any]) -> List[Dict[str, s
                 out.append({
                     "type": "weight",
                     "level": "good",
-                    "title": "Peso oficial bajando",
+                    "title": "Tu peso baja",
                     "message": f"Último, {_es(latest.get('kg'))} kg. En este periodo, {_es(delta)} kg.",
                 })
             elif delta > 0.3:
                 out.append({
                     "type": "weight",
                     "level": "watch",
-                    "title": "Peso oficial subiendo",
+                    "title": "Tu peso sube",
                     "message": f"Último, {_es(latest.get('kg'))} kg. Puede ser sal, hidratos o poco sueño: espera unos días antes de pensar en grasa.",
                 })
             else:
                 out.append({
                     "type": "weight",
                     "level": "neutral",
-                    "title": "Peso oficial estable",
+                    "title": "Tu peso sigue igual",
                     "message": f"Último, {_es(latest.get('kg'))} kg. Casi no ha cambiado en este periodo.",
                 })
 

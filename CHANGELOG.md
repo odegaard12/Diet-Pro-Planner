@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.18.0
+
+**Fixed**
+- "Apuntar" and "Peso" left open from one day to the next kept the date and the hour of the day before, while the meal header said "hoy". The empty forms are now drawn again on coming back, and the header reads the same fields that are saved.
+- After midnight "Apuntar" offered "Desayuno". It is now "Cena" until five, with "Es la cena de ayer" to count it for the day that has just ended.
+
+**Changed**
+- The messages written by the server use the same plain words as the screens: "Gastas unas 1.900 kcal al día", "Tu peso baja", "Tu siguiente comida".
+
 ## v0.17.0
 
 **Changed**

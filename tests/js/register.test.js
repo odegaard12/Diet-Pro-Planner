@@ -43,3 +43,7 @@ test('usual meals: the most repeated at this time of day, with the last grams', 
   assert.deepEqual(plain(load({meals}).usualMeals().map(({m, n}) => [m.id, n])), [[2, 2], [3, 1], [4, 1]]);
   assert.deepEqual(plain(load({meals, hour: 14}).usualMeals().map(({m, n}) => [m.id, n])), [[5, 1]]);
 });
+
+test('after midnight it is still dinner, not breakfast', () => {
+  assert.deepEqual([0, 4, 5, 11, 12, 16, 20, 23].map((h) => load().mealTypeNow(h)), ['Cena', 'Cena', 'Desayuno', 'Desayuno', 'Comida', 'Merienda', 'Cena', 'Cena']);
+});

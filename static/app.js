@@ -418,11 +418,12 @@ if ('serviceWorker' in navigator) {
     ['/api/state', '/api/profile'].forEach((u) => fetch(u).catch(() => null));
   }).catch(() => { /* http on some browsers */ });
 }
-/* Coming back to the app: send what was waiting (phones do not always fire "online") and, on Hoy, show what changed meanwhile:
+/* Coming back to the app: send what was waiting (phones do not always fire "online") and show what changed meanwhile, also on the empty forms, which carry the day and the hour:
    a new day, a meal logged on another device, a synced workout. */
 let seenAt = Date.now(), seenDay = today();
 function freshen(stale = seenDay !== today()) {
-  if (!stale || document.visibilityState !== 'visible' || !state || page !== 'home' || document.querySelector('dialog[open]')) return;
+  if (!stale || document.visibilityState !== 'visible' || !state || document.querySelector('dialog[open]')) return;
+  if (page !== 'home' && !(page === 'register' && mealBlank()) && !(page === 'weights' && !$('#wKg')?.value)) return; // never under what is being written
   seenDay = today();
   load().catch(() => {});
 }
