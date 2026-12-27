@@ -56,7 +56,7 @@
         requestAnimationFrame(tick);
       };
       tick();
-    } catch (e) { stopScan(); toast(`Cámara no disponible: ${e.message || e}`); }
+    } catch (e) { stopScan(); toast(cameraProblem(e)); }
   }
   window.dppStopRegScan = stopScan;
   window.dppRegScan = scan;

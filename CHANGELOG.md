@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.19.0
+
+**Added**
+- A workout typed by hand and any weigh-in can be corrected: in "Entrenos" with "Corregir", in "Historial" and in "Peso" by tapping it. Until now the only way was to delete it and write it again. When the minutes change, estimated calories follow them; the figure of a watch stays. Workouts from Strava are corrected in Strava.
+- "Semana": an activity of today or earlier that is not done has "Ya lo hice", which opens the workout with the planned day, sport and minutes already written.
+- Your own recipes can be renamed, saved with other grams and deleted (with "Deshacer"). Until now they stayed for ever.
+- The searches of "Recetas", "Menú", "Alimentos" and "Historial" find every word in any order ("yogur hacendado", "arroz pollo"), and recipes are also found by their ingredients.
+- "Alimentos" can be ordered (most used, name, protein per kcal, fewest kcal, least sugar) and says how many there are. "Historial" can show only meals or only workouts, and only one month. When no recipe matches, one button clears the search and the filters.
+
+**Changed**
+- Reading a label no longer talks about "OCR", "cache" or field names in English: it says how reliable the reading is and which figure to look at on the package.
+
+**Security**
+- Behind a reverse proxy the app believed the first address of `X-Forwarded-For`, which the visitor writes: anyone could pass for a computer at home or dodge the limit of password attempts. It now reads the address added by the last trusted proxy. Only installs with `DPP_TRUSTED_PROXIES` were affected.
+- A failed sign-in was counted after checking the password, so a burst of simultaneous attempts could go past the limit. Each attempt now counts before it is checked.
+
+**Fixed**
+- "Progreso" and "Objetivos" could write their error over the page opened meanwhile, and tapping two ranges quickly could leave the figures of the first one.
+- "Despensa": editing a product while the list arrived from another device lost the change.
+- Accessibility: a clearer focus outline, names for the grams of a recipe, the chosen range and food type announced, and larger folding titles. Camera problems are explained in Spanish.
+- Saving a meal as a recipe with the name of one of the catalogue replaced that recipe and lost its steps. It now asks for another name.
+- Without connection many buttons answered "Failed to fetch". They now say that there is no connection with the Raspberry.
+- "Guardar entreno" with nothing written saved a workout of 0 minutes, and "Guardar peso" without a weight answered with a range. Both now say what is missing and go to that field.
+- "Compartir" with the whole shopping list ticked shared an empty list.
+
 ## v0.18.0
 
 **Fixed**

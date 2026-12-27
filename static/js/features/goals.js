@@ -112,7 +112,8 @@
       dppGoalModes();
       $('#gTheme').onchange = (e) => dppTheme(e.target.value);
     } catch (e) {
-      $('#view').innerHTML = `<section class="card note-box"><h3>No pude cargar los objetivos</h3><p>${esc(e.message)}</p></section>`;
+      if (page !== 'goals') return;
+      $('#view').innerHTML = `<section class="card note-box"><h3>No pude cargar los objetivos</h3><p>${esc(e.message)}</p><button class="btn" type="button" onclick="render()">Reintentar</button></section>`;
     }
   }
 

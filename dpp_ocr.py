@@ -100,6 +100,9 @@ def _ocr3_score_text(text):
     return score
 
 
+_LABELS = {"kcal": "Kcal", "protein": "Proteína", "carbs": "Hidratos", "fat": "Grasa", "sugar": "Azúcar", "salt": "Sal", "saturated": "Saturadas", "typical_g": "Ración"}
+
+
 def _ocr3_valid(field, val):
     if val is None:
         return False
@@ -186,7 +189,7 @@ def _ocr3_generic_extract(text):
                 if _ocr3_valid("kcal", kcal):
                     out["kcal"] = kcal
                     raw_hits["kcal"] = m.group(0) + " convertido"
-                    warnings.append("kcal convertidas desde kJ; revisa etiqueta.")
+                    warnings.append("Las kcal salen de los kJ de la etiqueta: compruébalas.")
                     break
 
     labels = {
@@ -204,7 +207,7 @@ def _ocr3_generic_extract(text):
                 if _ocr3_valid(field, val):
                     out[field] = val
                 elif val is not None:
-                    warnings.append(f"{field}: descartado por rango ({val})")
+                    warnings.append(f"{_LABELS.get(field, field)}: se leyó {val} y no puede ser; mírala en el envase.")
                 break
 
     portion = re.search(r"(?:raci[oó]n|porci[oó]n|unidad)[^0-9]{0,40}(\d+(?:[,.]\d+)?)\s*g", text, flags=re.I)
@@ -218,7 +221,7 @@ def _ocr3_generic_extract(text):
         if _ocr3_valid(k, v):
             clean[k] = v
         else:
-            warnings.append(f"{k}: valor imposible descartado ({v})")
+            warnings.append(f"{_LABELS.get(k, k)}: se leyó {v} y no puede ser; mírala en el envase.")
 
     direct = sum(1 for k in clean if k in raw_hits)
     confidence = "alta" if direct >= 4 else "media" if direct >= 2 else "baja"

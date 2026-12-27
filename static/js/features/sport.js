@@ -21,7 +21,7 @@
     const kcal = Number(w.kcal) > 0 ? (estimated(w) ? '≈ ' : '') + fmt(w.kcal) : '—';
     const note = cleanWorkoutNote(w.notes);
     return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)}\u00a0kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
-      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p><button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
+      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p>${w.source === 'strava' ? '' : `<button class="btn small secondary" type="button" onclick="editWorkout(${Number(w.id)})">Corregir</button>`}<button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
   }
 
   window.renderSport = function () {
@@ -39,24 +39,30 @@
       ${rows ? `<div class="t-table t-sport"><div class="t-head" aria-hidden="true"><span>Día</span><span>Entreno</span><span class="n">min</span><span class="n">km</span><span class="n">kcal</span></div>${rows}</div>` : '<div class="empty">Aún no hay entrenos. Conecta Strava y entran solos, o añade uno a mano.</div>'}${moreButton('sport', all.length)}`;
   };
 
-  window.openWorkoutForm = function () {
-    dppSheet('Añadir entreno', `<div class="row">
-      <div class="field span-6"><label>Fecha</label><input id="sDate" type="date" value="${esc(day())}"></div>
-      <div class="field span-6"><label>Hora</label><input id="sTime" type="time" value="${esc(nowHM())}"></div>
-      <div class="field span-12"><label>Ejercicio</label><select id="sName">${state.exercises.map((e) => `<option>${esc(e.name)}</option>`).join('')}</select></div>
-      <div class="field span-4"><label>Minutos</label><input id="sMin" type="number" min="0" inputmode="decimal"></div>
-      <div class="field span-4"><label>Distancia (km)</label><input id="sKm" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="field span-4"><label>Kcal del reloj</label><input id="sKcal" type="number" min="0" inputmode="decimal" placeholder="se estiman"></div>
-      <div class="field span-12"><label>Notas</label><input id="sNotes"></div></div>
-      <button class="btn block" type="button" onclick="saveWorkout(this)">Guardar entreno</button>
+  window.editWorkout = (id) => openWorkoutForm(state.workouts.find((w) => Number(w.id) === Number(id)));
+  /* The same sheet adds a workout (empty or with what was planned) and, given a saved one, corrects it. */
+  window.openWorkoutForm = function (w) {
+    const val = (k) => (Number(w?.[k]) > 0 ? ` value="${Number(w[k])}"` : '');
+    const names = state.exercises.map((e) => e.name); if (w && !names.includes(w.name)) names.unshift(w.name);
+    dppSheet(w?.id ? 'Corregir entreno' : 'Añadir entreno', `<div class="row">
+      <div class="field span-6"><label>Fecha</label><input id="sDate" type="date" value="${esc(w?.date || day())}"></div>
+      <div class="field span-6"><label>Hora</label><input id="sTime" type="time" value="${esc(w?.time || nowHM())}"></div>
+      <div class="field span-12"><label>Ejercicio</label><select id="sName">${names.map((n) => `<option${n === w?.name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+      <div class="field span-4"><label>Minutos</label><input id="sMin" type="number" min="0" inputmode="decimal"${val('minutes')}></div>
+      <div class="field span-4"><label>Distancia (km)</label><input id="sKm" type="number" min="0" step="0.01" inputmode="decimal"${val('distance_km')}></div>
+      <div class="field span-4"><label>Kcal del reloj</label><input id="sKcal" type="number" min="0" inputmode="decimal" placeholder="se estiman"${val('kcal')}></div>
+      <div class="field span-12"><label>Notas</label><input id="sNotes" value="${esc(w?.notes || '')}"></div></div>
+      <button class="btn block" type="button" onclick="saveWorkout(this, ${Number(w?.id) || 0})">${w?.id ? 'Guardar cambios' : 'Guardar entreno'}</button>
       <details class="sheet-more"><summary>¿No está tu ejercicio? Añádelo</summary><div class="row">
         <div class="field span-8"><label>Nombre</label><input id="eName" placeholder="Ej. Caminata suave"></div>
         <div class="field span-4"><label>Esfuerzo (MET, 1-25)</label><input id="eMet" type="number" min="1" max="25" value="5" inputmode="decimal"></div></div>
         <button class="btn secondary" type="button" onclick="saveExercise(this)">Añadir tipo</button></details>`);
   };
 
-  window.saveWorkout = (btn) => busy(btn, async () => {
-    const r = await apiQueued('/api/workouts', {date: $('#sDate').value, time: $('#sTime').value, name: $('#sName').value, minutes: $('#sMin').value, distance_km: $('#sKm').value, kcal: $('#sKcal').value, notes: $('#sNotes').value});
+  window.saveWorkout = (btn, id) => busy(btn, async () => {
+    const body = {date: $('#sDate').value, time: $('#sTime').value, name: $('#sName').value, minutes: $('#sMin').value, distance_km: $('#sKm').value, kcal: $('#sKcal').value, notes: $('#sNotes').value};
+    if (![body.minutes, body.distance_km, body.kcal].some((x) => Number(x) > 0)) { $('#sMin').focus(); throw new Error('Pon los minutos'); }
+    const r = id ? await api('/api/workouts/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/workouts', body);
     dppCloseSheet();
     toast(r.id ? `Entreno guardado · ${fmt(r.kcal)}\u00a0kcal` : r.queued ? 'Guardado en el móvil' : 'Ese entreno ya existía');
     await load();

@@ -392,6 +392,39 @@ def api_workouts():
     return jsonify({"ok": True, "id": cur.lastrowid if cur.rowcount else None, "kcal": kcal})
 
 
+@app.put("/api/workouts/<int:item_id>")
+def update_workout(item_id: int):
+    body = v.json_body()
+    with con() as db:
+        row = db.execute("SELECT * FROM workouts WHERE id=?", (item_id,)).fetchone()
+        if not row:
+            raise ApiError("Entreno no encontrado", 404)
+        if row["source"] == "strava":
+            raise ApiError("Este entreno viene de Strava: corrígelo allí", 409)
+        d = {**dict(row), **body}  # fields left out keep their value
+        name = v.text(d["name"], 80) or "Entreno"
+        minutes = v.number(d["minutes"], "minutos", default=0, maximum=1440)
+        distance = v.number(d["distance_km"], "distancia", default=0, maximum=1000)
+        kcal = v.number(d["kcal"], "kcal", default=0, maximum=15000)
+
+        def estimate(ex_name: str, mins: float) -> float:
+            ex = db.execute("SELECT met FROM exercises WHERE name=?", (ex_name,)).fetchone()
+            return dpp_profile.estimate_met_kcal(float(ex["met"]), mins) if ex and mins else 0
+
+        # An estimate follows the new minutes; the figure of a watch stays as it was typed.
+        if kcal <= 0 or (kcal == row["kcal"] and kcal == estimate(row["name"], row["minutes"])):
+            kcal = estimate(name, minutes) or kcal
+        ex = db.execute("SELECT id FROM exercises WHERE name=?", (name,)).fetchone()
+        try:
+            db.execute(
+                "UPDATE workouts SET date=?,time=?,exercise_id=?,name=?,minutes=?,distance_km=?,kcal=?,notes=? WHERE id=?",
+                (v.iso_date(d["date"], today_iso()), v.hhmm(d["time"], now_hm()), ex["id"] if ex else None, name, minutes, distance, kcal, v.text(d["notes"], 500), item_id),
+            )
+        except sqlite3.IntegrityError:
+            raise ApiError("Ya hay un entreno igual en esa fecha y hora", 409) from None
+    return jsonify({"ok": True, "id": item_id, "kcal": kcal})
+
+
 @app.delete("/api/workouts/<int:item_id>")
 def delete_workout(item_id: int):
     with con() as db:
@@ -416,6 +449,51 @@ def api_exercises():
     return jsonify({"ok": True})
 
 
+def _is_catalogue_recipe(payload: str) -> bool:
+    try:
+        return bool(json.loads(payload or "{}").get("recipe"))
+    except (json.JSONDecodeError, AttributeError):
+        return False
+
+
+def _own_template(db: sqlite3.Connection, item_id: int) -> sqlite3.Row:
+    row = db.execute("SELECT * FROM templates WHERE id=?", (item_id,)).fetchone()
+    if not row:
+        raise ApiError("Receta no encontrada", 404)
+    if _is_catalogue_recipe(row["payload"]):
+        raise ApiError("Las recetas del catálogo no se cambian", 409)
+    return row
+
+
+@app.put("/api/templates/<int:item_id>")
+def update_template(item_id: int):
+    """Rename one of your own recipes or save other grams in it."""
+    d = v.json_body()
+    with con() as db:
+        row = _own_template(db, item_id)
+        name = v.text(d.get("name", row["name"]), 120)
+        if not name:
+            raise ApiError("Falta el nombre")
+        payload = json.loads(row["payload"] or "{}")
+        if "items" in d:
+            items = _meal_items_from_payload(db, d["items"])
+            payload["items"] = [{"food": i["food_name"], "grams": i["grams"]} for i in items]
+        try:
+            db.execute("UPDATE templates SET name=?,payload=? WHERE id=?", (name, v.strict_json(payload), item_id))
+        except sqlite3.IntegrityError:
+            raise ApiError("Ya hay una receta con ese nombre: ponle otro", 409) from None
+    return jsonify({"ok": True})
+
+
+@app.delete("/api/templates/<int:item_id>")
+def delete_template(item_id: int):
+    with con() as db:
+        _own_template(db, item_id)
+        undo = dpp_undo.delete(db, "templates", item_id)
+    dpp_photos.delete_photo("templates", item_id)
+    return jsonify({"ok": True, "undo": undo})
+
+
 @app.post("/api/templates")
 def api_templates():
     d = v.json_body()
@@ -430,6 +508,9 @@ def api_templates():
     if not isinstance(payload, dict):
         raise ApiError("Plantilla no válida")
     with con() as db:
+        old = db.execute("SELECT payload FROM templates WHERE name=?", (name,)).fetchone()
+        if old and _is_catalogue_recipe(old["payload"]) and not payload.get("recipe"):  # its steps would be lost
+            raise ApiError("Ya hay una receta con ese nombre: ponle otro", 409)
         db.execute("INSERT INTO templates(name,notes,kind,payload) VALUES(?,?,?,?) ON CONFLICT(name) DO UPDATE SET notes=excluded.notes,kind=excluded.kind,payload=excluded.payload", (name, v.text(d.get("notes"), 500), v.text(d.get("kind"), 20) or "meal", v.strict_json(payload)))
     return jsonify({"ok": True})
 

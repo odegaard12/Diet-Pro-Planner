@@ -49,7 +49,7 @@
     const list = document.querySelector('#pantryList');
     if (!list) return;
     const q = normText(typed());
-    const seen = items.filter((i) => (q ? normText(`${i.name} ${i.notes || ''}`).includes(q) : filter === 'all' || stockOf(i) === filter));
+    const seen = items.filter((i) => (q ? matches(q, i.name, i.notes || '') : filter === 'all' || stockOf(i) === filter));
     const groups = Object.entries(CATEGORIES).map(([id, label]) => [label, seen.filter((i) => (CATEGORIES[i.category] ? i.category : 'other') === id).sort((a, b) => a.name.localeCompare(b.name, 'es'))]).filter(([, l]) => l.length);
     list.innerHTML = groups.map(([label, l]) => `<h3>${label}</h3><ul>${l.map(row).join('')}</ul>`).join('')
       || `<p class="muted pantry-none">${q ? `«${esc(typed())}» no está en tu despensa. Pulsa «Añadir».` : items.length ? 'Nada en esta lista.' : 'Apunta lo que tienes en casa: las recetas y el menú contarán con ello.'}</p>`;
@@ -73,6 +73,8 @@
   function edit(id) {
     const i = byId(id);
     if (!i) return;
+    // Another device may have changed the list while this sheet was open: work on the item that is in it now.
+    const now = () => byId(id) || named(i.name) || i;
     const options = (all, value) => Object.entries(all).map(([k, label]) => `<option value="${k}"${k === value ? ' selected' : ''}>${label}</option>`).join('');
     const d = dppSheet('Editar', `<form><div class="field"><label for="pantryEditName">Nombre</label><input id="pantryEditName" value="${esc(i.name)}" maxlength="120" required></div>
       <div class="field"><label for="pantryEditCategory">Grupo</label><select id="pantryEditCategory">${options(CATEGORIES, CATEGORIES[i.category] ? i.category : 'other')}</select></div>
@@ -82,15 +84,16 @@
     const val = (sel) => d.querySelector(sel).value.trim();
     d.querySelector('form').addEventListener('submit', (ev) => {
       ev.preventDefault();
-      const other = named(val('#pantryEditName'));
-      if (!val('#pantryEditName') || (other && other !== i)) return toast(other ? `Ya tienes «${other.name}»` : 'Escribe un nombre');
-      Object.assign(i, {name: val('#pantryEditName'), category: val('#pantryEditCategory'), priority: val('#pantryEditUse'), notes: val('#pantryEditNotes')});
+      const it = now(), other = named(val('#pantryEditName'));
+      if (!val('#pantryEditName') || (other && other !== it)) return toast(other ? `Ya tienes «${other.name}»` : 'Escribe un nombre');
+      Object.assign(it, {name: val('#pantryEditName'), category: val('#pantryEditCategory'), priority: val('#pantryEditUse'), notes: val('#pantryEditNotes')});
+      if (!items.includes(it)) items.push(it);
       dppCloseSheet(); changed();
     });
     d.querySelector('.danger').addEventListener('click', () => {
-      items = items.filter((x) => x !== i);
+      const it = now(); items = items.filter((x) => x !== it);
       dppCloseSheet(); changed();
-      toast(`${i.name}, borrado`, false, ['Deshacer', () => { items.push(i); changed(); }]);
+      toast(`${i.name}, borrado`, false, ['Deshacer', () => { items.push(it); changed(); }]);
     });
   }
 
@@ -106,7 +109,7 @@
   async function renderPantry() {
     setTitle('Despensa');
     $('#view').innerHTML = `<form class="pantry-add"><input id="pantryName" aria-label="Buscar o añadir a la despensa" placeholder="Buscar o añadir: pollo, yogur…" autocomplete="off" maxlength="120" enterkeyhint="done"><button class="btn">Añadir</button></form>
-      <div id="pantryFilters" class="chips food-kinds"></div><div id="pantryList"><p class="muted">Cargando…</p></div><div id="pantryCommon"></div>
+      <div id="pantryFilters" class="chips food-kinds" role="group" aria-label="Ver"></div><div id="pantryList"><p class="muted">Cargando…</p></div><div id="pantryCommon"></div>
       <p class="muted page-hint">Se guarda solo. Toca un nombre para cambiar el grupo, la nota o borrarlo.</p>`;
     $('.pantry-add').addEventListener('submit', (ev) => { ev.preventDefault(); add(typed()); });
     $('#pantryName').addEventListener('input', () => { if (loaded) draw(); });
@@ -117,7 +120,7 @@
   document.addEventListener('click', (ev) => {
     const b = page === 'pantry' && ev.target.closest?.('#view button');
     if (!b) return;
-    if (b.dataset.stock) { setStock(byId(b.dataset.id), b.dataset.stock); changed(); document.querySelector(`[data-id="${CSS.escape(b.dataset.id)}"][data-stock="${b.dataset.stock}"]`)?.focus({preventScroll: true}); }
+    if (b.dataset.stock) { const it = byId(b.dataset.id); if (!it) return draw(); setStock(it, b.dataset.stock); changed(); document.querySelector(`[data-id="${CSS.escape(b.dataset.id)}"][data-stock="${b.dataset.stock}"]`)?.focus({preventScroll: true}); }
     else if (b.dataset.edit) edit(b.dataset.edit);
     else if (b.dataset.add) add(b.dataset.add);
     else if (b.dataset.filter) { filter = b.dataset.filter; draw(); }

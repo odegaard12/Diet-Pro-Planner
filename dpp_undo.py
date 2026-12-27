@@ -14,7 +14,7 @@ from dpp_strava_legacy import unignore_strava_ids
 from dpp_validate import ApiError
 from flask import jsonify
 
-KINDS = ("meals", "workouts", "weights", "foods", "activity_plans")
+KINDS = ("meals", "workouts", "weights", "foods", "activity_plans", "templates")
 KEEP_SECONDS, KEEP_MAX = 600, 20
 _bin: dict[str, dict[str, Any]] = {}
 _lock = threading.Lock()
@@ -28,7 +28,7 @@ def delete(db: sqlite3.Connection, kind: str, item_id: int) -> str | None:
         return None
     items = [dict(r) for r in db.execute("SELECT * FROM meal_items WHERE meal_id=? ORDER BY id", (item_id,))] if kind == "meals" else []
     used_in = [r[0] for r in db.execute("SELECT id FROM meal_items WHERE food_id=?", (item_id,))] if kind == "foods" else []
-    photo = dpp_photos.read_photo("foods", item_id) if kind == "foods" else None
+    photo = dpp_photos.read_photo(kind, item_id) if kind in ("foods", "templates") else None
     db.execute(f"DELETE FROM {kind} WHERE id=?", (item_id,))
     token = secrets.token_hex(8)
     with _lock:
@@ -71,5 +71,5 @@ def register_undo_routes(app) -> None:
             raise ApiError("Ese registro ya existe", 409) from exc
         unignore_strava_ids(saved["strava"])
         if saved["photo"]:
-            dpp_photos.write_photo("foods", new_id, saved["photo"])
+            dpp_photos.write_photo(saved["kind"], new_id, saved["photo"])
         return jsonify({"ok": True, "id": new_id})

@@ -24,7 +24,7 @@
   HttpOnly, SameSite=Lax cookie (`DPP_COOKIE_SECURE=1` behind HTTPS, which also enables HSTS).
 - CSRF: cookie-authenticated writes must come from the same origin (`Origin`/`Referer` = this host,
   `Sec-Fetch-Site: same-origin` when sent) with a JSON or multipart body; HTML forms from other sites are rejected.
-- Behind a reverse proxy, set `DPP_TRUSTED_PROXIES` so the limiter sees real client addresses (otherwise every client shares the proxy's address).
+- Behind a reverse proxy, set `DPP_TRUSTED_PROXIES` so the limiter sees real client addresses (otherwise every client shares the proxy's address). The address used is the last one in `X-Forwarded-For` that is not one of your proxies.
 - `/health` stays public for Docker and uptime checks.
 - Strava `client_secret` is read from `STRAVA_CLIENT_SECRET` only and is never stored in `data/integrations.json`.
 
