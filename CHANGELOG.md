@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.22.0
+
+**Changed**
+- "Recetas" on the phone: kcal and protein sit under the name, which now gets the whole width. More recipes fit on the screen and the names break less.
+- "Filtrar y ordenar" shows an arrow, so it is clear whether it is open or closed.
+- Empty lists no longer show two lines one on top of the other.
+
 ## v0.21.0
 
 **Changed**
