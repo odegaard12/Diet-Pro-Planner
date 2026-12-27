@@ -137,7 +137,7 @@
   }
 
   async function renderProgress() {
-    $('#view').innerHTML = '<section class="card"><h3>Calculando progreso…</h3><p class="muted">Tendencia, ritmo, gasto real y adherencia.</p></section>';
+    $('#view').innerHTML = '<section class="card"><h3>Calculando progreso…</h3><p class="muted">Tu peso, lo que comes y lo que gastas.</p></section>';
     try {
       data = await api(`/api/analytics/overview?days=${range}`);
       if (page !== 'progress') return;

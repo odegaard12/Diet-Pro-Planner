@@ -9,12 +9,21 @@ let mealDraft = {};
 let mealEdit = null; // the logged meal being corrected: {id, was, from, kept: the draft that waits meanwhile}
 let mealHeadOpen = false;
 
-function mealTypeNow(h = new Date().getHours()) { return h < 12 ? 'Desayuno' : h < 16 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
+function mealTypeNow(h = new Date().getHours()) { return h < 5 ? 'Cena' : h < 12 ? 'Desayuno' : h < 16 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
 function keepDraft(el) { mealDraft[el.id] = el.value; mealHead(); mealTotals(); if (el.id === 'mName') renderSuggestions(); }
 function mealHead() {
-  const d = mealDraft.mDate || day(), box = $('#mWhen');
-  if (box) box.innerHTML = `<b>${esc(mealDraft.mName || mealTypeNow())}</b> ${d === today() ? 'hoy' : esc(shortDate(d))} a las ${esc(mealDraft.mTime || nowHM())}`;
+  const box = $('#mWhen'); if (!box) return;
+  const d = $('#mDate').value || day(); // what is saved is what the fields hold: say exactly that
+  box.innerHTML = `<b>${esc($('#mName').value)}</b> ${d === today() ? 'hoy' : esc(shortDate(d))} a las ${esc($('#mTime').value)}`;
+  $('#mAyer').hidden = !!mealEdit || d !== today() || new Date().getHours() >= 5;
 }
+/* Dinner written after midnight belongs to the day that has just ended. */
+function mealYesterday() {
+  $('#mDate').value = mealDraft.mDate = window.DPPWeek.addDays(today(), -1); $('#mTime').value = mealDraft.mTime = '23:59';
+  mealHead(); mealTotals();
+}
+/* Nothing written yet: the screen can be drawn again with the day and the hour of now. */
+const mealBlank = () => !mealItems.length && !mealEdit && !Object.keys(mealDraft).length && !$('#foodSearch')?.value;
 
 function renderRegister() {
   const type = mealDraft.mName || mealTypeNow();
@@ -29,6 +38,7 @@ function renderRegister() {
           <div class="field"><label>Hora</label><input id="mTime" type="time" value="${esc(mealDraft.mTime || nowHM())}" oninput="keepDraft(this)"></div>
           <div class="field"><label>Notas</label><input id="mNotes" value="${esc(mealDraft.mNotes || '')}" oninput="keepDraft(this)" placeholder="opcional"></div>
         </div></details>
+      <button id="mAyer" class="text-btn" type="button" onclick="mealYesterday()" hidden>Es la cena de ayer</button>
       <div id="mealBuilder" class="meal-items"></div>
     </section>
     <section class="card add-food-panel" aria-label="Añadir alimento">
