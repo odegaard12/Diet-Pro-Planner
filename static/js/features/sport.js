@@ -21,7 +21,7 @@
     const kcal = Number(w.kcal) > 0 ? (estimated(w) ? '≈ ' : '') + fmt(w.kcal) : '—';
     const note = cleanWorkoutNote(w.notes);
     return `<details class="t-row"><summary aria-label="${esc(`${when}, ${w.name || 'Entreno'}, ${fmt(w.minutes)} minutos, ${fmt(w.kcal)}\u00a0kcal`)}"><span>${esc(when)}</span><b>${esc(w.name || 'Entreno')}</b><span class="n">${num(w.minutes)}</span><span class="n">${num(w.distance_km)}</span><span class="n">${kcal}</span></summary>
-      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p>${w.source === 'strava' ? '' : `<button class="btn small secondary" type="button" onclick="editWorkout(${Number(w.id)})">Corregir</button>`}<button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
+      <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p>${w.source === 'strava' ? '' : `<button class="btn small secondary" type="button" onclick="repeatWorkout(${Number(w.id)})">Repetir hoy</button><button class="btn small secondary" type="button" onclick="editWorkout(${Number(w.id)})">Corregir</button>`}<button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
   }
 
   /* Whole week, also when "Ver más" still hides part of it. */
@@ -35,6 +35,17 @@
     return `<h3 class="t-week" aria-label="${esc(`${name}: ${fmt(t.minutes)} minutos, ${num(t.km)} km, ${kcal}\u00a0kcal`)}"><span>${esc(name)}</span><span class="n">${num(t.minutes)}</span><span class="n">${num(t.km)}</span><span class="n">${kcal}</span></h3>`;
   }
 
+  /* "Diciembre: 5 sesiones · 306 min · 2.320 kcal" and how many there were the month before. */
+  function monthLine(all, iso) {
+    const name = (ym) => at(ym + '-15').toLocaleDateString('es-ES', {month: 'long'}), of = (ym) => all.filter((w) => w.date.startsWith(ym) && w.date <= iso);
+    const now = iso.slice(0, 7), before = addDays(now + '-01', -1).slice(0, 7), l = of(now), old = of(before);
+    if (!l.length && !old.length) return '';
+    const sum = (k) => l.reduce((a, w) => a + Number(w[k] || 0), 0);
+    const facts = [`${l.length} ${l.length === 1 ? 'sesión' : 'sesiones'}`, sum('minutes') ? `${fmt(sum('minutes'))}\u00a0min` : '', sum('distance_km') ? `${fmt(sum('distance_km'))}\u00a0km` : ''].filter(Boolean).join('\u00a0· ');
+    return `En ${name(now)}, ${facts}${old.length ? ` (en todo ${name(before)}, ${old.length})` : ''}`;
+  }
+  window.DPPWeek.monthLine = monthLine;
+
   window.renderSport = function () {
     const all = [...state.workouts].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     const last7 = all.filter((w) => w.date > addDays(today(), -7) && w.date <= today());
@@ -47,10 +58,16 @@
       return head + row(w);
     }).join('');
     $('#view').innerHTML = `<div class="page-bar"><p><b>Últimos 7 días</b><br>${last7.length ? facts : 'Sin entrenos'}</p><button class="btn" type="button" onclick="openWorkoutForm()">+ Entreno</button></div>
+      ${all.length ? `<p class="page-sum">${esc(monthLine(all, today()))}</p>` : ''}
       ${rows ? `<div class="t-table t-sport"><div class="t-head" aria-hidden="true"><span>Día</span><span>Entreno</span><span class="n">min</span><span class="n">km</span><span class="n">kcal</span></div>${rows}</div>` : '<div class="empty">Aún no hay entrenos. Conecta Strava y entran solos, o añade uno a mano.</div>'}${moreButton('sport', all.length)}`;
   };
 
   window.editWorkout = (id) => openWorkoutForm(state.workouts.find((w) => Number(w.id) === Number(id)));
+  /* A new one like it, for today. The kcal and the notes (heart rate, how it felt) belong to that other day. */
+  window.repeatWorkout = (id) => {
+    const w = state.workouts.find((x) => Number(x.id) === Number(id));
+    openWorkoutForm({name: w.name, date: today(), minutes: w.minutes, distance_km: w.distance_km});
+  };
   /* The same sheet adds a workout (empty or with what was planned) and, given a saved one, corrects it. */
   window.openWorkoutForm = function (w) {
     const val = (k) => (Number(w?.[k]) > 0 ? ` value="${Number(w[k])}"` : '');

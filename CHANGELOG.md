@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.27.0
+
+**Added**
+- A workout written by hand can be repeated today from its row, as meals already could.
+- "Entrenos" sums up the current month next to the last seven days.
+
 ## v0.26.0
 
 **Added**
