@@ -10,7 +10,7 @@ const src = fs.readFileSync(path.join(__dirname, '../../static/js/features/histo
 function open(meals, workouts) {
   const els = {};
   const c = {state: {meals, workouts}, needHistory: () => {}, matches: (q, ...t) => { const n = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n(q).split(/\s+/).every((w) => n(t.join(' ')).includes(w)); }, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
-    cleanWorkoutNote: (n) => n || '', normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
+    cleanWorkoutNote: (n) => n || '', foodAmount: (i) => `${i.food_name} ${i.grams} g`, normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
   c.window = c;
   vm.runInContext(src, vm.createContext(c));
   c.renderHistory();
@@ -62,4 +62,13 @@ test('only one kind, only one month', () => {
   h.c.dppHistoryFilter('kind', 'sport');
   assert.match(h.lead(), /^1 entreno\. /);
   assert.match(h.list(), /hist-total" hidden/); // the day also had meals: its total would be wrong
+});
+
+test('a month tells its averages, without today nor the days marked as incomplete', () => {
+  const days = ['2027-03-10', '2027-03-09', '2027-03-08', '2027-03-07', '2027-03-06'].map((d, i) => ({...meal(i + 1, d, 'Comida', ['Arroz']), totals: {kcal: d.endsWith('06') ? 100 : 2000 + i, protein: 100}}));
+  const h = open(days, []);
+  assert.doesNotMatch(h.lead(), /De media/);
+  h.c.state.incomplete_days = ['2027-03-06'];
+  h.c.dppHistoryFilter('month', '2027-03');
+  assert.match(h.lead(), /De media, 2\.?002\u00a0kcal y 100\u00a0g/);
 });

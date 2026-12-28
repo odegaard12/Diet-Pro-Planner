@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.29.0
+
+**Added**
+- "Solo sé las calorías", for eating out: a dish is logged by its name and its kcal, without looking for each food. It is marked "(a ojo)", and there are a few approximate figures to start from.
+- "Historial" with a month chosen tells the average kcal and protein per day.
+
+**Changed**
+- Tapping the same food twice adds both portions in one line.
+
+**Fixed**
+- "Menú > Compra": the buttons offered from the pantry had the grey border of the browser.
+
 ## v0.28.0
 
 **Added**

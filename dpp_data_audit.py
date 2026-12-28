@@ -52,7 +52,7 @@ def _meals(db, today: str) -> list[dict]:
     out = []
     gone = [f'{r["date"]} {r["meal"]}: {r["food_name"]}' for r in db.execute(
         "SELECT m.date, m.name AS meal, i.food_name FROM meal_items i JOIN meals m ON m.id = i.meal_id "
-        "WHERE i.food_id IS NULL AND NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = i.food_name) "
+        "WHERE i.food_id IS NULL AND i.food_name NOT LIKE '%(a ojo)' AND NOT EXISTS (SELECT 1 FROM foods f WHERE f.name = i.food_name) "
         "ORDER BY m.date DESC")]
     if gone:
         out.append(_finding("items_food_deleted", "info", "Comidas con alimentos que ya no están en el catálogo",

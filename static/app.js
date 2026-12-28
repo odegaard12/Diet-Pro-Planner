@@ -180,6 +180,9 @@ function latestWeight() { return [...state.weights].sort((a, b) => (b.date + b.t
 function foodByName(n) { return state.foods.find((f) => f.name === n); }
 function foodById(id) { return state.foods.find((f) => Number(f.id) === Number(id)); }
 function calcFood(f, g) { const k = Number(g || 0) / 100; return {food_id: f.id, food_name: f.name, grams: Number(g || 0), kcal: f.kcal * k, protein: f.protein * k, carbs: f.carbs * k, fat: f.fat * k, sugar: f.sugar * k, salt: f.salt * k}; }
+/* A dish logged only by its calories: no catalogue food behind it, so no grams to show. The server adds the mark. */
+const isGuess = (i) => /\(a ojo\)$/.test(i.food_name);
+const foodAmount = (i) => `${esc(i.food_name)}${isGuess(i) ? '' : ` ${fmt(i.grams)}\u00a0g`}`;
 function calcList(items) { return items.reduce((a, i) => { a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.fat += Number(i.fat || 0); a.carbs += Number(i.carbs || 0); a.oil += /^\s*(aceite|aove)\b/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a; }, {kcal: 0, protein: 0, fat: 0, carbs: 0, oil: 0}); }
 function shiftDay(n) { const d = new Date(day() + 'T12:00:00'); d.setDate(d.getDate() + n); setSelectedDate(localIso(d)); render(); }
 function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n); }

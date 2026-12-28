@@ -136,7 +136,7 @@ def _fi_confidence(item, food, grams):
     if "barcode" in text or "codigo" in text or "etiqueta" in text or "ocr" in text:
         source = 0.90
         source_label = "local_label_or_ocr"
-    elif any(x in text for x in ["estim", "casero", "mezclad", "gofre", "helado", "churrasco", "asador"]):
+    elif any(x in text for x in ["estim", "a ojo", "casero", "mezclad", "gofre", "helado", "churrasco", "asador"]):
         source = 0.55
         source_label = "estimated_or_composite"
     elif food:
