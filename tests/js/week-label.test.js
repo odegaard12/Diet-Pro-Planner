@@ -22,3 +22,12 @@ test('the year shows only where it is not the current one', () => {
   assert.equal(label('2027-01-04', '2026-12-21'), '21 – 27 dic 2026');
   assert.equal(label('2028-02-01', '2026-12-28'), '28 dic 2026 – 3 ene 2027');
 });
+
+test('a week adds up its own workouts, Monday to Sunday', () => {
+  const c = {today: () => '2026-12-24', localIso, DPP: {registerPage() {}}};
+  c.window = c;
+  vm.runInContext(src, vm.createContext(c));
+  const w = (date, minutes, distance_km, kcal) => ({date, minutes, distance_km, kcal, source: 'manual'});
+  const t = c.DPPWeek.weekTotals([w('2026-12-21', 5, 1, 10), w('2026-12-20', 60, null, 300), w('2026-12-14', 30, 5.5, 200), w('2026-12-13', 9, 9, 9)], '2026-12-14');
+  assert.deepEqual([t.minutes, t.km, t.kcal], [90, 5.5, 500]);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.24.0
+
+**Added**
+- "Deporte": each week shows its total minutes, kilometres and calories.
+
 ## v0.23.0
 
 **Changed**
