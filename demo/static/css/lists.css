@@ -33,6 +33,7 @@ details.card[open] { padding-bottom: 16px; }
 .t-sport .t-head, .t-sport .t-row > summary { grid-template-columns: 62px minmax(0, 1fr) 44px 44px 60px; }
 .t-weekplan .t-head, .t-weekplan .t-row > summary, .t-weekplan .t-line { grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr); }
 .t-head { padding: 10px 0; border-bottom: 1px solid var(--border-strong); color: var(--text-2); font-size: 14px; }
+.t-sport .t-week { display: grid; gap: 10px; align-items: baseline; grid-template-columns: minmax(0, 1fr) 44px 44px 60px; }
 .t-week { margin: 0; padding: 20px 0 8px; font-size: 15px; font-weight: 600; color: var(--text-2); }
 .t-row { border-bottom: 1px solid var(--border); }
 .t-row > summary, .t-line { min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none; }
@@ -74,6 +75,7 @@ button.t-row { border: 0; border-bottom: 1px solid var(--border); background: tr
   .sheet .row .field { justify-content: flex-end; }
   .sheet .row > .span-12, details.card .row > :not(.span-6) { grid-column: 1 / -1; }
   .t-sport .t-head, .t-sport .t-row > summary { grid-template-columns: 58px minmax(0, 1fr) 36px 38px 56px; gap: 8px; }
+  .t-sport .t-week { grid-template-columns: minmax(0, 1fr) 36px 38px 56px; gap: 8px; }
   .t-weekplan .t-head, .t-weekplan .t-row > summary, .t-weekplan .t-line { grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr); }
   .t-more { padding-left: 66px; }
 }

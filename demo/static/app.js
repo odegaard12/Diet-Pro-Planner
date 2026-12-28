@@ -399,10 +399,14 @@ function openWeightForm(w) { dppSheet(w ? 'Corregir peso' : 'Apuntar peso', weig
 const editWeight = (id) => openWeightForm(state.weights.find((w) => Number(w.id) === Number(id)));
 function renderWeights() {
   const all = [...state.weights].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const morning = all.filter((w) => w.official); // newest first: the next one is the weigh-in before
+  const change = (w) => { const before = morning[morning.indexOf(w) + 1]; if (!w.official || !before) return ''; const shown = (x) => parseFloat(kgText(x.kg).replace(',', '.')); const d = Math.round((shown(w) - shown(before)) * 10) / 10; // from the figures on screen, so they add up
+    return d ? `${d > 0 ? '+' : ''}${kgText(d)}` : 'igual'; };
+  const about = (w) => { const c = w.official && /^(por la )?mañana/i.test(w.context || '') ? '' : w.context; return [c, w.official ? '' : 'no cuenta para la gráfica'].filter(Boolean).map((x) => ' · ' + esc(x)).join(''); };
   $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Apuntar peso</h3>
       ${weightFields()}</div>
     <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
-    <div class="section-title"><div><h3>Historial</h3><p>${all.length} ${all.length === 1 ? 'registro' : 'registros. Toca uno para corregirlo.'}</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><button class="open-meal" type="button" title="Corregir este peso" onclick="editWeight(${Number(w.id)})"><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)} · ${w.official ? esc(w.context || 'por la mañana') : `${w.context ? esc(w.context) + ' · ' : ''}no cuenta para la gráfica`}</small></button><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
+    <div class="section-title"><div><h3>Historial</h3><p>${all.length} ${all.length === 1 ? 'registro' : 'registros. A la derecha, el cambio desde el anterior. Toca uno para corregirlo.'}</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><button class="open-meal" type="button" title="Corregir este peso" onclick="editWeight(${Number(w.id)})"><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)}${about(w)}</small></button><span class="w-change">${change(w)}</span><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
   drawWeightChart(); needHistory();
 }
 const deleteWeight = (id) => remove('/api/weights/' + Number(id), 'Peso borrado');

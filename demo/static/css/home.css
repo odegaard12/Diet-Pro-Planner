@@ -68,7 +68,6 @@
 .tl-card.sport { border-color: var(--border); background: transparent; }
 .tl-card.sport small { color: var(--warn); }
 .tl-card.sport strong { color: var(--primary); }
-.tl-card.empty-card { display: block; font-size: 14px; color: var(--text-2); }
 .tl-card.coach-card { display: block; margin-bottom: 0; border-style: dashed; border-color: var(--border); background: transparent; }
 .coach-kicker { font-size: 11px; font-weight: 700; color: var(--primary); }
 .coach-card .dpp-coach-visual { grid-template-columns: 1fr; gap: 10px; }

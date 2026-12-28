@@ -24,6 +24,17 @@
       <div class="t-more"><p>${esc(w.time || 'Sin hora')}${note ? ' · ' + esc(note) : ''}${w.source === 'strava' && /^\d+$/.test(w.external_id || '') ? ` · <a href="https://www.strava.com/activities/${w.external_id}" target="_blank" rel="noopener noreferrer">View on Strava</a>` : ''}</p>${w.source === 'strava' ? '' : `<button class="btn small secondary" type="button" onclick="editWorkout(${Number(w.id)})">Corregir</button>`}<button class="btn small danger" type="button" onclick="deleteWorkout(${Number(w.id)})">Borrar</button></div></details>`;
   }
 
+  /* Whole week, also when "Ver más" still hides part of it. */
+  function weekTotals(all, monday) {
+    const l = all.filter((w) => mondayOf(w.date) === monday), sum = (k) => l.reduce((a, w) => a + Number(w[k] || 0), 0);
+    return {minutes: sum('minutes'), km: sum('distance_km'), kcal: sum('kcal'), about: l.some((w) => Number(w.kcal) > 0 && estimated(w))};
+  }
+  window.DPPWeek.weekTotals = weekTotals;
+  function weekHead(m, t) {
+    const kcal = t.kcal ? (t.about ? '≈ ' : '') + fmt(t.kcal) : '—', name = weekLabel(m);
+    return `<h3 class="t-week" aria-label="${esc(`${name}: ${fmt(t.minutes)} minutos, ${num(t.km)} km, ${kcal}\u00a0kcal`)}"><span>${esc(name)}</span><span class="n">${num(t.minutes)}</span><span class="n">${num(t.km)}</span><span class="n">${kcal}</span></h3>`;
+  }
+
   window.renderSport = function () {
     const all = [...state.workouts].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     const last7 = all.filter((w) => w.date > addDays(today(), -7) && w.date <= today());
@@ -31,7 +42,7 @@
     const facts = [`${last7.length} ${last7.length === 1 ? 'sesión' : 'sesiones'}`, `${fmt(sum('minutes'))}\u00a0min`, sum('distance_km') ? `${fmt(sum('distance_km'))}\u00a0km` : '', `${fmt(sum('kcal'))}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
     let week = '';
     const rows = all.slice(0, listLimit('sport')).map((w) => {
-      const m = mondayOf(w.date), head = m === week ? '' : `<h3 class="t-week">${esc(weekLabel(m))}</h3>`;
+      const m = mondayOf(w.date), head = m === week ? '' : weekHead(m, weekTotals(all, m));
       week = m;
       return head + row(w);
     }).join('');
