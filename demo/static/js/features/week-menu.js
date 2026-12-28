@@ -115,14 +115,18 @@
     const rows = allRows(), left = rows.filter((r) => !r.done).length;
     return left ? `Te ${left === 1 ? 'falta' : 'faltan'} <b>${left}</b> de ${rows.length} para los próximos 7 días.` : `Ya lo tienes todo marcado (${rows.length}).`;
   }
+  function runningOut() {
+    const l = window.dppRunningOut(allRows().map((r) => r.name));
+    return l.length ? `<section class="shop"><h3>Se acaba en tu Despensa</h3><div class="chips">${l.map((s) => `<button type="button" class="chip" data-name="${esc(s.name)}" onclick="shopFromPantry(this)">+ ${esc(s.name)}${s.out ? '' : ' (queda poco)'}</button>`).join('')}</div></section>` : '';
+  }
   function shopHtml() {
     const list = groups(), planned = week().some((d) => SLOTS.some((s) => dish(menu(), d, s.id)));
     const add = '<form class="shop-add" onsubmit="shopAdd(event)"><input id="shopNew" maxlength="60" placeholder="Añadir otra cosa" aria-label="Añadir otra cosa a la lista" autocomplete="off"><button class="btn secondary">Añadir</button></form>';
-    if (!list.length) return `<div class="empty"><p>${planned ? 'Tienes en casa todo lo que piden los platos de estos días.' : 'La lista sale sola de los platos de la semana. Prepara antes el menú, o apunta aquí lo que quieras comprar.'}</p>${planned ? '' : '<button type="button" class="btn" onclick="menuView(\'week\')">Ir al menú</button>'}</div>${add}`;
+    if (!list.length) return `<div class="empty"><p>${planned ? 'Tienes en casa todo lo que piden los platos de estos días.' : 'La lista sale sola de los platos de la semana. Prepara antes el menú, o apunta aquí lo que quieras comprar.'}</p>${planned ? '' : '<button type="button" class="btn" onclick="menuView(\'week\')">Ir al menú</button>'}</div>${runningOut()}${add}`;
     return `<div class="page-bar"><p id="shopCount">${countText()}</p><button type="button" class="btn secondary" onclick="shopShare()">Compartir</button></div>
       ${list.map((g) => `<section class="shop"><h3>${esc(g.aisle)}</h3>${g.rows.map((r) => `<div class="shop-row"><label><input type="checkbox" value="${esc(r.name)}"${r.done ? ' checked' : ''} onchange="shopTick(this)"><span><b>${esc(r.name)}</b>${r.dishes.length ? `<small>${esc(r.dishes.slice(0, 2).join(', '))}${r.dishes.length > 2 ? ` y ${r.dishes.length - 2} más` : ''}</small>` : ''}</span><span class="n">${esc(r.qty)}</span></label>${r.extra ? `<button type="button" class="icon-btn" aria-label="Quitar ${esc(r.name)}" data-name="${esc(r.name)}" onclick="shopRemove(this)">×</button>` : ''}</div>`).join('')}</section>`).join('')}
-      ${add}<button type="button" class="btn" id="shopStore" onclick="shopStore(this)"${allRows().some((r) => r.done) ? '' : ' hidden'}>Guardar lo marcado en la Despensa</button>
-      <p class="muted page-hint">No sale lo que ya tienes en la Despensa ni los alimentos marcados como comprados. Cuando algo se acabe, ponlo como «No hay» en la Despensa y volverá a la lista.</p>`;
+      ${runningOut()}${add}<button type="button" class="btn" id="shopStore" onclick="shopStore(this)"${allRows().some((r) => r.done) ? '' : ' hidden'}>Guardar lo marcado en la Despensa</button>
+      <p class="muted page-hint">No sale lo que ya tienes en la Despensa ni los alimentos marcados como comprados. Lo que marques en la Despensa como «Poco» o «No» se ofrece aquí para añadirlo.</p>`;
   }
   window.shopTick = (box) => busy(null, async () => {
     const saving = change({done: {[box.value]: box.checked}}, false);
@@ -130,6 +134,7 @@
     await saving;
   });
   window.shopAdd = (ev) => { ev.preventDefault(); const name = $('#shopNew').value.trim(); if (name) busy(null, async () => { const saving = change({extra: {[name]: true}}); $('#shopNew')?.focus(); await saving; }); };
+  window.shopFromPantry = (btn) => busy(btn, () => change({extra: {[btn.dataset.name]: true}}));
   window.shopRemove = (btn) => busy(btn, () => change({extra: {[btn.dataset.name]: false}}));
   window.shopShare = () => {
     if (!allRows().some((r) => !r.done)) { toast('Ya lo tienes todo: no queda nada que compartir'); return; }
@@ -139,9 +144,9 @@
   };
   /* What was bought becomes "Disponible" in the pantry, so it leaves the list for good. */
   window.shopStore = (btn) => busy(btn, async () => {
-    const done = allRows().filter((r) => r.done), bought = done.filter((r) => !r.extra);
+    const done = allRows().filter((r) => r.done), items = done.length ? (await api('/api/pantry/v2')).pantry.items : [];
+    const bought = done.filter((r) => !r.extra || items.some((i) => normText(i.name) === normText(r.name))); // what was added by hand stays out unless the pantry has it
     if (bought.length) {
-      const items = (await api('/api/pantry/v2')).pantry.items;
       bought.forEach(({name}) => { const old = items.find((i) => normText(i.name) === normText(name)); if (old) Object.assign(old, {available: true, stock: 'ok'}); else items.push({name, available: true, stock: 'ok', category: pantryCategory(name)}); });
       await api('/api/pantry/v2', {method: 'POST', body: JSON.stringify({items})});
       await window.dppLoadPantryNames(true);
