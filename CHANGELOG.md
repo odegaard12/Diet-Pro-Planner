@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.23.0
+
+**Changed**
+- "Peso": each weigh-in shows the change since the one before, and no longer repeats "mañana" on every line.
+- "Hoy" is shorter when nothing has been logged yet: the empty "Tu día" is gone, since the top of the page already says so and has the buttons.
+
 ## v0.22.0
 
 **Changed**
