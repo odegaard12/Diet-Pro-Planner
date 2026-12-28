@@ -70,7 +70,8 @@ def fill(call) -> None:
             items = [{"food_name": i["food"], "grams": round(i["grams"] * 1.22)} for i in items]
             call("post", "/api/meals", {"date": day.isoformat(), "time": hour, "name": name, "items": items})
         if back % 2 == 0:
-            call("post", "/api/weights", {"date": day.isoformat(), "time": "07:30", "kg": round(68.2 + back * .062 + dice.uniform(-.35, .35), 1), "official": True})
+            call("post", "/api/weights", {"date": day.isoformat(), "time": "07:30", "kg": round(68.2 + back * .062 + dice.uniform(-.35, .35), 1), "official": True,
+                                          "waist": round(82 + back * .05, 1) if back % 14 == 0 else None})
         if day.weekday() in WORKOUTS and back and dice.random() < .85:
             name, minutes, km, kcal = WORKOUTS[day.weekday()]
             k = dice.uniform(.88, 1.12)

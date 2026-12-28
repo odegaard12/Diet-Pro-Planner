@@ -284,6 +284,12 @@ def _m13_recipe_guides(db: sqlite3.Connection) -> None:
         dpp_recipes.add_guides(db)
 
 
+def _m14_waist(db: sqlite3.Connection) -> None:
+    """Waist in cm, written with the weight on the days it is measured."""
+    if _table_exists(db, "weights") and "waist" not in _columns(db, "weights"):
+        db.execute("ALTER TABLE weights ADD COLUMN waist REAL")
+
+
 MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (1, "meals without UNIQUE constraint", _m1_meals_without_unique),
     (2, "indexes + workouts.source/external_id", _m2_indexes_and_workout_source),
@@ -298,6 +304,7 @@ MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (11, "second batch of built-in recipes", _m11_more_recipes),
     (12, "client_id on meals/weights/workouts (idempotent offline retries)", _m12_client_ids),
     (13, "step-by-step guides for built-in recipes", _m13_recipe_guides),
+    (14, "weights.waist", _m14_waist),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 

@@ -154,6 +154,12 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 190px; }
 .template-items { margin-top: 8px; }
 .template-item { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .template-item input { min-height: 48px; text-align: right; }
+.template-item .pot { display: block; color: var(--primary); }
+.template-item .pot:empty { display: none; }
+.waist-title { margin-top: 24px; }
+.portions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.portions label { font-size: 14px; color: var(--text-2); }
+.portions select { width: 100%; min-height: 48px; margin-top: 4px; }
 .template-card .totals { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--border-strong); background: transparent; font-size: 19px; }
 .template-card > .btn { width: 100%; min-height: 52px; margin-top: 14px; font-size: 17px; font-weight: 700; }
 

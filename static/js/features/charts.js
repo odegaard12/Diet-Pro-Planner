@@ -99,7 +99,8 @@
         el('path', {d: d.trim(), fill: 'none', stroke: color, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...(s.dash ? {'stroke-dasharray': '5 4'} : {})}, svg);
         const lastIdx = s.values.map((v, i) => (v !== null && v !== undefined && isFinite(v) ? i : -1)).filter((i) => i >= 0).pop();
         if (s.endLabel && lastIdx !== undefined) {
-          const before = s.values.slice(Math.max(0, lastIdx - 14), lastIdx).find((v) => v !== null && v !== undefined); // falling line: label goes below it
+          const known = (v) => v !== null && v !== undefined;
+          const before = s.values.slice(Math.max(0, lastIdx - 14), lastIdx).find(known) ?? s.values.slice(0, lastIdx).filter(known).at(-1); // falling line: label goes below it
           el('circle', {cx: x(lastIdx), cy: y(s.values[lastIdx]), r: 4, fill: color, stroke: 'var(--bg)', 'stroke-width': 2}, svg);
           el('text', {x: Math.min(x(lastIdx), W - R - 2), y: y(s.values[lastIdx]) + (before > s.values[lastIdx] ? 20 : -9), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: 'var(--text)'}, svg).textContent = `${nf(s.values[lastIdx], s.digits ?? 1)}${s.unit || ''}`;
         }
