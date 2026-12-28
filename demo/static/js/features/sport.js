@@ -46,20 +46,36 @@
   }
   window.DPPWeek.monthLine = monthLine;
 
+  /* One exercise at a time: "18 sesiones · 864 min · 162 km. La más larga, 12,4 km el 3 de mayo". */
+  let only = '';
+  function kindLine(l) {
+    const sum = (k) => l.reduce((a, w) => a + Number(w[k] || 0), 0), key = sum('distance_km') ? 'distance_km' : 'minutes', unit = key === 'minutes' ? 'min' : 'km';
+    const top = l.reduce((a, w) => (Number(w[key]) > Number(a[key]) ? w : a), l[0]);
+    const facts = [`${l.length} ${l.length === 1 ? 'sesión' : 'sesiones'}`, sum('minutes') ? `${fmt(sum('minutes'))}\u00a0min` : '', sum('distance_km') ? `${fmt(sum('distance_km'))}\u00a0km` : ''].filter(Boolean).join('\u00a0· ');
+    const y = top.date.slice(0, 4) === today().slice(0, 4) ? {} : {year: 'numeric'};
+    return facts + (l.length > 1 && Number(top[key]) > 0 ? `. La más larga, ${fmt(top[key])}\u00a0${unit} el ${at(top.date).toLocaleDateString('es-ES', {day: 'numeric', month: 'long', ...y})}` : '');
+  }
+  window.DPPWeek.kindLine = kindLine;
+  window.sportOnly = (name) => { only = name; renderSport(); document.querySelector('#sportKind')?.focus({preventScroll: true}); };
+
   window.renderSport = function () {
     const all = [...state.workouts].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     const last7 = all.filter((w) => w.date > addDays(today(), -7) && w.date <= today());
     const sum = (k) => last7.reduce((a, w) => a + Number(w[k] || 0), 0);
     const facts = [`${last7.length} ${last7.length === 1 ? 'sesión' : 'sesiones'}`, `${fmt(sum('minutes'))}\u00a0min`, sum('distance_km') ? `${fmt(sum('distance_km'))}\u00a0km` : '', `${fmt(sum('kcal'))}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
+    const count = new Map(); all.forEach((w) => { if (w.name) count.set(w.name, (count.get(w.name) || 0) + 1); });
+    if (!count.has(only)) only = '';
+    const kinds = [...count].sort((a, b) => b[1] - a[1]), seen = only ? all.filter((w) => w.name === only) : all;
+    const pick = kinds.length > 1 && all.length > 7 ? `<div class="list-bar"><label>Ver<select id="sportKind" onchange="sportOnly(this.value)"><option value="">Todos los entrenos</option>${kinds.map(([n, c]) => `<option value="${esc(n)}"${n === only ? ' selected' : ''}>${esc(n)} (${c})</option>`).join('')}</select></label></div>` : '';
     let week = '';
-    const rows = all.slice(0, listLimit('sport')).map((w) => {
-      const m = mondayOf(w.date), head = m === week ? '' : weekHead(m, weekTotals(all, m));
+    const rows = seen.slice(0, listLimit('sport')).map((w) => {
+      const m = mondayOf(w.date), head = m === week ? '' : weekHead(m, weekTotals(seen, m));
       week = m;
       return head + row(w);
     }).join('');
     $('#view').innerHTML = `<div class="page-bar"><p><b>Últimos 7 días</b><br>${last7.length ? facts : 'Sin entrenos'}</p><button class="btn" type="button" onclick="openWorkoutForm()">+ Entreno</button></div>
-      ${all.length ? `<p class="page-sum">${esc(monthLine(all, today()))}</p>` : ''}
-      ${rows ? `<div class="t-table t-sport"><div class="t-head" aria-hidden="true"><span>Día</span><span>Entreno</span><span class="n">min</span><span class="n">km</span><span class="n">kcal</span></div>${rows}</div>` : '<div class="empty">Aún no hay entrenos. Conecta Strava y entran solos, o añade uno a mano.</div>'}${moreButton('sport', all.length)}`;
+      ${pick}${all.length ? `<p class="page-sum">${esc(only ? kindLine(seen) : monthLine(all, today()))}</p>` : ''}
+      ${rows ? `<div class="t-table t-sport"><div class="t-head" aria-hidden="true"><span>Día</span><span>Entreno</span><span class="n">min</span><span class="n">km</span><span class="n">kcal</span></div>${rows}</div>` : '<div class="empty">Aún no hay entrenos. Conecta Strava y entran solos, o añade uno a mano.</div>'}${moreButton('sport', seen.length)}`;
   };
 
   window.editWorkout = (id) => openWorkoutForm(state.workouts.find((w) => Number(w.id) === Number(id)));
