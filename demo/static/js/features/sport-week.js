@@ -33,6 +33,25 @@
     return `<section class="${iso === today() ? 'is-today' : ''}">${plans.join('')}${extras.join('')}${none}</section>`;
   }
 
+  /* The same activities seven days later, without the cancelled ones or the days already gone. */
+  const nextWeek = (plans) => plans.filter((p) => p.manual_status !== 'cancelled' && addDays(p.date, 7) >= today()).map(({date, time, title, sport_type, minutes, distance_km, target_kcal, intensity, notes}) => ({date: addDays(date, 7), time, title, sport_type, minutes, distance_km, target_kcal, intensity, notes}));
+  window.dppNextWeek = nextWeek;
+
+  /* An empty week that is not over offers to repeat the one before it, when that one had something. */
+  async function offerRepeat() {
+    const from = monday, box = document.querySelector('#weekRepeat');
+    if (!box) return;
+    box.innerHTML = '';
+    if ((data.plans || []).length || from < mondayOf(today())) return;
+    const r = await api(`/api/activity-plan?from=${addDays(from, -7)}&to=${addDays(from, -1)}`).catch(() => null);
+    const plans = nextWeek(r?.plans || []);
+    if (from !== monday || !plans.length || !box.isConnected) return;
+    box.innerHTML = `<button class="btn secondary" type="button">Repetir la semana anterior (${plans.length} ${plans.length === 1 ? 'actividad' : 'actividades'})</button>`;
+    box.firstChild.onclick = (e) => busy(e.currentTarget, async () => {
+      try { for (const p of plans) await api('/api/activity-plan', {method: 'POST', body: JSON.stringify(p)}); toast('Semana planificada'); } finally { await loadWeek(); }
+    });
+  }
+
   function draw() {
     const box = document.querySelector('#weekTable');
     if (!box || !data) return;
@@ -47,7 +66,7 @@
     try {
       const r = await api(`/api/activity-plan?from=${from}&to=${addDays(from, 6)}`);
       if (from !== monday) return; // a faster tap already asked for another week
-      data = r; draw();
+      data = r; draw(); offerRepeat();
     } catch (e) {
       if (from !== monday) return;
       const box = document.querySelector('#weekTable');
@@ -60,6 +79,7 @@
     $('#view').innerHTML = `<div class="page-bar"><div class="week-nav"><button class="btn secondary" type="button" aria-label="Semana anterior" onclick="activityPlanMoveWeek(-1)">‹</button><b>${esc(weekLabel(monday))}</b><button class="btn secondary" type="button" aria-label="Semana siguiente" onclick="activityPlanMoveWeek(1)">›</button>${now ? '' : '<button class="btn secondary" type="button" onclick="activityPlanMoveWeek(0)">Hoy</button>'}</div>
       <button class="btn" type="button" onclick="activityPlanForm()">+ Añadir</button></div>
       <p id="weekSummary" class="page-sum">&nbsp;</p><div id="weekTable" class="t-table t-weekplan"><div class="empty">Cargando…</div></div>
+      <p id="weekRepeat" class="page-hint"></p>
       <p class="muted page-hint">Lo hecho sale de Strava o de los entrenos que apuntas a mano. Toca un día vacío para planificarlo.</p>`;
     loadWeek();
   }
