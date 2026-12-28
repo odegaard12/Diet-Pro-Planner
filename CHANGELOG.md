@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.25.0
+
+**Changed**
+- Recipes and the weekly menu name what you are missing when it is one or two things ("te faltan pollo y arroz"), not just how many.
+
+**Fixed**
+- "Progreso" drew the protein goal at a lower figure than the one shown in "Hoy" and "Menú". It now shows the same goal and says from which amount a day counts.
+
 ## v0.24.0
 
 **Added**

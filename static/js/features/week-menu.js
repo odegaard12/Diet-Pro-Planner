@@ -37,7 +37,7 @@
     const sum = (k) => fmt(Math.round(on.reduce((a, d) => a + d[k], 0)));
     return `<section class="menu-day"><header><h3 class="cap">${esc(longDay(date).replace(/ de .*/, ''))}${date === today() ? ' <small>hoy</small>' : ''}</h3>${on.length ? `<span class="muted">${sum('kcal')}\u00a0kcal · ${sum('protein')}\u00a0g prot.</span>` : ''}</header>
       ${SLOTS.map((s, i) => { const d = dishes[i]; return d
-        ? `<button type="button" class="menu-dish" onclick="menuDish('${date}', '${s.id}')"><span class="muted">${s.label}</span><span><b>${esc(d.t.name)}</b><small>${esc([d.eaten ? 'ya apuntado' : '', times(d.x), d.info.mins ? `${d.info.mins}\u00a0min` : '', d.info.missing.length ? `faltan ${d.info.missing.length}` : 'todo en casa'].filter(Boolean).join('\u00a0· '))}</small></span><span class="n">${fmt(Math.round(d.kcal))}<small>kcal</small></span></button>`
+        ? `<button type="button" class="menu-dish" onclick="menuDish('${date}', '${s.id}')"><span class="muted">${s.label}</span><span><b>${esc(d.t.name)}</b><small>${esc([d.eaten ? 'ya apuntado' : '', times(d.x), d.info.mins ? `${d.info.mins}\u00a0min` : '', d.info.missing.length ? window.dppMissingText(d.info.missing) : 'todo en casa'].filter(Boolean).join('\u00a0· '))}</small></span><span class="n">${fmt(Math.round(d.kcal))}<small>kcal</small></span></button>`
         : `<button type="button" class="menu-dish" onclick="menuPick('${date}', '${s.id}')"><span class="muted">${s.label}</span><span class="muted">Elegir plato</span><span></span></button>`; }).join('')}</section>`;
   }
   function weekHtml() {
