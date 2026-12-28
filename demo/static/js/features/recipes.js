@@ -83,9 +83,9 @@
 
   const val = (id) => document.querySelector(id)?.value || '';
   /* The filters survive any redraw (reload, new photo, "Ver más", coming back to the tab). */
-  const FILTERS = ['tplFilter', 'tplTime', 'tplDiff', 'tplHome', 'tplSort', 'tplSana'];
+  const FILTERS = ['tplFilter', 'tplTime', 'tplDiff', 'tplHome', 'tplSort', 'tplSana', 'tplFits'];
   const kept = {}, wide = window.matchMedia('(min-width: 761px) and (min-height: 600px)');
-  const filtersOn = () => Boolean(Number(kept.tplTime) || kept.tplDiff || kept.tplHome || kept.tplSana || (kept.tplSort && kept.tplSort !== 'rec'));
+  const filtersOn = () => Boolean(Number(kept.tplTime) || kept.tplDiff || kept.tplHome || kept.tplSana || kept.tplFits || (kept.tplSort && kept.tplSort !== 'rec'));
   const keep = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el) kept[id] = el.type === 'checkbox' ? el.checked : el.value; });
   const restore = () => FILTERS.forEach((id) => { const el = document.getElementById(id); if (el && id in kept) { if (el.type === 'checkbox') el.checked = kept[id]; else el.value = kept[id]; } });
   const SORTS = {
@@ -93,21 +93,27 @@
     fast: (a, b) => (a.i.mins || 999) - (b.i.mins || 999),
     prot: (a, b) => b.i.per100 - a.i.per100,
     kcal: (a, b) => a.i.kcal - b.i.kcal,
+    often: (a, b) => (b.n - a.n) || SORTS.rec(a, b),
   };
+  /* A meal logged from a recipe keeps its name: that tells how many times each one was made. */
+  const timesMade = window.dppTimesMade = () => state.meals.reduce((made, m) => made.set(m.name, (made.get(m.name) || 0) + 1), new Map());
+  /* What is left of today, to see only the recipes that fit in it. Without a target there is nothing to compare with. */
+  const leftToday = window.dppLeftToday = () => { const d = window.dppDay(today()); return d.target ? Math.max(0, Math.round(d.target - d.kcal)) : null; };
 
   function renderList() {
     const box = document.querySelector('#tplList');
     if (!box) return;
     const q = val('#tplFilter').trim(); const maxMin = Number(val('#tplTime')); const diff = val('#tplDiff'); const home = val('#tplHome');
-    const sana = !!document.querySelector('#tplSana')?.checked;
+    const sana = !!document.querySelector('#tplSana')?.checked, fits = document.querySelector('#tplFits')?.checked ? leftToday() : null, made = timesMade();
     const list = state.templates.filter((t) => {
       if (cat !== 'all' && meta(t).category !== cat) return false;
       return !q || recipeMatches(q, t);
-    }).map((t) => ({t, i: window.dppRecipeInfo(t, meta(t).category)})).filter(({i}) => {
+    }).map((t) => ({t, i: window.dppRecipeInfo(t, meta(t).category), n: made.get(t.name) || 0})).filter(({i}) => {
       if (maxMin && !(i.mins && i.mins <= maxMin)) return false;
       if (diff && i.diff !== diff) return false;
       if (home === 'all' && (i.missing.length || !i.total)) return false;
       if (home === 'near' && (i.missing.length > 2 || !i.total)) return false;
+      if (fits !== null && Math.round(i.kcal) > fits) return false;
       return !sana || i.ok;
     }).sort(SORTS[val('#tplSort')] || SORTS.rec);
     const hint = document.querySelector('#tplCount'); if (hint) hint.textContent = list.length === state.templates.length ? `${list.length} recetas` : `${list.length} de ${state.templates.length}`;
@@ -121,6 +127,7 @@
   window.dppTplReset = () => { FILTERS.forEach((id) => { delete kept[id]; }); cat = 'all'; open = null; renderTemplates(); $('#tplFilter').focus(); };
 
   window.renderTemplates = function () {
+    const left = leftToday();
     $('#view').innerHTML = `<div class="food-search"><input id="tplFilter" type="search" placeholder="Plato o ingredientes: arroz pollo…" aria-label="Buscar receta" oninput="dppTplFilter()"></div>
       <div class="chips food-kinds" role="group" aria-label="Tipo">${CATS.map(([k, l]) => `<button type="button" class="chip${cat === k ? ' active' : ''}" aria-pressed="${cat === k}" onclick="dppTplCat('${k}')">${l}</button>`).join('')}</div>
       <details class="tpl-more"${wide.matches || filtersOn() ? ' open' : ''}><summary><span id="tplCount"></span><i>Filtrar y ordenar</i></summary>
@@ -128,8 +135,9 @@
         <label>Tiempo<select id="tplTime" onchange="dppTplFilter()"><option value="0">Cualquiera</option><option value="15">Hasta 15 min</option><option value="30">Hasta 30 min</option><option value="45">Hasta 45 min</option></select></label>
         <label>Dificultad<select id="tplDiff" onchange="dppTplFilter()"><option value="">Todas</option><option value="fácil">Fácil</option><option value="media">Media</option></select></label>
         <label>En casa<select id="tplHome" onchange="dppTplFilter()"><option value="">Da igual</option><option value="all">Tengo todo</option><option value="near">Me faltan 1 o 2</option></select></label>
-        <label>Ordenar<select id="tplSort" onchange="dppTplFilter()"><option value="rec">Recomendadas</option><option value="fast">Más rápidas</option><option value="prot">Más proteína por kcal</option><option value="kcal">Menos kcal</option></select></label>
+        <label>Ordenar<select id="tplSort" onchange="dppTplFilter()"><option value="rec">Recomendadas</option><option value="often">Las que más haces</option><option value="fast">Más rápidas</option><option value="prot">Más proteína por kcal</option><option value="kcal">Menos kcal</option></select></label>
         <label class="tpl-check"><input type="checkbox" id="tplSana" onchange="dppTplFilter()"> Solo sanas</label>
+        ${left === null ? '' : `<label class="tpl-check"><input type="checkbox" id="tplFits" onchange="dppTplFilter()"> Caben en lo que te queda hoy (${fmt(left)}\u00a0kcal)</label>`}
       </div>
       <p class="muted page-hint">«En casa» usa tu Despensa y los alimentos marcados como comprados; la sal, el agua y las especias cuentan siempre. Toca una receta para ver por qué es o no es sana.</p></details>
       <div id="tplList" class="food-rows"></div>`;
