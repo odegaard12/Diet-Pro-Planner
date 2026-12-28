@@ -27,7 +27,7 @@
       ${tile('Ritmo', rate === null ? '—' : `${signed(rate)}\u00a0kg/sem`, 'últimas 4 semanas', rateTone)}
       ${tile('Llegas a tu meta', s.eta ? longDate(s.eta) : '—', s.eta ? 'si sigues así' : 'sin ritmo de bajada suficiente')}
       ${tile('Gastas al día', t.tdee ? `${nf(t.tdee, 0)}\u00a0kcal` : t.logged_days >= 14 && t.weigh_ins >= 6 ? '—' : 'calculando', t.tdee ? 'medido con tus datos' : t.logged_days >= 14 && t.weigh_ins >= 6 ? 'los datos no cuadran' : `${t.logged_days || 0}/14 días · ${t.weigh_ins || 0}/6 pesajes`)}
-      ${tile('Días seguidos', `${s.streak_days} días`, s.logging_pct === null ? '' : `${s.logging_pct} % de días completos`, s.streak_days >= 7 ? 'good' : '')}
+      ${tile('Días seguidos', `${s.streak_days} ${s.streak_days === 1 ? 'día' : 'días'}`, s.logging_pct === null ? '' : `${s.logging_pct} % de días completos`, s.streak_days >= 7 ? 'good' : '')}
     </section>`;
   }
 

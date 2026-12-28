@@ -393,12 +393,18 @@ function weightNote() {
   const delta = Number(ws.at(-1).kg) - Number(ws[0].kg), r = window.dppWeightRate();
   return `${r ? `<b class="${r.tone}">${r.label}</b>: ${r.rate.toLocaleString('es-ES', {maximumFractionDigits: 2}).replace('-', '−')}\u00a0kg por semana en las últimas 4. ` : ''}${delta > 0 ? '+' : ''}${kgText(delta)}\u00a0kg desde el ${esc(window.friendlyDate(ws[0].date).toLowerCase())}.`;
 }
+/* Waist against height: half of the height is the usual reference for the fat around the organs. */
+function waistRatio(waist, height) {
+  if (!(waist > 0 && height > 0)) return '';
+  const half = Math.round(height * 5) / 10;
+  return waist < half ? ` Es menos de la mitad de tu altura (${kgText(half)}\u00a0cm), que es lo que se recomienda.` : ` Se recomienda que no llegue a la mitad de tu altura: ${kgText(half)}\u00a0cm.`;
+}
 /* The waist, oldest first: often it goes down in weeks when the weight does not. */
 const waists = () => state.weights.filter((w) => Number(w.waist) > 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 function waistNote() {
   const l = waists(), end = l.at(-1); if (!end) return '';
   const from = l.find((w) => (new Date(end.date) - new Date(w.date)) / 86400000 <= 90), d = Math.round((end.waist - from.waist) * 10) / 10;
-  return `${l.length > 2 ? 'Ahora' : 'Cintura'}: <b>${kgText(end.waist)}\u00a0cm</b>${from.date === end.date ? `, medida el ${shortDate(end.date)}` : d ? `, ${kgText(Math.abs(d))}\u00a0cm ${d < 0 ? 'menos' : 'más'} que el ${shortDate(from.date)}` : `, igual que el ${shortDate(from.date)}`}.`;
+  return `${l.length > 2 ? 'Ahora' : 'Cintura'}: <b>${kgText(end.waist)}\u00a0cm</b>${from.date === end.date ? `, medida el ${shortDate(end.date)}` : d ? `, ${kgText(Math.abs(d))}\u00a0cm ${d < 0 ? 'menos' : 'más'} que el ${shortDate(from.date)}` : `, igual que el ${shortDate(from.date)}`}.${waistRatio(Number(end.waist), Number(window.DPP_PROFILE?.profile?.height_cm))}`;
 }
 function drawWeightChart() {
   drawSeries($('#wChart'), new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)])), 'Peso', 'kg', 'Peso de la mañana');

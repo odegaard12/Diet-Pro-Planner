@@ -297,7 +297,7 @@ def overview(days: int = 60) -> dict[str, Any]:
 
 
 def _fmt(value: float, digits: int = 0) -> str:
-    text = f"{value:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    text = f"{value:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".").replace("-", "−")
     return text
 
 
