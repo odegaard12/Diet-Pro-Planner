@@ -273,6 +273,16 @@ def delete_weight(item_id: int):
     return jsonify({"ok": True, "undo": undo})
 
 
+def _estimated_item(it: dict[str, Any]) -> dict[str, Any]:
+    """A dish logged only by its calories (eating out): no catalogue food behind it, and its name says so."""
+    name = re.sub(r"\s*\(a ojo\)$", "", v.text(it.get("food_name"), 80)) or "Comida"
+    kcal = v.number(it.get("kcal"), "kcal", minimum=1, maximum=5000)
+    protein = min(v.number(it.get("protein"), "proteína", default=0, maximum=300), kcal / 4)
+    rest = kcal - protein * 4  # nobody knows the split: half carbohydrate, half fat
+    return {"food_id": None, "food_name": f"{name} (a ojo)", "grams": 100.0, "kcal": round(kcal, 1), "protein": round(protein, 1),
+            "carbs": round(rest / 8, 1), "fat": round(rest / 18, 1), "sugar": 0.0, "salt": 0.0}
+
+
 def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any, meal_id: int | None = None) -> list[dict[str, Any]]:
     if not isinstance(items_in, list) or not items_in:
         raise ApiError("Añade alimentos")
@@ -282,6 +292,9 @@ def _meal_items_from_payload(db: sqlite3.Connection, items_in: Any, meal_id: int
     for it in items_in:
         if not isinstance(it, dict):
             raise ApiError("Alimento no válido")
+        if it.get("estimate"):
+            items.append(_estimated_item(it))
+            continue
         food = None
         food_id = v.integer_id(it.get("food_id"), "food_id")
         if food_id is not None:

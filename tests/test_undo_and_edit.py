@@ -164,5 +164,20 @@ class UndoAndEditTests(unittest.TestCase):
         self.assertEqual(len(self.logged()[0]["items"]), 2)
 
 
+    def test_a_dish_logged_only_by_its_calories(self) -> None:
+        guess = {"food_name": "Tapas", "estimate": True, "kcal": 700, "protein": 30}
+        head = {"date": DAY, "time": "21:00", "name": "Cena"}
+        meal_id = self.call("post", "/api/meals", {**head, "items": [guess, {"food_name": "Prueba uno", "grams": 100}]})["id"]
+        item = self.logged()[0]["items"][0]
+        self.assertEqual((item["food_name"], item["food_id"], item["kcal"], item["protein"]), ("Tapas (a ojo)", None, 700, 30))
+        self.assertAlmostEqual(item["protein"] * 4 + item["carbs"] * 4 + item["fat"] * 9, 700, delta=2)
+        # corrected, with its mark already in the name; the protein never adds up to more than the calories
+        self.call("put", f"/api/meals/{meal_id}", {**head, "items": [{**guess, "food_name": item["food_name"], "kcal": 100, "protein": 90}]})
+        item = self.logged()[0]["items"][0]
+        self.assertEqual((item["food_name"], item["kcal"], item["protein"], item["carbs"]), ("Tapas (a ojo)", 100, 25, 0))
+        for bad in ({"kcal": 0}, {"kcal": 90000}, {"kcal": "x"}, {"kcal": None}, {"protein": -5}):
+            self.call("post", "/api/meals", {**head, "items": [{**guess, **bad}]}, 400)
+
+
 if __name__ == "__main__":
     unittest.main()

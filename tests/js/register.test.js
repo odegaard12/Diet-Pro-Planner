@@ -47,3 +47,11 @@ test('usual meals: the most repeated at this time of day, with the last grams', 
 test('after midnight it is still dinner, not breakfast', () => {
   assert.deepEqual([0, 4, 5, 11, 12, 16, 20, 23].map((h) => load().mealTypeNow(h)), ['Cena', 'Cena', 'Desayuno', 'Desayuno', 'Comida', 'Merienda', 'Cena', 'Cena']);
 });
+
+test('a dish known only by its calories: named, marked and with a sane protein', () => {
+  const g = load().guessItem;
+  assert.deepEqual(plain(g(' Kebab ', 750, 35)), {food_id: null, food_name: 'Kebab (a ojo)', grams: 100, kcal: 750, protein: 35, carbs: 0, fat: 0, sugar: 0, salt: 0});
+  assert.equal(g('', 100, 90).food_name, 'Comida (a ojo)');
+  assert.equal(g('', 100, 90).protein, 25);
+  assert.equal(g('', 100, NaN).protein, 0);
+});

@@ -74,7 +74,8 @@ body:has(.meal-save .btn) .toast { bottom: calc(196px + env(safe-area-inset-bott
 #pantryList h3, #pantryCommon h3 { margin: 18px 0 2px; font-size: 14px; color: var(--text-2); }
 #pantryList ul { margin: 0; padding: 0; list-style: none; }
 #pantryCommon .chips { margin-top: 8px; }
-#pantryCommon .chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
+.sheet-body .chips { margin: 10px 0 14px; }
+button.chip:where(:not(.food-kinds *)) { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
 .pantry-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
 .pantry-name { min-height: 56px; padding: 6px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .pantry-name small { display: block; color: var(--text-2); font-size: 13px; }
