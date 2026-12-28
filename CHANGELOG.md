@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.26.0
+
+**Added**
+- An empty week in "Deporte > Semana" can repeat the plan of the week before with one tap.
+
+**Fixed**
+- Double lines at the end of the lists in "Ajustes".
+
 ## v0.25.0
 
 **Changed**

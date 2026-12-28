@@ -192,3 +192,4 @@
 .goals-fold > summary::after { content: "›"; grid-column: 2; grid-row: 1 / 3; color: var(--text-2); font-size: 22px; transition: transform .15s; }
 .goals-fold[open] > summary::after { transform: rotate(90deg); }
 .goals-fold[open] { padding-bottom: 16px; }
+.goals-fold:last-child { border-bottom: 0; }
