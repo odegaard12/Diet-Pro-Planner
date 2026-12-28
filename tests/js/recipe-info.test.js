@@ -48,7 +48,7 @@ test('pantry words match catalog names; oil and bought foods count as at home', 
   await c.dppLoadPantryNames();
   const i = c.dppRecipeInfo(tpl([{food: 'Pechuga de pollo', grams: 100}, {food: 'Huevo entero', grams: 60}, {food: 'Aceite de oliva', grams: 5}, {food: 'Bizcocho', grams: 20}], {}), 'comida');
   assert.deepEqual(Array.from(i.missing), ['Huevo entero']);
-  assert.equal(c.dppRecipeLine(i), 'te falta 1');
+  assert.equal(c.dppRecipeLine(i), 'te falta huevo entero');
 });
 
 test('a word in common is not enough: fried tomato, stock and short names', async () => {
@@ -62,4 +62,11 @@ test('foods packed in oil do not count as oil', () => {
   const c = load({foods, pantry: []});
   const i = c.dppRecipeInfo(tpl([{food: 'Sardinas en aceite (escurridas)', grams: 100}, {food: 'Aceite de oliva', grams: 5}], {}), 'comida');
   assert.equal(i.ok, true);
+});
+
+test('what is missing goes by name up to two things', () => {
+  const c = load({foods: FOODS, pantry: []});
+  assert.equal(c.dppMissingText(['Pechuga de pollo']), 'falta pechuga de pollo');
+  assert.equal(c.dppMissingText(['Arroz blanco (crudo)', 'Huevo entero']), 'faltan arroz blanco y huevo entero');
+  assert.equal(c.dppMissingText(['a', 'b', 'c']), 'faltan 3');
 });

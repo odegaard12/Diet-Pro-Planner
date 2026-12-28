@@ -73,12 +73,19 @@
     };
   };
 
+  /* What is missing, by name when it is one or two things ("pollo y arroz"); more than that, how many. */
+  function missingText(l) {
+    const short = l.map((n) => String(n).replace(/ *\(.*?\)/g, '').trim()).map((n) => n.charAt(0).toLowerCase() + n.slice(1));
+    return `${l.length === 1 ? 'falta' : 'faltan'} ${l.length > 2 ? l.length : short.join(' y ')}`;
+  }
+  window.dppMissingText = missingText;
+
   /* One line under the name: time · difficulty · at home. */
   window.dppRecipeLine = function (i) {
     const bits = [];
     if (i.mins) bits.push(`${i.mins}\u00a0min`);
     if (i.diff) bits.push(i.diff);
-    if (i.total) bits.push(i.missing.length ? `te ${i.missing.length === 1 ? 'falta' : 'faltan'} ${i.missing.length}` : 'lo tienes todo');
+    if (i.total) bits.push(i.missing.length ? `te ${missingText(i.missing)}` : 'lo tienes todo');
     return bits.join('\u00a0· ');
   };
 
