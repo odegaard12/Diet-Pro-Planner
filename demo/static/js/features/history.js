@@ -19,7 +19,7 @@
   };
 
   function mealRow(m) {
-    const items = (m.items || []).map((i) => `${esc(i.food_name)} ${fmt(i.grams)}\u00a0g`).join('\u00a0· ');
+    const items = (m.items || []).map(foodAmount).join('\u00a0· ');
     return `<div class="hist-row"><time>${esc(m.time || '')}</time><div class="hist-main"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name || 'Comida')}</b></button><span class="hist-kcal">${fmt(Math.round(m.totals?.kcal || 0))}\u00a0kcal · ${fmt(m.totals?.protein || 0)}\u00a0g prot</span>
       ${items ? `<p class="hist-items">${items}</p>` : ''}${m.notes ? `<p class="muted">${esc(m.notes)}</p>` : ''}</div>
       <div class="hist-actions"><button class="text-btn" type="button" aria-label="Repetir hoy" title="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">Repetir</button><button class="icon-btn" type="button" aria-label="Borrar comida" onclick="deleteMeal(${Number(m.id)})">×</button></div></div>`;
@@ -45,6 +45,14 @@
       <span class="hist-total"${query.trim() || kind ? ' hidden' : ''}><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
   }
 
+  /* What a normal day of these was like. Days with something missing, and today, would lower it. */
+  function average(days) {
+    const full = [...days].filter(([d, x]) => x.meals.length && d < today() && !(state.incomplete_days || []).includes(d));
+    if (full.length < 3) return '';
+    const mean = (key) => fmt(Math.round(full.reduce((a, [, x]) => a + x.meals.reduce((s, m) => s + (m.totals?.[key] || 0), 0), 0) / full.length));
+    return ` De media, ${mean('kcal')}\u00a0kcal y ${mean('protein')}\u00a0g de proteína al día.`;
+  }
+
   function drawList() {
     const inMonth = (x) => !month || String(x.date).startsWith(month);
     const meals = state.meals.filter((m) => kind !== 'sport' && inMonth(m) && has(m.name, m.notes, ...(m.items || []).map((i) => i.food_name)));
@@ -58,7 +66,7 @@
       ? `<button class="btn secondary more-btn" type="button" onclick="window.dppHistoryMore()">Ver días anteriores (${dates.length - shown})</button>` : '';
     const all = !query.trim() && !kind && !month;
     const count = [meals.length || all ? (meals.length >= 300 ? 'últimas ' : '') + plural(meals.length, 'comida') : '', workouts.length || all ? plural(workouts.length, 'entreno') : ''].filter(Boolean).join(' y ');
-    $('#histLead').textContent = !dates.length ? 'No hay nada con esa búsqueda.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count}. Toca una comida para corregirla.`;
+    $('#histLead').textContent = !dates.length ? 'No hay nada con esa búsqueda.' : query.trim() ? `${count} · la última vez, ${window.friendlyDate(dates[0]).toLowerCase()}` : `${count}.${(month && kind !== 'sport' && average(days)) || ' Toca una comida para corregirla.'}`;
     $('#histList').innerHTML = dates.slice(0, shown).map((d) => dayCard(d, days.get(d).meals, days.get(d).workouts)).join('') + more;
   }
 

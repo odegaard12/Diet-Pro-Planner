@@ -55,7 +55,7 @@
   function foodsTable(items, key, unit) {
     if (!items.length) return '<div class="empty">Sin datos.</div>';
     const max = Math.max(...items.map((i) => Number(i[key]) || 0)) || 1;
-    return `<ul class="pg-rank">${items.map((i) => `<li><div><b>${esc(i.name)}</b><small>${i.times} veces · ${nf(i.grams, 0)}\u00a0g</small></div><i><em style="width:${(Number(i[key]) || 0) / max * 100}%"></em></i><strong>${nf(i[key], 0)} ${unit}</strong></li>`).join('')}</ul>`;
+    return `<ul class="pg-rank">${items.map((i) => `<li><div><b>${esc(i.name)}</b><small>${i.times} ${i.times === 1 ? 'vez' : 'veces'}${isGuess({food_name: i.name}) ? '' : ` · ${nf(i.grams, 0)}\u00a0g`}</small></div><i><em style="width:${(Number(i[key]) || 0) / max * 100}%"></em></i><strong>${nf(i[key], 0)} ${unit}</strong></li>`).join('')}</ul>`;
   }
 
   function dailyTable(d) {

@@ -45,6 +45,7 @@ function renderRegister() {
       <div class="field"><label>Añadir alimento</label><input id="foodSearch" placeholder="pollo 150, yogur…" autocomplete="off" enterkeyhint="done" oninput="renderSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#suggestions button')?.click()}"></div>
       <div id="suggestions" class="suggestions"></div>
       <button class="btn secondary" type="button" onclick="go('templates')">Elegir una receta</button>
+      <button class="btn secondary" type="button" onclick="openGuess()">Solo sé las calorías</button>
     </section>
     <div id="mealSave" class="meal-save"></div>
   </div>`;
@@ -83,7 +84,7 @@ function renderSuggestions() {
   const usual = terms.length || mealItems.length ? [] : usualMeals();
   box.innerHTML = (usual.length ? `<h3>Lo de siempre</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
     + (scored.length ? scored.map(({f}) => { const g = grams || Number(f.typical_g) || 100; return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})"><span><b>${esc(f.name)}</b><small>${fmt(g)}\u00a0g · ${fmt(f.protein * g / 100)}\u00a0g prot.${f.brand && f.brand !== 'Genérico (aprox.)' ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></span><span class="n">${fmt(Math.round(f.kcal * g / 100))}<small>kcal</small></span></button>`; }).join('')
-      : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a></div>');
+      : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a> o <a href="#" onclick="openGuess($(\'#foodSearch\').value);return false">apuntar solo sus calorías</a></div>');
 }
 
 /* What is added goes above the list: keep the list where the finger is. */
@@ -97,13 +98,37 @@ function growMeal(change) {
 }
 function addFood(id, grams) {
   const f = foodById(id); if (!f) { toast('Ese alimento no está disponible; recarga la página'); return; }
-  growMeal(() => mealItems.push(calcFood(f, Number(grams) || Number(f.typical_g) || 100)));
+  growMeal(() => {
+    const g = Number(grams) || Number(f.typical_g) || 100, had = mealItems.findIndex((i) => Number(i.food_id) === Number(f.id));
+    if (had < 0) mealItems.push(calcFood(f, g)); else mealItems[had] = calcFood(f, mealItems[had].grams + g); // twice the same food is one line with both portions
+  });
   if (matchMedia('(pointer: fine)').matches) $('#foodSearch')?.focus(); // on a phone it would open the keyboard
+}
+/* Eating out: nobody knows the grams. The name and the calories are enough, with a few figures to go by. */
+const GUESSES = [['Menú del día', 900, 40], ['Hamburguesa con patatas', 1000, 40], ['Pizza entera', 1000, 40], ['Kebab', 750, 35], ['Tapas', 700, 30], ['Postre', 350, 5]];
+function openGuess(name = '') {
+  dppSheet('Solo las calorías', `<p class="muted">Para cuando comes fuera y no sabes los gramos.</p>
+    <div class="chips">${GUESSES.map(([n], i) => `<button type="button" class="chip" onclick="fillGuess(${i})">${esc(n)}</button>`).join('')}</div>
+    <div class="field"><label>Qué comiste</label><input id="gsName" maxlength="70" value="${esc(name)}" placeholder="Ej. Cena en casa de Ana"></div>
+    <div class="row"><div class="field span-6"><label>Calorías (kcal)</label><input id="gsKcal" type="number" inputmode="numeric" min="1" max="5000"></div>
+    <div class="field span-6"><label>Proteína (g)</label><input id="gsProt" type="number" inputmode="numeric" min="0" max="300" placeholder="si la sabes"></div></div>
+    <p class="muted">Las de los botones son cifras aproximadas: cámbialas si sabes más.</p>
+    <button class="btn block" type="button" onclick="addGuess()">Añadir a la comida</button>`);
+}
+function fillGuess(i) { const [n, kcal, prot] = GUESSES[i]; $('#gsName').value = n; $('#gsKcal').value = kcal; $('#gsProt').value = prot; }
+function guessItem(name, kcal, protein) {
+  return {food_id: null, food_name: `${String(name || '').trim() || 'Comida'} (a ojo)`, grams: 100, kcal, protein: Math.min(Math.max(0, protein || 0), kcal / 4), carbs: 0, fat: 0, sugar: 0, salt: 0};
+}
+function addGuess() {
+  const kcal = Number($('#gsKcal').value);
+  if (!(kcal >= 1 && kcal <= 5000)) { toast('Pon las calorías, entre 1 y 5000'); $('#gsKcal').focus(); return; }
+  const item = guessItem($('#gsName').value, kcal, Number($('#gsProt').value));
+  dppCloseSheet(); growMeal(() => mealItems.push(item));
 }
 const asItem = (i) => ({food_id: i.food_id, food_name: i.food_name, grams: Number(i.grams), kcal: i.kcal, protein: i.protein, carbs: i.carbs, fat: i.fat, sugar: i.sugar, salt: i.salt});
 function repeatIntoMeal(id) {
   const m = state.meals.find((x) => Number(x.id) === Number(id)); if (!m) return;
-  mealItems = m.items.map((i) => { const f = foodByName(i.food_name); return f ? calcFood(f, i.grams) : null; }).filter(Boolean);
+  mealItems = m.items.map((i) => { const f = foodByName(i.food_name); return f ? calcFood(f, i.grams) : isGuess(i) ? asItem(i) : null; }).filter(Boolean);
   if (!MEAL_TYPES.includes(m.name)) mealDraft.mName = m.name;
   renderRegister(); window.scrollTo({top: 0});
   toast(mealItems.length < m.items.length ? 'Algún alimento ya no está en tu catálogo: revísalo' : 'Cambia lo que haga falta y guarda');
@@ -134,7 +159,7 @@ function mealTotals() {
 function renderMealBuilder() {
   const box = $('#mealBuilder'), save = $('#mealSave'); if (!box) return;
   const n = mealItems.length;
-  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${itemFigures(it)}</small></div><label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" oninput="changeMealGram(${idx},this)" onchange="this.value=mealItems[${idx}].grams"> g</label><button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice"></p>`
+  box.innerHTML = n ? `${mealItems.map((it, idx) => `<div class="item-row"><div><b>${esc(it.food_name)}</b><small>${itemFigures(it)}</small></div>${isGuess(it) ? `<label class="grams"><input type="number" inputmode="numeric" min="1" max="5000" value="${Math.round(it.kcal)}" aria-label="Calorías de ${esc(it.food_name)}" onfocus="this.select()" oninput="changeGuess(${idx},this)" onchange="this.value=Math.round(mealItems[${idx}].kcal)"> kcal</label>` : `<label class="grams"><input type="number" inputmode="decimal" min="0" value="${Number(it.grams)}" aria-label="Gramos de ${esc(it.food_name)}" onfocus="this.select()" oninput="changeMealGram(${idx},this)" onchange="this.value=mealItems[${idx}].grams"> g</label>`}<button class="icon-btn" type="button" aria-label="Quitar ${esc(it.food_name)}" onclick="removeMealItem(${idx})">×</button></div>`).join('')}<p class="meal-advice"></p>`
     : '<p class="muted">Toca un alimento de la lista para añadirlo.</p>';
   save.innerHTML = n ? `<p></p><button class="btn" type="button" onclick="saveMeal(this)">${mealEdit ? 'Guardar cambios' : 'Guardar comida'}</button>
     <span>${mealEdit ? '<button class="text-btn" type="button" onclick="leaveMealEdit()">No cambiar nada</button>' : '<button class="text-btn" type="button" onclick="clearMeal()">Vaciar</button>'}<button class="text-btn" type="button" onclick="saveMealAsTemplate()">Guardar como receta</button></span>`
@@ -145,6 +170,11 @@ function changeMealGram(idx, input) {
   const it = mealItems[idx], f = foodById(it.food_id), g = Math.max(0, Number(input.value) || 0), k = it.grams > 0 ? g / it.grams : 1;
   if (f) mealItems[idx] = calcFood(f, g);
   else if (g) ['grams', 'kcal', 'protein', 'carbs', 'fat', 'sugar', 'salt'].forEach((x) => { it[x] = Number(it[x]) * k; }); // no longer in the catalogue
+  input.closest('.item-row').querySelector('small').textContent = itemFigures(mealItems[idx]); mealTotals();
+}
+function changeGuess(idx, input) {
+  const kcal = Number(input.value); if (!(kcal >= 1 && kcal <= 5000)) return;
+  Object.assign(mealItems[idx], {kcal, protein: Math.min(mealItems[idx].protein, kcal / 4)});
   input.closest('.item-row').querySelector('small').textContent = itemFigures(mealItems[idx]); mealTotals();
 }
 function removeMealItem(idx) { mealItems.splice(idx, 1); renderMealBuilder(); renderSuggestions(); }
@@ -168,7 +198,7 @@ function leaveMealEdit() { const {from, kept} = mealEdit; mealEdit = null; mealI
 async function saveMeal(btn) {
   if (!mealItems.length) { toast('Añade alimentos'); return; }
   const body = {date: $('#mDate').value, time: $('#mTime').value, name: $('#mName').value, notes: $('#mNotes').value};
-  const items = mealItems.map((i) => ({food_id: i.food_id, food_name: i.food_name, grams: i.grams}));
+  const items = mealItems.map((i) => ({food_id: i.food_id, food_name: i.food_name, grams: i.grams, ...(isGuess(i) ? {estimate: true, kcal: i.kcal, protein: i.protein} : {})}));
   await busy(btn, async () => {
     if (mealEdit) {
       // Only the hour or the name changed: the figures stay as they were logged.
@@ -181,6 +211,7 @@ async function saveMeal(btn) {
   });
 }
 function saveMealAsTemplate() {
+  if (mealItems.some(isGuess)) { toast('Una receta necesita alimentos con sus gramos: quita lo apuntado a ojo'); return; }
   dppSheet('Guardar como receta', `<div class="field"><label>Nombre</label><input id="tplName" maxlength="80" placeholder="Ej. Desayuno de diario" value="${esc(MEAL_TYPES.includes(mealDraft.mName || mealTypeNow()) ? '' : mealDraft.mName)}"></div><button class="btn block" type="button" onclick="storeMealTemplate(this)">Guardar receta</button>`);
 }
 const storeMealTemplate = (btn) => busy(btn, async () => {

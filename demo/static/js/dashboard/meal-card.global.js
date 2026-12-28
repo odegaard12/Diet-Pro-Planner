@@ -33,7 +33,8 @@
   function itemSummary(items) {
     const list = Array.isArray(items) ? items : [];
     const shown = list.slice(0, 3).map((item) => {
-      return `${escapeHtml(itemName(item))} ${fmtNumber(item.grams)}\u00a0g`;
+      const name = itemName(item);
+      return escapeHtml(name) + (/\(a ojo\)$/.test(name) ? '' : ` ${fmtNumber(item.grams)}\u00a0g`);
     });
     const extra = list.length > 3 ? ` y ${list.length - 3} más` : '';
     return shown.join('\u00a0· ') + extra;
