@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.30.0
+
+**Added**
+- "Peso" also keeps the waist, on the days it is measured: it shows in the list, in its own chart and as the change in the last three months. It goes into the CSV export too.
+- Recipes: how much you eat (from half a portion to two) changes the grams that are logged, and how many people you cook for tells the total amount of each ingredient.
+
+**Fixed**
+- Changing the grams of a recipe did not change its calories on the screen until it was logged.
+
 ## v0.29.0
 
 **Added**

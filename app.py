@@ -237,6 +237,7 @@ def _weight_payload(d: dict[str, Any]) -> tuple:
         round(v.number(d.get("kg"), "kg", minimum=20, maximum=400), 2),
         1 if d.get("official") in (True, 1, "1", "true", "on") else 0,
         v.text(d.get("context"), 200),
+        None if d.get("waist") in (None, "") else round(v.number(d.get("waist"), "cintura", minimum=40, maximum=250), 1),
     )
 
 
@@ -248,7 +249,7 @@ def api_weights():
         wid = _existing_by_client_id(db, "weights", cid)
         if wid is not None:  # retried offline POST: same record, nothing inserted
             return jsonify({"ok": True, "id": wid, "duplicate": False})
-        cur = db.execute("INSERT OR IGNORE INTO weights(date,time,kg,official,context,client_id) VALUES(?,?,?,?,?,?)", (*_weight_payload(d), cid))
+        cur = db.execute("INSERT OR IGNORE INTO weights(date,time,kg,official,context,waist,client_id) VALUES(?,?,?,?,?,?,?)", (*_weight_payload(d), cid))
     return jsonify({"ok": True, "id": cur.lastrowid if cur.rowcount else None, "duplicate": not cur.rowcount})
 
 
@@ -256,11 +257,11 @@ def api_weights():
 def update_weight(item_id: int):
     body = v.json_body()
     with con() as db:
-        row = db.execute("SELECT date,time,kg,official,context FROM weights WHERE id=?", (item_id,)).fetchone()
+        row = db.execute("SELECT date,time,kg,official,context,waist FROM weights WHERE id=?", (item_id,)).fetchone()
         if not row:
             raise ApiError("Peso no encontrado", 404)
         try:  # fields left out keep their value (a missing date used to move the record to today)
-            db.execute("UPDATE weights SET date=?,time=?,kg=?,official=?,context=? WHERE id=?", (*_weight_payload({**dict(row), **body}), item_id))
+            db.execute("UPDATE weights SET date=?,time=?,kg=?,official=?,context=?,waist=? WHERE id=?", (*_weight_payload({**dict(row), **body}), item_id))
         except sqlite3.IntegrityError:
             raise ApiError("Ya hay un peso igual en esa fecha y hora", 409) from None
     return jsonify({"ok": True})

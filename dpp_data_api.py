@@ -27,7 +27,7 @@ _CSV_QUERIES = {
         " i.carbs, i.fat, i.sugar, i.salt, m.notes FROM meals m JOIN meal_items i ON i.meal_id = m.id"
         " ORDER BY m.date, m.time, m.id, i.id"
     ),
-    "weights": "SELECT date, time, kg, official, context FROM weights ORDER BY date, time, id",
+    "weights": "SELECT date, time, kg, waist, official, context FROM weights ORDER BY date, time, id",
     "workouts": "SELECT date, time, name, minutes, distance_km, kcal, notes FROM workouts ORDER BY date, time, id",
 }
 

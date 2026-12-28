@@ -179,5 +179,18 @@ class UndoAndEditTests(unittest.TestCase):
             self.call("post", "/api/meals", {**head, "items": [{**guess, **bad}]}, 400)
 
 
+    def test_waist_is_optional_kept_and_checked(self) -> None:
+        first = self.call("post", "/api/weights", {"date": DAY, "time": "07:30", "kg": 80, "waist": "92,5"})["id"]
+        self.call("post", "/api/weights", {"date": DAY, "time": "08:30", "kg": 81, "waist": ""})
+        waists = lambda: [w["waist"] for w in sorted(self.call("get", "/api/state")["weights"], key=lambda w: w["time"]) if w["date"] == DAY]
+        self.assertEqual(waists(), [92.5, None])
+        self.call("put", f"/api/weights/{first}", {"kg": 80.2})  # left out: it stays
+        self.assertEqual(waists(), [92.5, None])
+        self.call("put", f"/api/weights/{first}", {"waist": None})
+        self.assertEqual(waists(), [None, None])
+        for bad in (5, 900, "x"):
+            self.call("put", f"/api/weights/{first}", {"waist": bad}, 400)
+
+
 if __name__ == "__main__":
     unittest.main()
