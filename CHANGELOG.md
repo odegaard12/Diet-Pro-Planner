@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.28.0
+
+**Added**
+- The shopping list offers what is marked "Poco" or "No" in the pantry, to add it with one tap. Once bought and stored, the pantry shows it as available again.
+
 ## v0.27.0
 
 **Added**

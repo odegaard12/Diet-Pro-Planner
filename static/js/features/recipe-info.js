@@ -10,6 +10,7 @@
   /* Always counted as at home: seasoning and water. */
   const BASICS = /(^|\s)(sal|agua|pimienta|vinagre|comino|pimenton|curry|ras el hanout|ralladura|perejil|albahaca|hierbabuena|menta|especias?|aceite de oliva|aove)(\s|$)/;
   let pantry = [];
+  let short = []; // names running low or out
   let pantryLoaded = false;
 
   const tokens = (s) => normText(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !/^(con|sin|del|las|los|por)$/.test(w)).map((w) => w.replace(/(es|s)$/, ''));
@@ -23,7 +24,9 @@
     if (pantryLoaded && !again) return;
     try {
       const r = await api('/api/pantry/v2');
-      pantry = ((r.pantry || {}).items || []).filter((i) => i.available && i.stock !== 'out').map((i) => tokens(i.name));
+      const items = (r.pantry || {}).items || [], out = (i) => !i.available || i.stock === 'out';
+      pantry = items.filter((i) => !out(i)).map((i) => tokens(i.name));
+      short = items.filter((i) => (out(i) || i.stock === 'low') && i.priority !== 'avoid').map((i) => ({name: i.name, out: out(i)}));
       pantryLoaded = true;
     } catch (e) { /* keep what was known */ }
   };
@@ -38,6 +41,8 @@
   }
 
   window.dppAtHome = atHome;
+  /* Marked "Poco" or "No" in the pantry and not yet among `names`, what ran out first. */
+  window.dppRunningOut = (names) => { const got = names.map(tokens); return short.filter((s) => !got.some((g) => same(tokens(s.name), g))).sort((a, b) => b.out - a.out); };
 
   function sums(items) {
     return items.reduce((a, i) => {
