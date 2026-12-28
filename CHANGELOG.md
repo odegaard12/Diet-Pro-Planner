@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.32.0
+
+**Added**
+- "Deporte": see one exercise at a time, with its totals and the longest session.
+- "Peso": the waist is compared with half of the height, the usual reference.
+
+**Fixed**
+- "Días seguidos" said "1 días", and the pace used a hyphen as a minus sign.
+
 ## v0.31.0
 
 **Added**
