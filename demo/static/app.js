@@ -225,7 +225,7 @@ function weightJump(body, id) {
 }
 async function saveWeight(btn, id, k = id ? 'x' : 'w') {
   await busy(btn, async () => {
-    const body = {date: $(`#${k}Date`).value, time: $(`#${k}Time`).value, kg: $(`#${k}Kg`).value, official: $(`#${k}Official`).value === '1', context: $(`#${k}Ctx`).value};
+    const body = {date: $(`#${k}Date`).value, time: $(`#${k}Time`).value, kg: $(`#${k}Kg`).value, official: $(`#${k}Official`).value === '1', context: $(`#${k}Ctx`).value, waist: $(`#${k}Waist`).value};
     if (!(Number(body.kg) > 0)) { $(`#${k}Kg`).focus(); throw new Error('Pon el peso'); }
     const r = id ? await api('/api/weights/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/weights', body);
     const jump = weightJump(body, id); dppCloseSheet(); await load();
@@ -253,7 +253,23 @@ function templateGuide(t) {
 }
 function templateCard(t) {
   const items = templateItems(t); const total = calcList(items);
-  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" aria-label="Gramos de ${esc(it.food_name)}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Apuntar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
+  return `<div class="card template-card" data-template="${Number(t.id)}">${templateGuide(t)}${templateSource(t)}${items.length ? portionBar(t.id) : ''}<div class="template-items">${items.map((it, idx) => `<div class="template-item"><div><b>${esc(it.food_name)}</b><br><small>${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.</small><small class="pot"></small></div><input type="number" inputmode="decimal" value="${Number(it.grams)}" data-tgram="${idx}" data-base="${Number(it.grams)}" oninput="cardTotals(${Number(t.id)})" aria-label="Gramos de ${esc(it.food_name)}" data-food="${esc(it.food_name)}"></div>`).join('')}</div><div class="totals"><b>${fmt(total.kcal)}\u00a0kcal</b><b>${fmt(total.protein)}\u00a0g prot.</b></div><div class="card-actions"><button class="btn" type="button" onclick="saveTemplateMeal(${Number(t.id)}, this)">Apuntar</button><button class="btn secondary" type="button" onclick="loadTemplateToMeal(${Number(t.id)})">Añadir algo más</button></div></div>`;
+}
+/* How much you eat changes the grams that are logged; how many you cook for only tells what goes into the pot. */
+const portionBar = (id) => `<div class="portions"><label>Comes<select data-eat onchange="setPortion(${Number(id)}, this.value)">${[[.5, 'media ración'], [1, '1 ración'], [1.5, 'ración y media'], [2, '2 raciones']].map(([x, l]) => `<option value="${x}"${x === 1 ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Cocinas para<select data-pot onchange="cardTotals(${Number(id)})">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n === 1 ? 'ti' : `${n} personas`}</option>`).join('')}</select></label></div>`;
+function setPortion(id, x) {
+  document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`).forEach((i) => { i.value = Math.round(i.dataset.base * x * 10) / 10; });
+  cardTotals(id);
+}
+function cardTotals(id) {
+  const card = document.querySelector(`[data-template="${Number(id)}"]`), pot = Number(card.querySelector('[data-pot]').value);
+  const items = [...card.querySelectorAll('[data-tgram]')].map((i) => {
+    const it = calcFood(foodByName(i.dataset.food), Number(i.value) || 0), [line, all] = i.parentElement.querySelectorAll('small');
+    line.textContent = `${fmt(it.kcal)}\u00a0kcal · ${fmt(it.protein)}\u00a0g prot.`;
+    all.textContent = pot > 1 ? `En total, ${fmt(it.grams * pot)}\u00a0g` : '';
+    return it;
+  });
+  const sum = calcList(items); card.querySelector('.totals').innerHTML = `<b>${fmt(sum.kcal)}\u00a0kcal</b><b>${fmt(sum.protein)}\u00a0g prot.</b>`;
 }
 const cardItems = (id) => [...document.querySelectorAll(`[data-template="${Number(id)}"] [data-tgram]`)].map((i) => ({food_name: i.dataset.food, grams: Number(i.value)}));
 async function saveTemplateMeal(id, btn) {
@@ -377,14 +393,24 @@ function weightNote() {
   const delta = Number(ws.at(-1).kg) - Number(ws[0].kg), r = window.dppWeightRate();
   return `${r ? `<b class="${r.tone}">${r.label}</b>: ${r.rate.toLocaleString('es-ES', {maximumFractionDigits: 2}).replace('-', '−')}\u00a0kg por semana en las últimas 4. ` : ''}${delta > 0 ? '+' : ''}${kgText(delta)}\u00a0kg desde el ${esc(window.friendlyDate(ws[0].date).toLowerCase())}.`;
 }
+/* The waist, oldest first: often it goes down in weeks when the weight does not. */
+const waists = () => state.weights.filter((w) => Number(w.waist) > 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+function waistNote() {
+  const l = waists(), end = l.at(-1); if (!end) return '';
+  const from = l.find((w) => (new Date(end.date) - new Date(w.date)) / 86400000 <= 90), d = Math.round((end.waist - from.waist) * 10) / 10;
+  return `${l.length > 2 ? 'Ahora' : 'Cintura'}: <b>${kgText(end.waist)}\u00a0cm</b>${from.date === end.date ? `, medida el ${shortDate(end.date)}` : d ? `, ${kgText(Math.abs(d))}\u00a0cm ${d < 0 ? 'menos' : 'más'} que el ${shortDate(from.date)}` : `, igual que el ${shortDate(from.date)}`}.`;
+}
 function drawWeightChart() {
-  const byDay = new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)]));
-  const box = $('#wChart'); if (!box) return;
+  drawSeries($('#wChart'), new Map(ui5OfficialWeights().map((w) => [w.date, Number(w.kg)])), 'Peso', 'kg', 'Peso de la mañana');
+  if ($('#waistChart')) drawSeries($('#waistChart'), new Map(waists().map((w) => [w.date, Number(w.waist)])), 'Cintura', 'cm', 'Cintura');
+}
+function drawSeries(box, byDay, label, unit, aria) {
+  if (!box) return;
   if (byDay.size < 2) { box.innerHTML = '<div class="empty">Con dos pesos de la mañana aparece la gráfica.</div>'; return; }
   const from = [...byDay.keys()].find((d) => (new Date(today()) - new Date(d)) / 86400000 < 90) || [...byDay.keys()].at(-1);
   const dates = []; for (const d = new Date(from + 'T12:00:00'), end = new Date(today() + 'T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toLocaleDateString('sv-SE'));
   const values = dates.map((d) => byDay.get(d) ?? null), {s1} = window.DPPCharts.COLORS;
-  window.DPPCharts.timeChart(box, {dates, ariaLabel: 'Peso de la mañana en los últimos 90 días', series: [{label: 'Peso', type: 'line', join: true, color: s1, values, unit: ' kg', digits: 1, endLabel: true}]});
+  window.DPPCharts.timeChart(box, {dates, ariaLabel: `${aria} en los últimos 90 días`, series: [{label, type: 'line', join: true, color: s1, values, unit: ` ${unit}`, digits: 1, endLabel: true}]});
 }
 /* Long lists render 30 rows; "Ver más" adds 30 more (phones choked on 20 000 px pages). */
 const LIST_LIMITS = {};
@@ -395,7 +421,7 @@ function moreButton(key, total) { const shown = listLimit(key); return total > s
 function weightFields(w, k = w ? 'x' : 'w') { // two forms may be on screen: the page and the sheet that corrects
   const last = latestWeight(), official = w ? !!w.official : nowHM() < '12:00';
   return `<div class="row compact-row"><div class="field span-6"><label>Kg</label><input id="${k}Kg" type="number" step="0.01" min="0" inputmode="decimal"${w ? ` value="${Number(w.kg)}"` : ''} placeholder="${last ? `último: ${kgText(last.kg)}` : 'kg de hoy'}"></div><div class="field span-6"><label>Cuándo</label><select id="${k}Official"><option value="1"${official ? ' selected' : ''}>Por la mañana</option><option value="0"${official ? '' : ' selected'}>A otra hora</option></select></div></div>
-      <details class="more-fields"${w ? ' open' : ''}><summary>Cambiar fecha, hora o nota</summary><div class="row compact-row"><div class="field span-6"><label>Fecha</label><input id="${k}Date" type="date" value="${esc(w?.date || today())}"></div><div class="field span-6"><label>Hora</label><input id="${k}Time" type="time" value="${esc(w?.time || nowHM())}"></div><div class="field span-12"><label>Nota</label><input id="${k}Ctx" value="${esc(w?.context || '')}" placeholder="mañana, después del baño"></div></div></details>
+      <details class="more-fields"${w ? ' open' : ''}><summary>Añadir la cintura, otra fecha o una nota</summary><div class="row compact-row"><div class="field span-12"><label>Cintura (cm), a la altura del ombligo</label><input id="${k}Waist" type="number" step="0.1" min="40" max="250" inputmode="decimal" value="${Number(w?.waist) || ''}" placeholder="${waists().length ? `última: ${kgText(waists().at(-1).waist)}` : 'si te la mides'}"></div><div class="field span-6"><label>Fecha</label><input id="${k}Date" type="date" value="${esc(w?.date || today())}"></div><div class="field span-6"><label>Hora</label><input id="${k}Time" type="time" value="${esc(w?.time || nowHM())}"></div><div class="field span-12"><label>Nota</label><input id="${k}Ctx" value="${esc(w?.context || '')}" placeholder="mañana, después del baño"></div></div></details>
       <button class="btn block" type="button" onclick="saveWeight(this, ${Number(w?.id) || 0})">${w ? 'Guardar cambios' : 'Guardar peso'}</button>`;
 }
 function openWeightForm(w) { dppSheet(w ? 'Corregir peso' : 'Apuntar peso', weightFields(w)); $(w ? '#xKg' : '#wKg').focus(); }
@@ -405,10 +431,10 @@ function renderWeights() {
   const morning = all.filter((w) => w.official); // newest first: the next one is the weigh-in before
   const change = (w) => { const before = morning[morning.indexOf(w) + 1]; if (!w.official || !before) return ''; const shown = (x) => parseFloat(kgText(x.kg).replace(',', '.')); const d = Math.round((shown(w) - shown(before)) * 10) / 10; // from the figures on screen, so they add up
     return d ? `${d > 0 ? '+' : ''}${kgText(d)}` : 'igual'; };
-  const about = (w) => { const c = w.official && /^(por la )?mañana/i.test(w.context || '') ? '' : w.context; return [c, w.official ? '' : 'no cuenta para la gráfica'].filter(Boolean).map((x) => ' · ' + esc(x)).join(''); };
+  const about = (w) => { const c = w.official && /^(por la )?mañana/i.test(w.context || '') ? '' : w.context; return [w.waist ? `cintura ${kgText(w.waist)}\u00a0cm` : '', c, w.official ? '' : 'no cuenta para la gráfica'].filter(Boolean).map((x) => ' · ' + esc(x)).join(''); };
   $('#view').innerHTML = `<div class="grid cols-2"><div class="card weight-form"><h3>Apuntar peso</h3>
       ${weightFields()}</div>
-    <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p></div></div>
+    <div class="card"><h3>Cómo va tu peso</h3><div id="wChart"></div><p class="muted small-note">${weightNote()}</p>${waists().length ? `${waists().length > 2 ? '<h3 class="waist-title">Cintura</h3><div id="waistChart"></div>' : ''}<p class="muted small-note">${waistNote()}</p>` : ''}</div></div>
     <div class="section-title"><div><h3>Historial</h3><p>${all.length} ${all.length === 1 ? 'registro' : 'registros. A la derecha, el cambio desde el anterior. Toca uno para corregirlo.'}</p></div></div><div class="list">${all.slice(0, listLimit('weights')).map((w) => `<div class="list-card row-card"><button class="open-meal" type="button" title="Corregir este peso" onclick="editWeight(${Number(w.id)})"><b>${kgText(w.kg)}\u00a0kg</b><small class="muted">${esc(window.friendlyDate(w.date))} ${esc(w.time)}${about(w)}</small></button><span class="w-change">${change(w)}</span><button class="btn small danger" aria-label="Borrar peso" onclick="deleteWeight(${Number(w.id)})">×</button></div>`).join('')}</div>${moreButton('weights', all.length)}`;
   drawWeightChart(); needHistory();
 }
