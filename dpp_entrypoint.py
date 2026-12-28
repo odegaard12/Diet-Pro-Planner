@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import signal
+import sys
 
 import app as legacy
 import dpp_activity_plan_v020 as activity_plan_v020
@@ -121,4 +123,6 @@ def serve() -> None:
 
 
 if __name__ == "__main__":
+    # As PID 1 of the container Python gets no default action for SIGTERM: every stop waited 10 s and ended in a kill.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     serve()

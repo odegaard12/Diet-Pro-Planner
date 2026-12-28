@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.31.0
+
+**Added**
+- "Recetas": a filter for the ones that fit in the calories left today, and an order by the ones you make most.
+
+**Fixed**
+- Stopping the container took ten seconds and ended in a kill. It now gets the stop signal and closes at once.
+
 ## v0.30.0
 
 **Added**
