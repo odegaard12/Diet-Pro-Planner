@@ -70,3 +70,11 @@ test('what is missing goes by name up to two things', () => {
   assert.equal(c.dppMissingText(['Arroz blanco (crudo)', 'Huevo entero']), 'faltan arroz blanco y huevo entero');
   assert.equal(c.dppMissingText(['a', 'b', 'c']), 'faltan 3');
 });
+
+test('what runs out in the pantry is offered once, out of stock first', async () => {
+  const c = load({foods: FOODS, pantry: [
+    {name: 'Arroz', available: true, stock: 'low'}, {name: 'Pollo', available: false, stock: 'out'}, {name: 'Leche', available: true, stock: 'ok'},
+    {name: 'Huevos', available: false, stock: 'out'}, {name: 'Merluza', available: false, stock: 'out', priority: 'avoid'}]});
+  await c.dppLoadPantryNames();
+  assert.deepEqual(JSON.parse(JSON.stringify(c.dppRunningOut(['Huevo entero']))), [{name: 'Pollo', out: true}, {name: 'Arroz', out: false}]);
+});
