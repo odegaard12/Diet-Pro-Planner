@@ -90,7 +90,7 @@
     charts.timeChart('#pgProtein', {
       dates, zeroBased: true, ariaLabel: 'Proteína diaria', tickDigits: 0,
       series: [{label: 'Proteína', type: 'bar', color: C().s1, values: s.map((x) => (x.meals ? x.protein : null)), unit: ' g', digits: 0}],
-      ref: {value: p.goal_min_g, label: `Mínimo objetivo ${p.goal_min_g}\u00a0g`},
+      ref: {value: p.target_g, label: `Objetivo ${p.target_g}\u00a0g`},
     });
     if (d.macro_split) {
       const m = d.macro_split;
@@ -119,7 +119,7 @@
     const week = empty ? '' : window.dppWeekLine(d.weekly, window.DPPWeek.mondayOf(today()));
     const nutrition = hasDays ? `
         <article class="card pg-card"><header><h3>Calorías cada día</h3><p class="muted">Comes ${nf(s.avg_kcal, 0)}\u00a0kcal de media${s.weekday_avg_kcal && s.weekend_avg_kcal ? ` (${nf(s.weekday_avg_kcal, 0)} entre semana y ${nf(s.weekend_avg_kcal, 0)} el fin de semana)` : ''}. En objetivo, ${s.kcal_in_range_days} de ${s.complete_days} días completos.</p></header><div id="pgEnergy"></div></article>
-        <article class="card pg-card"><header><h3>Proteína cada día</h3><p class="muted">Tomas ${nf(s.avg_protein, 0)}\u00a0g de media. En objetivo, ${s.protein_hit_days} de ${s.complete_days} días completos.</p></header><div id="pgProtein"></div></article>
+        <article class="card pg-card"><header><h3>Proteína cada día</h3><p class="muted">Tomas ${nf(s.avg_protein, 0)}\u00a0g de media. En objetivo (desde ${d.targets.protein.goal_min_g}\u00a0g), ${s.protein_hit_days} de ${s.complete_days} días completos.</p></header><div id="pgProtein"></div></article>
         <article class="card pg-card"><header><h3>De dónde salen tus calorías</h3><p class="muted">Proteína, hidratos y grasa, de media</p></header><div id="pgMacros"></div></article>
         <article class="card pg-card"><header><h3>Lo que más calorías aporta</h3></header>${foodsTable(d.top_foods_kcal, 'kcal', 'kcal')}</article>
         <article class="card pg-card"><header><h3>Tus fuentes de proteína</h3></header>${foodsTable(d.top_foods_protein, 'protein', 'g')}</article>`
