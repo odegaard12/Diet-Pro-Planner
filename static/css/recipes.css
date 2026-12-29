@@ -76,7 +76,7 @@ body:has(#dppTimers:not([hidden])) main { padding-bottom: 150px; }
 .menu-dish:active { background: var(--surface-2); }
 .menu-foot { margin-top: 18px; } .empty p + .btn { margin-top: 14px; } #shopStore { margin-bottom: 14px; }
 .menu-size { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin: 12px 0; }
-.menu-size select { width: auto; min-height: 44px; }
+.menu-size select { width: auto; max-width: 100%; min-height: 44px; }
 .menu-size b { font-variant-numeric: tabular-nums; }
 .menu-items { margin: 0 0 14px; padding: 0; list-style: none; }
 .menu-items li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); }
