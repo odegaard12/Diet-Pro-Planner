@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const {SLOTS, PORTIONS, slotNow, catOf, dish, propose, shopping, pantryCategory} = window.DPPMenu;
+  const {SLOTS, PORTIONS, slotNow, catOf, dish, propose, repeats, shopping, pantryCategory} = window.DPPMenu;
   const {addDays} = window.DPPWeek;
   const renderWritten = window.renderPlan;
   const VIEWS = [['week', 'Semana'], ['shop', 'Compra'], ['text', 'Menú escrito']];
@@ -70,15 +70,21 @@
   window.menuDish = function (date, slot) {
     const d = dish(menu(), date, slot), at = `'${date}', '${slot}'`;
     if (!d) return;
+    const again = repeats(week(), date, slot).map((r) => { const had = dish(menu(), r.date, r.slot); return `<option value="${r.date}|${r.slot}">${r.date === today() ? 'hoy' : esc(longDay(r.date).replace(/ de .*/, ''))}, ${slotOf(r.slot).label.toLowerCase()}${had ? ` (en vez de ${esc(had.t.name)})` : ''}</option>`; }).join('');
     const sizes = [...new Set([...PORTIONS, d.x])].sort((a, b) => a - b);
     dppSheet(d.t.name, `<p class="muted">${slotOf(slot).label} del ${esc(longDay(date))} · ${esc(window.dppRecipeLine(d.info))}</p>
       <div class="menu-size"><label for="mdSize">Cantidad</label><select id="mdSize" onchange="menuSize(${at}, this.value)">${sizes.map((x) => `<option value="${x}"${x === d.x ? ' selected' : ''}>${times(x)}</option>`).join('')}</select><b>${fmt(Math.round(d.kcal))}\u00a0kcal · ${fmt(Math.round(d.protein))}\u00a0g prot.</b></div>
       <ul class="menu-items">${d.items.map((i) => `<li><span>${esc(i.food_name)}${window.dppAtHome(i.food_name) ? '' : ' <small class="muted">falta en casa</small>'}</span><span class="n">${fmt(i.grams)}\u00a0g</span></li>`).join('')}</ul>
       <div class="btn-row">${date === today() ? (d.eaten ? '<span class="muted">Ya está apuntado hoy.</span>' : `<button type="button" class="btn" onclick="menuEat(${at}, this)">Apuntar ahora</button>`) : ''}<button type="button" class="btn secondary" onclick="menuOther(${at}, this)">Proponer otro</button><button type="button" class="btn secondary" onclick="menuPick(${at})">Elegir otro</button><button type="button" class="btn secondary" onclick="menuDrop(${at}, this)">Quitar</button></div>
+      ${again ? `<details class="sheet-more"><summary>Cocinar de más y repetirlo</summary><div class="menu-size"><label for="mdAgain">Repetir el</label><select id="mdAgain">${again}</select><button type="button" class="btn secondary" onclick="menuAgain(${at}, this)">Repetir</button></div></details>` : ''}
       <details class="sheet-more"><summary>Cómo se hace</summary>${d.x === 1 ? '' : '<p class="muted">Los pasos están escritos para 1 ración.</p>'}${templateGuide(d.t)}</details>`);
   };
   const put = (date, slot, v) => change({days: {[date]: {[slot]: v}}});
   window.menuSize = (date, slot, x) => busy(null, async () => { const saving = put(date, slot, {t: Number(menu().days[date][slot].t), x: Number(x)}); menuDish(date, slot); await saving; });
+  window.menuAgain = (date, slot, btn) => busy(btn, async () => {
+    const [d, s] = $('#mdAgain').value.split('|'), saving = changeMany({[d]: {[s]: {...menu().days[date][slot]}}}, `Repetido: ${d === today() ? 'hoy' : longDay(d).replace(/ de .*/, '')}, ${slotOf(s).label.toLowerCase()}`);
+    dppCloseSheet(); await saving;
+  });
   window.menuDrop = (date, slot, btn) => busy(btn, async () => { await put(date, slot, null); dppCloseSheet(); });
   window.menuOther = (date, slot, btn) => busy(btn, async () => {
     const seen = (offered[date + slot] ||= new Set()); seen.add(Number(menu().days[date][slot].t));

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.33.0
+
+**Added**
+- "Menú": a dish can be repeated on another day, for cooking once and eating twice. The leftovers of a dinner also fit the next lunch, and the shopping list counts both.
+
 ## v0.32.0
 
 **Added**

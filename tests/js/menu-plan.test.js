@@ -95,3 +95,11 @@ test('a deleted recipe leaves its slot empty and pantry names get a sensible gro
   assert.equal(c.DPPMenu.dish({...EMPTY(), days: {[DAYS[0]]: {lunch: {t: 99999, x: 1}}}}, DAYS[0], 'lunch'), null);
   assert.deepEqual(['Plátano', 'Tomate', 'Huevo entero', 'Merluza', 'Yogur natural', 'Arroz integral', 'Cacao puro en polvo'].map(c.DPPMenu.pantryCategory), ['fruit', 'vegetable', 'protein', 'protein', 'dairy', 'carb', 'other']);
 });
+
+test('a dish can be repeated later: lunch and dinner share their leftovers', () => {
+  const r = (date, slot, days = DAYS.slice(0, 2)) => plain(load().DPPMenu.repeats(days, date, slot)).map((x) => `${DAYS.indexOf(x.date)} ${x.slot}`);
+  assert.deepEqual(r(DAYS[0], 'lunch'), ['0 dinner', '1 lunch', '1 dinner']);
+  assert.deepEqual(r(DAYS[0], 'dinner'), ['1 lunch', '1 dinner']);
+  assert.deepEqual(r(DAYS[0], 'breakfast'), ['1 breakfast']);
+  assert.deepEqual(r(DAYS[1], 'dinner'), []);
+});
