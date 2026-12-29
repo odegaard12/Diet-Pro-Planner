@@ -55,3 +55,23 @@ test('a dish known only by its calories: named, marked and with a sane protein',
   assert.equal(g('', 100, 90).protein, 25);
   assert.equal(g('', 100, NaN).protein, 0);
 });
+
+test('the amount can go first, in grams or in portions', () => {
+  const read = (typed) => { const {terms, grams, units} = load({typed}).typedFood(); return plain([terms, grams, units]); };
+  assert.deepEqual(read('60 avena'), [['avena'], 60, 0]);
+  assert.deepEqual(read('200 g de pollo'), [['pollo'], 200, 0]);
+  assert.deepEqual(read('2 huevos'), [['huevos'], 0, 2]);
+  assert.deepEqual(read('Medio plátano'), [['platano'], 0, 0.5]);
+  assert.deepEqual(read('10 g de miel'), [['miel'], 10, 0]);
+});
+
+test('a whole meal in one line: each part with its best match and what is missing', () => {
+  const food = (id, name, typical_g) => ({id, name, typical_g, brand: ''});
+  const list = (typed) => { const ctx = load({typed}); ctx.state = {meals: [], foods: [food(1, 'Clara de huevo', 100), food(2, 'Huevo entero', 60), food(3, 'Copos de avena', 50), food(4, 'Plátano', 120), food(5, 'Arroz con pollo y verduras', 300), food(6, 'Leche 1,5%', 200), food(7, 'Pollo crispy', 100), {...food(8, 'Pechuga de pollo', 150), brand: 'Genérico (aprox.)'}]}; ctx.foodUses = () => new Map(); return plain(ctx.typedList()?.map((x) => [x.food?.id ?? x.part, x.grams ?? 0]) ?? null); };
+  assert.deepEqual(list('2 huevos, 60 avena y un plátano'), [[2, 120], [3, 60], [4, 120]]);
+  assert.deepEqual(list('avena; caviar'), [[3, 50], ['caviar', 0]]);
+  assert.deepEqual(list('pollo, huevo'), [[8, 150], [2, 60]]); // the plain food before a brand that starts with the word
+  assert.equal(list('arroz con pollo y verduras'), null);
+  assert.equal(list('leche 1,5%'), null);
+  assert.equal(list('huevo'), null);
+});

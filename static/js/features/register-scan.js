@@ -76,7 +76,7 @@
     baseRegister();
     const input = document.querySelector('#foodSearch');
     if (!input) return;
-    input.placeholder = 'pollo 150, yogur… o código de barras';
+    input.placeholder = '2 huevos, 60 avena… o código';
     input.inputMode = 'search';
     if (canScan()) input.insertAdjacentHTML('afterend', '<button class="btn secondary scan-btn" type="button" onclick="dppRegScan()">Escanear código</button>');
   };

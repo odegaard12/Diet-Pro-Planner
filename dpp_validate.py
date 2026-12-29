@@ -129,6 +129,10 @@ def register_error_handlers(app) -> None:
     def _api_error(exc: ApiError):
         return jsonify({"ok": False, "error": exc.message}), exc.status
 
+    @app.errorhandler(OverflowError)
+    def _out_of_range(_exc: OverflowError):  # an id larger than SQLite can hold
+        return jsonify({"ok": False, "error": "Número fuera de rango"}), 400
+
     @app.errorhandler(HTTPException)
     def _http_error(exc: HTTPException):
         if not (request.path or "").startswith("/api/"):
