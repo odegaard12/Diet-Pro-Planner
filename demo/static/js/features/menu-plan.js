@@ -70,6 +70,12 @@
     return days;
   }
 
+  /* Leftovers: where else this dish can go in the days shown. What is cooked for lunch or dinner fits both; breakfast and snack stay as they are. */
+  function repeats(dates, date, slot) {
+    const main = ['lunch', 'dinner'], order = SLOTS.map((s) => s.id), ids = main.includes(slot) ? main : [slot];
+    return dates.filter((d) => d >= date).flatMap((d) => ids.filter((s) => d > date || order.indexOf(s) > order.indexOf(slot)).map((s) => ({date: d, slot: s})));
+  }
+
   /* ---------- shopping list ---------- */
   const AISLES = [
     ['Fruta y verdura', /^(aguacate|ajo|arandano|batata|berenjena|brocoli|calabac|calabaza|cebolla|cebolleta|champi|coliflor|ensalada|espinaca|esparrago|fresa|judias verdes|kiwi|lechuga|limon|mandarina|mango|manzana|melon|naranja|patata|pepino|pera|pimiento (rojo|verde|amarillo)|pina|platano|puerro|repollo|rucula|sandia|tomate(?! (frito|triturado))|uva|zanahoria|zumo de limon)/],
@@ -104,5 +110,5 @@
     return [...AISLES.map(([a]) => a), 'Despensa', 'Añadido por ti'].map((aisle) => ({aisle, rows: [...rows, ...extra].filter((r) => r.aisle === aisle)})).filter((g) => g.rows.length);
   }
 
-  window.DPPMenu = {SLOTS, PORTIONS, slotNow, catOf, recipe, dish, propose, shopping, pantryCategory};
+  window.DPPMenu = {SLOTS, PORTIONS, slotNow, catOf, recipe, dish, propose, repeats, shopping, pantryCategory};
 })();
