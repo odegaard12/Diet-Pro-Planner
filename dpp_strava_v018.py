@@ -13,7 +13,7 @@ import requests
 from flask import jsonify, redirect, request
 
 from dpp_security import is_private_request
-from dpp_validate import ApiError, iso_date, public_error
+from dpp_validate import ApiError, iso_date, json_body, public_error
 
 
 VERSION = "v0.0.18"
@@ -317,7 +317,7 @@ def register_strava_v018(app, legacy) -> None:
     def strava_v018_save_config():
         if not local_only():
             return jsonify({"error": "Configuración disponible solo desde la red local"}), 403
-        body = request.get_json(silent=True) or {}
+        body = json_body()
         current = effective_config()
         client_id = str(body.get("client_id") or current["client_id"]).strip()
         redirect_uri = str(body.get("redirect_uri") or suggested_callback()).strip()

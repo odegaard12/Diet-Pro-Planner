@@ -10,7 +10,7 @@ from flask import jsonify, request
 
 import dpp_undo
 from dpp_security import is_private_request
-from dpp_validate import ApiError
+from dpp_validate import ApiError, json_body
 
 
 VERSION = "v0.0.21"
@@ -285,7 +285,7 @@ def register_activity_plan_v020(app, legacy) -> None:
         if not _private_request():
             return jsonify({"ok": False, "error": "La planificación solo se puede editar desde la red local"}), 403
         try:
-            item = _plan_payload(request.get_json(silent=True) or {})
+            item = _plan_payload(json_body())
         except ValueError:
             return jsonify({"ok": False, "error": PLAN_INPUT_ERROR}), 400
         with legacy.con() as db:
@@ -312,7 +312,7 @@ def register_activity_plan_v020(app, legacy) -> None:
             if not current:
                 return jsonify({"ok": False, "error": "Actividad planificada no encontrada"}), 404
             try:
-                item = _plan_payload(request.get_json(silent=True) or {}, dict(current))
+                item = _plan_payload(json_body(), dict(current))
             except ValueError:
                 return jsonify({"ok": False, "error": PLAN_INPUT_ERROR}), 400
             db.execute(
@@ -333,7 +333,7 @@ def register_activity_plan_v020(app, legacy) -> None:
     def activity_plan_status(item_id: int):
         if not _private_request():
             return jsonify({"ok": False, "error": "La planificación solo se puede editar desde la red local"}), 403
-        status = _plain((request.get_json(silent=True) or {}).get("status"))
+        status = _plain(json_body().get("status"))
         if status not in VALID_MANUAL_STATUSES:
             return jsonify({"ok": False, "error": "Estado no válido"}), 400
         with legacy.con() as db:

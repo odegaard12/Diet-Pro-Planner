@@ -68,6 +68,21 @@ class CoreApiTests(unittest.TestCase):
         response = self.client.put("/api/profile", json={"activity_level": []}, headers=_env.AUTH)
         self.assertEqual(response.status_code, 400)
 
+    def test_no_route_answers_500_to_nonsense(self) -> None:
+        """Every parameterised API route, with an id that does not fit in the database and a body that is not an object."""
+        bad = []
+        for rule in self.app.url_map.iter_rules():
+            if not rule.rule.startswith("/api/") or "<int:" not in rule.rule:
+                continue
+            path = "/".join("9" * 21 if part.startswith("<int:") else part for part in rule.rule.split("/"))
+            for method in rule.methods & {"GET", "POST", "PUT", "DELETE"}:
+                for body in ("", '"x"'):
+                    code = self.client.open(path, method=method, data=body, headers=_env.AUTH, content_type="application/json").status_code
+                    if code >= 500:
+                        bad.append((method, rule.rule, body, code))
+        self.assertEqual(bad, [])
+        self.assertEqual(self.post("/api/activity-plan", "x").status_code, 400)
+
     def test_zero_grams_falls_back_to_typical_portion(self) -> None:
         mid = self.post("/api/meals", {"items": [{"food_name": "Arroz seco", "grams": 0}]}).get_json()["id"]
         with dpp_db.connect() as db:

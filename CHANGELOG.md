@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.34.0
+
+**Added**
+- "Registrar": a whole meal in one line, such as "2 huevos, 60 avena y un plátano". Each part shows its best match before it is added, and what is not in the catalogue is said.
+- The amount can go before the food, in grams or in portions ("150 pollo", "2 huevos", "medio plátano").
+
+**Changed**
+- Searching a food: what you already eat comes first, then the plain food, then brands. A plural also finds the singular.
+
+**Fixed**
+- An id too large for the database, or a body that is not an object, answered 500. Both are a 400 now.
+
 ## v0.33.0
 
 **Added**
