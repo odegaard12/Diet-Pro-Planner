@@ -37,5 +37,9 @@
     return out.sort((x, y) => y[0].date.localeCompare(x[0].date));
   }
 
-  window.DPPWorkout = {kind, strava, estimated, about, dur, twins};
+  /* A session in the timeline of a day, and the notice when it is there twice. */
+  const card = (w) => `<div class="tl-card sport"><div><b>${esc(kind(w.name))} · ${dur(w.minutes)}</b><small>${esc(about(w) || 'Entreno')}</small></div><strong title="${estimated(w) ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${estimated(w) ? '≈' : ''}+${fmt(Math.round(w.kcal))}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`;
+  const twice = (list) => twins(list).length ? '<p class="muted">La misma sesión está apuntada dos veces. <button class="text-btn" type="button" onclick="dppTwins()">Elegir cuál se queda</button></p>' : '';
+
+  window.DPPWorkout = {kind, strava, estimated, about, dur, twins, card, twice};
 })();
