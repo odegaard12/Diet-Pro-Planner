@@ -104,6 +104,7 @@
 .pg-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .pg-table th { text-align: left; color: var(--text-2); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .pg-table td { padding: 7px 8px; border-bottom: 1px solid var(--surface-3); }
+.pg-table :is(th, td):not(:first-child) { text-align: right; white-space: nowrap; }
 .pg-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pg-rank li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; }
 .pg-rank li b { display: block; font-size: 14px; overflow-wrap: anywhere; }
