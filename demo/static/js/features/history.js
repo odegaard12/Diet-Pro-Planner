@@ -26,9 +26,10 @@
   }
 
   function workoutRow(w) {
-    const bits = [`${fmt(w.minutes)}\u00a0min`, Number(w.distance_km) > 0 ? `${fmt(w.distance_km)}\u00a0km` : '', `${fmt(w.kcal)}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
-    const note = cleanWorkoutNote(w.notes);
-    return `<div class="hist-row sport"><time>${esc(w.time || '')}</time><div class="hist-main">${w.source === 'strava' ? `<b>${esc(w.name || 'Entreno')}</b>` : `<button class="open-meal" type="button" title="Corregir este entreno" onclick="editWorkout(${Number(w.id)})"><b>${esc(w.name || 'Entreno')}</b></button>`}<span class="hist-kcal">${bits}</span>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>
+    const {kind, strava, about, dur} = window.DPPWorkout, name = esc(kind(w.name));
+    const bits = [dur(w.minutes), Number(w.distance_km) > 0 ? `${fmt(w.distance_km)}\u00a0km` : '', `${fmt(Math.round(w.kcal))}\u00a0kcal`].filter(Boolean).join('\u00a0· ');
+    const note = about(w);
+    return `<div class="hist-row sport"><time>${esc(w.time || '')}</time><div class="hist-main">${strava(w) ? `<b>${name}</b>` : `<button class="open-meal" type="button" title="Corregir este entreno" onclick="editWorkout(${Number(w.id)})"><b>${name}</b></button>`}<span class="hist-kcal">${bits}</span>${note ? `<p class="muted">${esc(note)}</p>` : ''}</div>
       <div class="hist-actions"><button class="icon-btn" type="button" aria-label="Borrar entreno" onclick="deleteWorkout(${Number(w.id)})">×</button></div></div>`;
   }
 
@@ -39,10 +40,11 @@
     const kcal = meals.reduce((a, m) => a + (m.totals?.kcal || 0), 0);
     const prot = meals.reduce((a, m) => a + (m.totals?.protein || 0), 0);
     const burn = workouts.reduce((a, w) => a + Number(w.kcal || 0), 0);
+    const sums = [meals.length ? `<b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot` : '', burn ? `${fmt(Math.round(burn))}\u00a0kcal de entreno` : ''].filter(Boolean).join(' · ');
     const rows = [...meals.map((m) => [m.time || '', mealRow(m)]), ...workouts.map((w) => [w.time || '', workoutRow(w)])]
       .sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]).join('');
     return `<section class="card hist-day"><header><h3>${esc(window.friendlyDate(date))}</h3>
-      <span class="hist-total"${query.trim() || kind ? ' hidden' : ''}><b>${fmt(Math.round(kcal))}</b> kcal · <b>${fmt(Math.round(prot))}</b> g prot${burn ? ` · ${fmt(burn)}\u00a0kcal de entreno` : ''}</span></header>${rows}</section>`;
+      <span class="hist-total"${query.trim() || kind ? ' hidden' : ''}>${sums}</span></header>${rows}</section>`;
   }
 
   /* What a normal day of these was like. Days with something missing, and today, would lower it. */
@@ -56,7 +58,7 @@
   function drawList() {
     const inMonth = (x) => !month || String(x.date).startsWith(month);
     const meals = state.meals.filter((m) => kind !== 'sport' && inMonth(m) && has(m.name, m.notes, ...(m.items || []).map((i) => i.food_name)));
-    const workouts = state.workouts.filter((w) => kind !== 'food' && inMonth(w) && has(w.name, cleanWorkoutNote(w.notes)));
+    const workouts = state.workouts.filter((w) => kind !== 'food' && inMonth(w) && has(w.name, window.DPPWorkout.kind(w.name), window.DPPWorkout.about(w)));
     const days = new Map();
     const slot = (d) => { if (!days.has(d)) days.set(d, {meals: [], workouts: []}); return days.get(d); };
     meals.forEach((m) => slot(m.date).meals.push(m));
