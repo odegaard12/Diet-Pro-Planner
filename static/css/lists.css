@@ -91,7 +91,7 @@ input[type="number"]::-webkit-inner-spin-button { display: none; }
 
 /* bigger targets where a finger lands, full names, readable bar labels */
 #btnRefresh { min-height: 44px; }
-.row-card .btn.small { min-width: 44px; white-space: nowrap; }
+.row-card .btn.small { flex: none; min-width: 44px; white-space: nowrap; }
 #view summary { min-height: 44px; display: flex; align-items: center; }
 #view .t-row > summary { display: grid; }
 .food-row b { white-space: normal; }
