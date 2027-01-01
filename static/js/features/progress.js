@@ -52,6 +52,30 @@
     return `<div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Semana</th><th>Días</th><th>kcal/día</th><th>Prot.</th><th>Deporte</th><th>Peso</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  /* The last finished year in one sentence, from its months. */
+  window.dppYearLine = (monthly, year) => {
+    const of = monthly.filter((m) => m.month < year), last = of.length ? of[of.length - 1].month.slice(0, 4) : '';
+    const list = of.filter((m) => m.month.startsWith(last)), sum = (k) => list.reduce((t, m) => t + m[k], 0);
+    const many = (n, one, more) => `${nf(n, 0)}\u00a0${n === 1 ? one : more}`;
+    const hours = Math.round(sum('workout_min') / 60), weighed = list.filter((m) => m.first_weight !== null);
+    const from = weighed.length ? kgText(weighed[0].first_weight) : '', to = weighed.length ? kgText(weighed[weighed.length - 1].last_weight) : '';
+    const facts = [
+      sum('meals') ? `apuntaste ${many(sum('meals'), 'comida', 'comidas')} en ${many(sum('logged_days'), 'día', 'días')}` : '',
+      sum('workouts') ? `hiciste ${many(sum('workouts'), 'entreno', 'entrenos')}${hours ? ` (${many(hours, 'hora', 'horas')})` : ''}` : '',
+      from !== to ? `pasaste de ${from} a ${to}\u00a0kg` : '',
+    ].filter(Boolean);
+    const end = facts.pop();
+    return end ? `En ${last} ${facts.length ? `${facts.join(', ')} ${end.startsWith('hi') ? 'e' : 'y'} ` : ''}${end}.` : '';
+  };
+
+  function monthlyTable(d) {
+    if (d.monthly.length < 2) return '';
+    const name = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString('es-ES', {month: 'short', year: 'numeric'}).replace(' de ', ' ');
+    const rows = d.monthly.slice(-12).reverse().map((m) => `<tr><td>${esc(name(m.month))}</td><td>${m.complete_days}</td><td>${nf(m.avg_kcal, 0)}</td><td>${nf(m.avg_protein, 0)}</td><td>${nf(m.workout_min, 0)}\u00a0min</td><td>${kgText(m.avg_weight)}</td></tr>`).join('');
+    const year = window.dppYearLine(d.monthly, today().slice(0, 4));
+    return `<article class="card pg-card pg-wide"><header><h3>Mes a mes</h3><p class="muted">${esc(year ? `${year} ` : '')}El peso es la media de cada mes.</p></header><div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Mes</th><th>Días</th><th>kcal/día</th><th>Prot.</th><th>Deporte</th><th>Peso</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
+  }
+
   function foodsTable(items, key, unit) {
     if (!items.length) return '<div class="empty">Sin datos.</div>';
     const max = Math.max(...items.map((i) => Number(i[key]) || 0)) || 1;
@@ -130,7 +154,7 @@
         ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Tu peso</h3><p class="muted">Cada punto es un pesaje de la mañana; la línea, cómo va de verdad.</p></header>${hasWeights ? '<div id="pgWeight"></div>' : '<div class="empty">No hay pesos en este rango.<div class="empty-cta"><button class="btn small" onclick="go(\'weights\')">Apuntar peso</button></div></div>'}</article>
         ${nutrition}`}
         ${empty && !s.workout_sessions ? '' : `<article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal gastadas</small></span></div></article>`}
-        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3>${week ? `<p class="muted">${esc(week)}</p>` : ''}</header>${weeklyTable(d)}</article>`}
+        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3>${week ? `<p class="muted">${esc(week)}</p>` : ''}</header>${weeklyTable(d)}</article>${monthlyTable(d)}`}
       </section>
       ${empty ? '' : dailyTable(d)}
       <div class="footer-space"></div>`;

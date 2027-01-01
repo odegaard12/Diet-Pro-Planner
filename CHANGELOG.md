@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.35.0
+
+**Added**
+- "Progreso": "Mes a mes", the last twelve months side by side (days logged, calories, protein, sport and average weight), whatever the range on screen. The last finished year is told in one sentence.
+
+**Changed**
+- The tables of "Progreso" line up their figures on the right.
+- "Historial" on a wide screen: the two filters sit together.
+
 ## v0.34.0
 
 **Added**
