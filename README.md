@@ -56,7 +56,7 @@ to eat next. Everything lives on your own server.
 | **Recipes** | 180+ guided recipes (steps, time, difficulty, kitchen timer) made of catalog ingredients. Filter by type, time, difficulty, **what you have at home** (your Pantry) and **only healthy ones**; every verdict shows its rules (per serving: ≤650 kcal, ≥15 g protein, ≤25 g sugar, ≤2.5 g salt, ≤15 g oil; indicative, not medical advice). Change the grams and save in two taps. Add your own photo from the phone camera. |
 | **Smart Coach** | Suggests the next meal from what is actually in your pantry and what the day still needs; works without AI. |
 | **Weekly menu and shopping list** | Proposes the next 7 days from the recipes: close to your calories and protein, without repeating dishes and sharing ingredients to buy less. Change, swap or resize any dish and log it with one tap. The shopping list adds up what is missing at home, grouped as in the shop; ticks also work without coverage, and what you bought goes to the Pantry. |
-| **Real progress** | Trend weight, real kg/week, goal date and measured TDEE from your own data; adherence and weekly tables. |
+| **Real progress** | Trend weight, real kg/week, goal date and measured TDEE from your own data; adherence, weekly and monthly tables, and the year in one sentence. |
 | **Sport** | Strava import with auto-sync, manual workouts, planned vs real training week. |
 | **Goals** | Your own targets (manual, formula or adaptive calories) instead of hard-coded values. |
 | **Optional AI (BYOK)** | Claude or a local Ollama for coaching and label reading; off by default. |

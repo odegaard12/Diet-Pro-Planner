@@ -162,6 +162,34 @@ def adaptive_tdee(end: date | None = None, window: int = 28) -> dict[str, Any] |
     }
 
 
+def _monthly(today: date) -> list[dict[str, Any]]:
+    """Month by month, whatever the range of the page: the last 24 months with something logged."""
+    since = date(today.year - 2 + today.month // 12, today.month % 12 + 1, 1)
+    months: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for iso, day in _load_days(since, today).items():
+        months[iso[:7]].append(day)
+    out = []
+    for month, items in sorted(months.items()):
+        complete = [d for d in items if d["complete"]]
+        weights = [d["weight"] for d in items if d["weight"] is not None]
+        row = {
+            "month": month,
+            "meals": sum(d["meals"] for d in items),
+            "logged_days": sum(1 for d in items if d["meals"]),
+            "complete_days": len(complete),
+            "avg_kcal": round(mean(d["kcal"] for d in complete)) if complete else None,
+            "avg_protein": round(mean(d["protein"] for d in complete), 1) if complete else None,
+            "workouts": sum(d["workouts"] for d in items),
+            "workout_min": round(sum(d["workout_min"] for d in items)),
+            "avg_weight": round(mean(weights), 1) if weights else None,
+            "first_weight": weights[0] if weights else None,
+            "last_weight": weights[-1] if weights else None,
+        }
+        if row["meals"] or row["workouts"] or weights:
+            out.append(row)
+    return out
+
+
 def _logged_dates() -> set[str]:
     with dpp_db.connect() as db:
         return {row["date"] for row in db.execute("SELECT DISTINCT date FROM meals")}
@@ -290,6 +318,7 @@ def overview(days: int = 60) -> dict[str, Any]:
         "macro_split": macro,
         "series": series,
         "weekly": weekly,
+        "monthly": _monthly(today),
         "top_foods_kcal": _top_foods(start, today, "SUM(i.kcal)"),
         "top_foods_protein": _top_foods(start, today, "SUM(i.protein)"),
         "insights": _insights(summary, tdee, computed, profile),
