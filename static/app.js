@@ -185,9 +185,6 @@ const isGuess = (i) => /\(a ojo\)$/.test(i.food_name);
 const foodAmount = (i) => `${esc(i.food_name)}${isGuess(i) ? '' : ` ${fmt(i.grams)}\u00a0g`}`;
 function calcList(items) { return items.reduce((a, i) => { a.kcal += Number(i.kcal || 0); a.protein += Number(i.protein || 0); a.fat += Number(i.fat || 0); a.carbs += Number(i.carbs || 0); a.oil += /^\s*(aceite|aove)\b/i.test(i.food_name) ? Number(i.grams || 0) : 0; return a; }, {kcal: 0, protein: 0, fat: 0, carbs: 0, oil: 0}); }
 function shiftDay(n) { const d = new Date(day() + 'T12:00:00'); d.setDate(d.getDate() + n); setSelectedDate(localIso(d)); render(); }
-function cleanWorkoutNote(n) { return window.DPPDashboardWorkoutCard.cleanNote(n); }
-function mealCardCompact(m) { return window.DPPDashboardMealCard.mealCardCompact(m); }
-function workoutCardCompact(w) { return window.DPPDashboardWorkoutCard.workoutCardCompact(w); }
 /* Deleting does not ask: it can be undone (the server keeps the record for 10 minutes). */
 const remove = (path, done, refresh = load) => busy(null, async () => {
   const {undo} = await api(path, {method: 'DELETE'}); await refresh();
@@ -413,10 +410,10 @@ function drawWeightChart() {
 function drawSeries(box, byDay, label, unit, aria) {
   if (!box) return;
   if (byDay.size < 2) { box.innerHTML = '<div class="empty">Con dos pesos de la mañana aparece la gráfica.</div>'; return; }
-  const from = [...byDay.keys()].find((d) => (new Date(today()) - new Date(d)) / 86400000 < 90) || [...byDay.keys()].at(-1);
-  const dates = []; for (const d = new Date(from + 'T12:00:00'), end = new Date(today() + 'T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toLocaleDateString('sv-SE'));
+  const last = [...byDay.keys()].at(-1), from = [...byDay.keys()].find((d) => (new Date(last) - new Date(d)) / 86400000 < 90); // up to the last one measured: after a break, a dot in an empty box says nothing
+  const dates = []; for (const d = new Date(from + 'T12:00:00'), end = new Date(last + 'T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toLocaleDateString('sv-SE'));
   const values = dates.map((d) => byDay.get(d) ?? null), {s1} = window.DPPCharts.COLORS;
-  window.DPPCharts.timeChart(box, {dates, ariaLabel: `${aria} en los últimos 90 días`, series: [{label, type: 'line', join: true, color: s1, values, unit: ` ${unit}`, digits: 1, endLabel: true}]});
+  window.DPPCharts.timeChart(box, {dates, ariaLabel: `${aria} en 90 días`, series: [{label, type: 'line', join: true, color: s1, values, unit: ` ${unit}`, digits: 1, endLabel: true}]});
 }
 /* Long lists render 30 rows; "Ver más" adds 30 more (phones choked on 20 000 px pages). */
 const LIST_LIMITS = {};

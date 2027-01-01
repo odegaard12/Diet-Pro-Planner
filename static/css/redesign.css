@@ -86,9 +86,8 @@ input, select, textarea { font-size: 16px; }
 .food-row small, .tpl-row small, .lookup-item small { font-size: 15px; }
 
 /* ---------- v0.9.1 polish: remaining boxes become aligned lists ---------- */
-.pg-mini, .goals-computed { display: block; }
-.pg-mini > span, .goals-computed > article { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
-.pg-mini b { font-size: 22px; order: 2; }
+.goals-computed { display: block; }
+.goals-computed > article { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
 .goals-computed > article { flex-wrap: wrap; }
 .empty, .totals, .dpp-coach-avoid { border-radius: 0; }
 .empty { border: 0; border-bottom: 1px solid var(--border); background: transparent; }
@@ -99,11 +98,8 @@ input, select, textarea { font-size: 16px; }
 .welcome li { gap: 8px; opacity: 1; }
 .welcome li:not(.next) { display: none; }
 .welcome li.done { display: none; }
-.pg-mini { padding: 0; margin: 0; }
 .pg-card:has(> #pgEnergy, > #pgProtein) { display: flex; flex-direction: column; }
 #pgEnergy, #pgProtein { margin-top: auto; }
-.pg-mini > span { font-size: 17px; color: var(--text); }
-.pg-mini > span:last-child { border-bottom: 0; }
 .pg-details { padding-left: 0; padding-right: 0; }
 .next-meal > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .next-meal .btn:not(.primary) { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }

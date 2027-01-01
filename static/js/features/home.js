@@ -77,7 +77,7 @@
   };
 
   function header(d, eaten, target, loading) {
-    let pill = d === today() ? '' : '<span class="pill">Sin registros</span>'; // today says it below, with what to do next
+    let pill = d === today() ? '' : '<span class="pill">Sin comidas</span>'; // today says it below, with what to do next
     if (eaten && target) {
       // Honesto: un día en curso no está "en objetivo" por haber registrado una comida, y uno con muy pocas kcal suele ser un registro incompleto.
       const v = verdict(eaten, target);
@@ -145,9 +145,9 @@
     const legend = meals.map((m) => `<span>${esc(m.name)} ${fmt(Math.round(m.totals?.kcal || 0))}</span>`).join('') + (sport ? `<span class="accent">Entreno +${fmt(sport)}</span>` : '');
     return {eaten, target, free, html: `<section class="balance">
       <div class="balance-top"><span>Calorías del día</span><span>objetivo ${fmt(target)}</span></div>
-      <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : fmt(free)}</b><span>${eaten > target ? 'kcal de más' : d === today() ? 'kcal te quedan' : 'kcal quedaron'}</span></div>
+      <div class="balance-big"><b>${eaten > target ? '+' + fmt(eaten - target) : meals.length || d === today() ? fmt(free) : 0}</b><span>${eaten > target ? 'kcal de más' : d === today() ? 'kcal te quedan' : meals.length ? 'kcal quedaron' : 'kcal apuntadas'}</span></div>
       <div class="balance-bar">${segs}</div>
-      <div class="balance-legend">${legend || (d === today() ? '' : '<span>Aún no hay comidas este día</span>')}</div>
+      <div class="balance-legend">${legend}</div>
       ${nextMeal(d, eaten, target, free)}
     </section>`};
   }
@@ -212,14 +212,16 @@
   const coachFits = window.dppCoachFits = (d, free) => d === today() && free >= 400 && [1, 3].includes(window.DPPMenu.slotNow()) && !window.dppMenuNext();
 
   function timeline(d, free) {
+    const {kind, about, dur, estimated, twins} = window.DPPWorkout;
     const items = [
       ...byDate(state.meals, d).map((m) => ({time: m.time, kind: 'meal', html: `<div class="tl-card"><button class="open-meal" type="button" title="Corregir esta comida" onclick="editMeal(${Number(m.id)})"><b>${esc(m.name)}</b><small>${window.DPPDashboardMealCard.itemSummary(m.items)}</small></button><strong>${fmt(Math.round(m.totals?.kcal || 0))}</strong><span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${Number(m.id)}, this)">Repetir</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${Number(m.id)})">×</button></span></div>`})),
-      ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(w.name)} · ${fmt(w.minutes)}\u00a0min</b><small>${esc(cleanWorkoutNote(w.notes) || 'Entreno')}</small></div><strong title="${/estimación local/.test(w.notes || '') ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${/estimación local/.test(w.notes || '') ? '≈' : ''}+${fmt(w.kcal)}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
+      ...byDate(state.workouts, d).map((w) => ({time: w.time, kind: 'sport', html: `<div class="tl-card sport"><div><b>${esc(kind(w.name))} · ${dur(w.minutes)}</b><small>${esc(about(w) || 'Entreno')}</small></div><strong title="${estimated(w) ? 'Estimación local: Strava no dio las kcal de esta sesión' : ''}">${estimated(w) ? '≈' : ''}+${fmt(Math.round(w.kcal))}</strong><span class="mini-actions"><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteWorkout(${Number(w.id)})">×</button></span></div>`})),
     ].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const rows = items.map((it) => `<div class="tl-row ${it.kind}"><time>${esc(it.time || '')}</time><i></i>${it.html}</div>`).join('');
     const bare = !items.length && d === today() && !coachFits(d, free); // the top of the page already says so and has the buttons
     const empty = items.length || d === today() ? '' : '<p class="muted">Nada apuntado este día.</p>';
     return `${bare ? '' : `<div class="sec-head"><h2 class="sec-title">Tu día</h2>${items.length || d !== today() ? '<button class="btn small" type="button" onclick="go(\'register\')">+ Comida</button>' : ''}</div>`}<section class="timeline">${rows}${empty}
+      ${twins(byDate(state.workouts, d)).length ? '<p class="muted">La misma sesión está apuntada dos veces. <button class="text-btn" type="button" onclick="dppTwins()">Elegir cuál se queda</button></p>' : ''}
       ${coachFits(d, free) ? `<div class="tl-row next"><time>Ahora</time><i></i><section id="coachSlot" class="tl-card coach-card"><div class="coach-body"><span class="coach-kicker">Tu siguiente comida</span><p class="muted">Calculando…</p></div></section></div>` : ''}
     </section>
     <p class="day-foot">${items.some((i) => i.kind === 'meal') ? 'Toca una comida para corregirla. ' : d < today() && byDate(state.meals, isoAdd(d, -1)).length ? `<button class="text-btn" type="button" onclick="copyDay('${isoAdd(d, -1)}', '${d}', this)">Copiar las comidas del día anterior</button> ` : ''}<button class="text-btn" type="button" onclick="dppToggleIncomplete('${esc(d)}')">${incompleteDays().includes(d) ? 'Este día vuelve a contar como completo' : 'Me falta algo por apuntar este día'}</button></p>`;

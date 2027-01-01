@@ -33,14 +33,14 @@ test('a number after the food is its grams', () => {
   assert.deepEqual(read(''), [[], 0]);
 });
 
-test('usual meals: the most repeated at this time of day, with the last grams', () => {
+test('usual meals: the most repeated at this time of day, with the last grams; what was eaten once, only when nothing repeats', () => {
   const meal = (id, date, time, name, ...foods) => ({id, date, time, name, items: foods.map((food_name) => ({food_name}))});
   const meals = [
     meal(1, '2027-01-01', '08:00', 'Desayuno', 'Avena', 'Leche'), meal(2, '2027-01-02', '08:00', 'Desayuno', 'Leche', 'Avena'),
     meal(3, '2027-01-03', '08:30', 'Desayuno', 'Pan'), meal(4, '2027-01-03', '09:00', 'Tostada de siempre', 'Pan', 'Tomate'),
     meal(5, '2027-01-03', '14:00', 'Comida', 'Arroz'), meal(6, '2027-01-04', '08:00', 'Cena', 'Sopa'), meal(7, '2027-01-04', '08:00', 'Desayuno'),
   ];
-  assert.deepEqual(plain(load({meals}).usualMeals().map(({m, n}) => [m.id, n])), [[2, 2], [3, 1], [4, 1]]);
+  assert.deepEqual(plain(load({meals}).usualMeals().map(({m, n}) => [m.id, n])), [[2, 2]]);
   assert.deepEqual(plain(load({meals, hour: 14}).usualMeals().map(({m, n}) => [m.id, n])), [[5, 1]]);
 });
 

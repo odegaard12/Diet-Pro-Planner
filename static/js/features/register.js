@@ -60,11 +60,12 @@ function usualMeals() {
     const key = m.items.map((i) => i.food_name).sort().join('|'), had = found.get(key);
     if (!had) found.set(key, {m, n: 1}); else { had.n += 1; if (m.date + m.time > had.m.date + had.m.time) had.m = m; }
   });
-  return [...found.values()].sort((a, b) => b.n - a.n || b.m.date.localeCompare(a.m.date)).slice(0, 3);
+  const all = [...found.values()].sort((a, b) => b.n - a.n || b.m.date.localeCompare(a.m.date)), often = all.filter((x) => x.n > 1);
+  return (often.length ? often : all).slice(0, 3); // what was eaten once is not a habit: only when there is nothing else
 }
 function usualRow({m, n}) {
   const own = !MEAL_TYPES.includes(m.name), list = window.DPPDashboardMealCard.itemSummary(m.items);
-  return `<button type="button" onclick="repeatIntoMeal(${Number(m.id)})"><span><b>${own ? esc(m.name) : list}</b><small>${own ? list + ' · ' : ''}${n > 1 ? `${n} veces` : 'una vez'}</small></span><span class="n">${fmt(Math.round(m.totals?.kcal || 0))}<small>kcal</small></span></button>`;
+  return `<button type="button" onclick="repeatIntoMeal(${Number(m.id)})"><span><b>${own ? esc(m.name) : list}</b><small>${own ? list + ' · ' : ''}${n > 1 ? `${n} veces` : esc(window.friendlyDate(m.date).toLowerCase())}</small></span><span class="n">${fmt(Math.round(m.totals?.kcal || 0))}<small>kcal</small></span></button>`;
 }
 
 /* "pollo 150" and "150 pollo" = 150 g of pollo; "2 huevos" = two portions. A food with that number in its name still comes first. */
@@ -111,7 +112,7 @@ function renderSuggestions() {
   }
   const read = typedFood(), {terms} = read, foods = rankFoods(read).slice(0, terms.length ? 12 : 6);
   const usual = terms.length || mealItems.length ? [] : usualMeals();
-  box.innerHTML = (usual.length ? `<h3>Lo de siempre</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
+  box.innerHTML = (usual.length ? `<h3>${usual[0].n > 1 ? 'Lo de siempre' : 'Lo último a esta hora'}</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
     + (foods.length ? foods.map((f) => { const g = portionOf(f, read); return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})">${row(f, g)}</button>`; }).join('')
       : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a> o <a href="#" onclick="openGuess($(\'#foodSearch\').value);return false">apuntar solo sus calorías</a></div>');
 }

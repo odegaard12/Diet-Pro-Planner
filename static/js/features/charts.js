@@ -24,7 +24,7 @@
     if (min === max) { min -= 1; max += 1; }
     const raw = (max - min) / count;
     const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || raw;
+    const step = (mag < 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map((m) => m * mag).find((s) => s >= raw) || raw;
     const ticks = [];
     for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) ticks.push(Number(v.toFixed(6)));
     if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + step);
@@ -71,8 +71,8 @@
     });
     const parts = Math.max(1, Math.min(n - 1, Math.floor(pw / 110)));
     Array.from({length: parts + 1}, (_, k) => Math.round((n - 1) * k / parts)).filter((v, i, a) => a.indexOf(v) === i && dates[v]).forEach((i) => {
-      const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
-      el('text', {x: i === 0 ? L : i === n - 1 ? W - R : x(i), y: H - 8, 'text-anchor': anchor, 'font-size': 11, fill: COLORS.text}, svg).textContent = shortDate(dates[i]);
+      const wide = band > 24, anchor = wide ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+      el('text', {x: wide ? x(i) : i === 0 ? L : i === n - 1 ? W - R : x(i), y: H - 8, 'text-anchor': anchor, 'font-size': 11, fill: COLORS.text}, svg).textContent = shortDate(dates[i]);
     });
 
     const barSeries = opts.series.filter((s) => s.type === 'bar');
@@ -128,12 +128,12 @@
       const i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / band)));
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 0.35);
       tip.replaceChildren();
-      const head = document.createElement('div'); head.className = 'dpp-chart-tip-date'; head.textContent = new Date(`${dates[i]}T12:00:00`).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}); tip.appendChild(head);
+      const head = document.createElement('div'); head.className = 'dpp-chart-tip-date'; head.textContent = opts.dayName ? opts.dayName(dates[i]) : new Date(`${dates[i]}T12:00:00`).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}); tip.appendChild(head);
       opts.series.concat(opts.extraTooltip || []).forEach((s) => {
         const v = s.values[i];
         const row = document.createElement('div'); row.className = 'dpp-chart-tip-row';
         const key = document.createElement('i'); key.style.background = s.color || COLORS.muted; row.appendChild(key);
-        const b = document.createElement('b'); b.textContent = v === null || v === undefined || !isFinite(v) ? '—' : `${nf(v, s.digits ?? 1)}${s.unit || ''}`; row.appendChild(b);
+        const b = document.createElement('b'); b.textContent = v === null || v === undefined || !isFinite(v) ? '—' : s.show ? s.show(v) : `${nf(v, s.digits ?? 1)}${s.unit || ''}`; row.appendChild(b);
         const sm = document.createElement('span'); sm.textContent = s.label; row.appendChild(sm);
         tip.appendChild(row);
       });

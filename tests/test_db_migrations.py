@@ -93,6 +93,17 @@ class MigrationTests(unittest.TestCase):
             db.execute("DELETE FROM meals WHERE id=7")
             self.assertEqual(db.execute("SELECT COUNT(*) FROM meal_items WHERE meal_id=7").fetchone()[0], 0)
 
+    def test_strava_rows_left_without_source_get_it_back(self) -> None:
+        dpp_db.migrate(self.db_path)
+        with dpp_db.connect(self.db_path) as db:
+            db.execute("INSERT INTO workouts(date,time,name,minutes,notes) VALUES('2026-06-03','19:00','Ride',40,'Strava · Ruta · id=777 · kcal desde detalle Strava')")
+            db.execute("INSERT INTO workouts(date,time,name,minutes,notes) VALUES('2026-06-04','19:00','Fuerza',40,'como en Strava, id=5')")
+            db.execute("PRAGMA user_version = 14")
+        self.assertEqual(dpp_db.migrate(self.db_path), [15])
+        with dpp_db.connect(self.db_path) as db:
+            rows = {r[0]: tuple(r)[1:] for r in db.execute("SELECT name, source, external_id FROM workouts")}
+        self.assertEqual((rows["Ride"], rows["Fuerza"], rows["Run"]), (("strava", "777"), ("", ""), ("strava", "123456")))
+
     def test_client_id_migration_on_existing_data(self) -> None:
         dpp_db.migrate(self.db_path)
         with dpp_db.connect(self.db_path) as db:

@@ -9,8 +9,8 @@
   let monday = mondayOf(today());
   let data = null;
 
-  const facts = (x, kcal) => [`${fmt(x.minutes)}\u00a0min`, Number(x.distance_km) > 0 ? `${fmt(x.distance_km)}\u00a0km` : '', Number(kcal) > 0 ? `${fmt(kcal)}\u00a0kcal` : ''].filter(Boolean).join('\u00a0· ');
-  const doneCell = (w) => `<span><b>${esc(w.name || 'Entreno')}</b><small>${facts(w, w.kcal)}</small></span>`;
+  const facts = (x, kcal) => [window.DPPWorkout.dur(x.minutes), Number(x.distance_km) > 0 ? `${fmt(x.distance_km)}\u00a0km` : '', Number(kcal) > 0 ? `${fmt(Math.round(kcal))}\u00a0kcal` : ''].filter(Boolean).join('\u00a0· ');
+  const doneCell = (w) => `<span><b>${esc(window.DPPWorkout.kind(w.name))}</b><small>${facts(w, w.kcal)}</small></span>`;
 
   function planRow(p, label) {
     const id = Number(p.id), off = p.manual_status === 'skipped' || p.manual_status === 'cancelled';
@@ -56,7 +56,7 @@
     const box = document.querySelector('#weekTable');
     if (!box || !data) return;
     const s = data.summary || {};
-    const line = [s.planned ? `${(s.completed || 0) + (s.changed || 0)} de ${s.planned} hechos` : 'Nada planificado', s.missed ? `${s.missed} sin hacer` : '', s.real_minutes ? `${fmt(s.real_minutes)}\u00a0min` : '', s.real_kcal ? `${fmt(s.real_kcal)}\u00a0kcal` : ''].filter(Boolean).join('\u00a0· ');
+    const line = [s.planned ? `${(s.completed || 0) + (s.changed || 0)} de ${s.planned} hechos` : 'Nada planificado', s.missed ? `${s.missed} sin hacer` : '', s.real_minutes ? window.DPPWorkout.dur(s.real_minutes) : '', s.real_kcal ? `${fmt(Math.round(s.real_kcal))}\u00a0kcal` : ''].filter(Boolean).join('\u00a0· ');
     document.querySelector('#weekSummary').textContent = line;
     box.innerHTML = `<div class="t-head" aria-hidden="true"><span>Día</span><span>Previsto</span><span>Hecho</span></div>${Array.from({length: 7}, (_, i) => dayRows(addDays(monday, i))).join('')}`;
   }
