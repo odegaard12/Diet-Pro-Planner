@@ -18,7 +18,7 @@
     let tap = null;
     d.addEventListener('click', (ev) => { tap = ev.detail ? [ev.clientX, ev.clientY] : null; }, true);
     d.addEventListener('close', () => {
-      if (t) document.body.appendChild(t);
+      if (t && d.contains(t)) document.body.appendChild(t); // a sheet that replaces this one may have it already
       d.remove();
       // The second tap of a double tap on "Guardar" must not land on what was under the sheet.
       const stop = (ev) => { if (tap && Math.hypot(ev.clientX - tap[0], ev.clientY - tap[1]) < 40) { ev.preventDefault(); ev.stopPropagation(); } };

@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const src = fs.readFileSync(path.join(__dirname, '../../static/js/features/sport.js'), 'utf8');
+const read = (f) => fs.readFileSync(path.join(__dirname, '../../static/js', f), 'utf8');
+const src = read('core/workouts.js') + read('features/sport.js');
 const localIso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const label = (today, monday) => {
   const c = {today: () => today, localIso, DPP: {registerPage() {}}};
@@ -39,6 +40,6 @@ test('the month in one line counts up to today and names the one before', () => 
   const w = (date, minutes, distance_km = 0) => ({date, minutes, distance_km});
   const line = (l, iso) => c.DPPWeek.monthLine(l, iso).replace(/\u00a0/g, ' ');
   assert.equal(line([w('2026-12-02', 60), w('2026-12-20', 48, 9), w('2026-12-30', 90), w('2026-11-30', 45)], '2026-12-24'), 'En diciembre, 2 sesiones · 108 min · 9 km (en todo noviembre, 1)');
-  assert.equal(line([w('2026-12-20', 48)], '2027-01-03'), 'En enero, 0 sesiones (en todo diciembre, 1)');
+  assert.equal(line([w('2026-12-20', 48)], '2027-01-03'), 'En enero, ninguna sesión todavía (en todo diciembre, 1)');
   assert.equal(line([], '2027-01-03'), '');
 });

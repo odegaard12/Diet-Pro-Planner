@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.36.0
+
+**Added**
+- "Deporte": hours of sport per week for the last twelve weeks, with the weekly average. It follows the exercise chosen in "Ver".
+- "Deporte" finds the sessions logged twice (the watch and another app sending the same one to Strava) and asks which one stays. The other goes, its calories stop counting twice, and it is not imported again. It can be undone.
+- "Progreso": sport has its own card, with the hours per week and the exercises they go to. It is there, like "Mes a mes", also for who logs only sport.
+
+**Changed**
+- Workouts from Strava show the sport in Spanish and the title they have there, without internal notes. The list of "Ver" joins the same sport whatever its source.
+- Times go without decimals, and in hours from two hours on.
+- "Lo de siempre" lists only what was eaten more than once; without any, it offers the last meals at that time of day.
+- The chart of the weight ends on the last weigh-in. After a break it was a single dot in an empty box.
+
+**Fixed**
+- Strava workouts imported by some older versions had lost their source and looked handwritten: no link, and they could be edited.
+- "Historial" and "Hoy": a day with sport and no meals said "0 kcal" eaten, or that there were calories left.
+- The scale of a chart repeated figures when its steps were under one unit.
+- A message shown while one sheet replaced another stayed behind it, out of reach.
+
 ## v0.35.0
 
 **Added**

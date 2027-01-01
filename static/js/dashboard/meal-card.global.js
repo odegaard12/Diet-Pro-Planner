@@ -22,10 +22,6 @@
       .replaceAll("'", '&#039;');
   }
 
-  function cleanTechnicalNote(note) {
-    return String(note || '').replace(/\b(?:REAL|PLAN)_\d{4}_[A-Z0-9_]+\s*-\s*/g, '');
-  }
-
   function itemName(item) {
     return item.food_name || item.name || '';
   }
@@ -40,28 +36,7 @@
     return shown.join('\u00a0· ') + extra;
   }
 
-  function mealCardCompact(meal) {
-    const totals = meal.totals || {};
-    const note = cleanTechnicalNote(meal.notes);
-    const id = Number(meal.id);
-
-    return `
-      <article class="compact-card meal">
-        <div class="compact-head">
-          <div>
-            <b>${escapeHtml(meal.time)} · ${escapeHtml(meal.name)}</b>
-            <small>${itemSummary(meal.items)}</small>
-          </div>
-          <strong>${fmtNumber(totals.kcal)}\u00a0kcal<br><span>${fmtNumber(totals.protein)}\u00a0g prot.</span></strong>
-          <span class="mini-actions"><button class="mini-repeat" title="Repetir hoy" aria-label="Repetir hoy" onclick="repeatMeal(${id}, this)">↻</button><button class="mini-delete" title="Borrar" aria-label="Borrar" onclick="deleteMeal(${id})">×</button></span>
-        </div>
-        ${note ? `<p class="compact-note">${escapeHtml(note)}</p>` : ''}
-      </article>`;
-  }
-
   window.DPPDashboardMealCard = {
-    cleanTechnicalNote,
     itemSummary,
-    mealCardCompact,
   };
 })();

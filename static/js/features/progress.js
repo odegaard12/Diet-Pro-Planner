@@ -11,6 +11,7 @@
 
   const C = () => window.DPPCharts.COLORS;
   const nf = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-ES', {maximumFractionDigits: d, useGrouping: 'always'}).replace('-', '−');
+  const time = (min) => (min ? window.DPPWorkout.dur(min) : '—');
   const signed = (v, d = 2) => (v === null || v === undefined) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v), d)}`;
   const longDate = (iso) => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 
@@ -48,7 +49,7 @@
   };
 
   function weeklyTable(d) {
-    const rows = d.weekly.slice().reverse().map((w) => `<tr><td>${esc(window.DPPCharts.shortDate(w.week))}</td><td>${w.logged_days}/7</td><td>${nf(w.avg_kcal, 0)}</td><td>${nf(w.avg_protein, 0)}</td><td>${nf(w.workout_min, 0)}\u00a0min</td><td>${kgText(w.trend_end)}</td></tr>`).join('');
+    const rows = d.weekly.slice().reverse().map((w) => `<tr><td>${esc(window.DPPCharts.shortDate(w.week))}</td><td>${w.logged_days}/7</td><td>${nf(w.avg_kcal, 0)}</td><td>${nf(w.avg_protein, 0)}</td><td>${time(w.workout_min)}</td><td>${kgText(w.trend_end)}</td></tr>`).join('');
     return `<div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Semana</th><th>Días</th><th>kcal/día</th><th>Prot.</th><th>Deporte</th><th>Peso</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -71,7 +72,7 @@
   function monthlyTable(d) {
     if (d.monthly.length < 2) return '';
     const name = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString('es-ES', {month: 'short', year: 'numeric'}).replace(' de ', ' ');
-    const rows = d.monthly.slice(-12).reverse().map((m) => `<tr><td>${esc(name(m.month))}</td><td>${m.complete_days}</td><td>${nf(m.avg_kcal, 0)}</td><td>${nf(m.avg_protein, 0)}</td><td>${nf(m.workout_min, 0)}\u00a0min</td><td>${kgText(m.avg_weight)}</td></tr>`).join('');
+    const rows = d.monthly.slice(-12).reverse().map((m) => `<tr><td>${esc(name(m.month))}</td><td>${m.complete_days}</td><td>${nf(m.avg_kcal, 0)}</td><td>${nf(m.avg_protein, 0)}</td><td>${time(m.workout_min)}</td><td>${kgText(m.avg_weight)}</td></tr>`).join('');
     const year = window.dppYearLine(d.monthly, today().slice(0, 4));
     return `<article class="card pg-card pg-wide"><header><h3>Mes a mes</h3><p class="muted">${esc(year ? `${year} ` : '')}El peso es la media de cada mes.</p></header><div class="pg-table-wrap"><table class="pg-table"><thead><tr><th>Mes</th><th>Días</th><th>kcal/día</th><th>Prot.</th><th>Deporte</th><th>Peso</th></tr></thead><tbody>${rows}</tbody></table></div></article>`;
   }
@@ -80,6 +81,19 @@
     if (!items.length) return '<div class="empty">Sin datos.</div>';
     const max = Math.max(...items.map((i) => Number(i[key]) || 0)) || 1;
     return `<ul class="pg-rank">${items.map((i) => `<li><div><b>${esc(i.name)}</b><small>${i.times} ${i.times === 1 ? 'vez' : 'veces'}${isGuess({food_name: i.name}) ? '' : ` · ${nf(i.grams, 0)}\u00a0g`}</small></div><i><em style="width:${(Number(i[key]) || 0) / max * 100}%"></em></i><strong>${nf(i[key], 0)} ${unit}</strong></li>`).join('')}</ul>`;
+  }
+
+  /* Sport has its own rhythm: hours per week and where they go, also for who logs nothing else. */
+  function sportKinds(from) {
+    const by = new Map();
+    state.workouts.forEach((w) => { if (w.date < from) return; const name = window.DPPWorkout.kind(w.name), x = by.get(name) || {name, times: 0, minutes: 0}; x.times += 1; x.minutes += Number(w.minutes) || 0; by.set(name, x); });
+    const list = [...by.values()].sort((a, b) => b.minutes - a.minutes).slice(0, 6), max = list[0]?.minutes || 1;
+    return `<ul class="pg-rank">${list.map((x) => `<li><div><b>${esc(x.name)}</b><small>${x.times} ${x.times === 1 ? 'sesión' : 'sesiones'}</small></div><i><em style="width:${x.minutes / max * 100}%"></em></i><strong>${window.DPPWorkout.dur(x.minutes)}</strong></li>`).join('')}</ul>`;
+  }
+  const sportWeeks = (d) => window.DPPWeek.weeks(state.workouts, d.weekly.length);
+  function sportCard(d) {
+    const s = d.summary, mean = window.DPPWeek.meanLine(sportWeeks(d));
+    return `<article class="card pg-card pg-wide"><header><h3>Deporte</h3><p class="muted">${nf(s.workout_sessions, 0)} ${s.workout_sessions === 1 ? 'sesión' : 'sesiones'} y ${nf(s.workout_kcal, 0)}\u00a0kcal. ${mean}</p></header><div class="pg-sport"><div><h4>Horas por semana</h4><div id="pgSport"></div></div><div><h4>En qué se van</h4>${sportKinds(d.range.from)}</div></div></article>`;
   }
 
   function dailyTable(d) {
@@ -92,6 +106,7 @@
     const dates = s.map((x) => x.date);
     const goal = d.summary.goal_weight;
     const weights = s.map((x) => x.weight).filter((v) => v !== null);
+    if (document.querySelector('#pgSport')) window.DPPWeek.drawWeeks('#pgSport', sportWeeks(d));
     const nearGoal = weights.length && goal >= Math.min(...weights) - 3;
     if (document.querySelector('#pgWeight')) charts.timeChart('#pgWeight', {
       dates, ariaLabel: 'Peso diario y tendencia', unit: ' kg',
@@ -153,8 +168,9 @@
       <section class="pg-grid">
         ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Tu peso</h3><p class="muted">Cada punto es un pesaje de la mañana; la línea, cómo va de verdad.</p></header>${hasWeights ? '<div id="pgWeight"></div>' : '<div class="empty">No hay pesos en este rango.<div class="empty-cta"><button class="btn small" onclick="go(\'weights\')">Apuntar peso</button></div></div>'}</article>
         ${nutrition}`}
-        ${empty && !s.workout_sessions ? '' : `<article class="card pg-card pg-wide"><header><h3>Deporte</h3></header><div class="pg-mini"><span><b>${nf(s.workout_sessions, 0)}</b><small>sesiones</small></span><span><b>${nf(s.workout_kcal, 0)}</b><small>kcal gastadas</small></span></div></article>`}
-        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3>${week ? `<p class="muted">${esc(week)}</p>` : ''}</header>${weeklyTable(d)}</article>${monthlyTable(d)}`}
+        ${s.workout_sessions ? sportCard(d) : ''}
+        ${empty ? '' : `<article class="card pg-card pg-wide"><header><h3>Resumen semanal</h3>${week ? `<p class="muted">${esc(week)}</p>` : ''}</header>${weeklyTable(d)}</article>`}
+        ${monthlyTable(d)}
       </section>
       ${empty ? '' : dailyTable(d)}
       <div class="footer-space"></div>`;

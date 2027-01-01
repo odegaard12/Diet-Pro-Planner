@@ -109,6 +109,13 @@ def _m1_meals_without_unique(db: sqlite3.Connection) -> None:
             db.execute("INSERT INTO sqlite_sequence(name, seq) VALUES('meals', ?)", (int(seq_row[0]),))
 
 
+def _mark_strava_workouts(db: sqlite3.Connection) -> None:
+    for row in db.execute("SELECT id, notes FROM workouts WHERE notes LIKE 'strava%id=%' AND source=''").fetchall():
+        match = re.search(r"\bid=(\d+)", str(row[1]))
+        if match:
+            db.execute("UPDATE workouts SET source='strava', external_id=? WHERE id=?", (match.group(1), row[0]))
+
+
 def _m2_indexes_and_workout_source(db: sqlite3.Connection) -> None:
     """Indexes for date lookups + explicit source/external_id on workouts.
 
@@ -130,15 +137,7 @@ def _m2_indexes_and_workout_source(db: sqlite3.Connection) -> None:
         db.execute("ALTER TABLE workouts ADD COLUMN source TEXT NOT NULL DEFAULT ''")
     if "external_id" not in cols:
         db.execute("ALTER TABLE workouts ADD COLUMN external_id TEXT NOT NULL DEFAULT ''")
-    pattern = re.compile(r"\bid=(\d+)")
-    for row in db.execute("SELECT id, notes FROM workouts WHERE notes LIKE '%id=%'").fetchall():
-        notes = str(row[1] or "")
-        match = pattern.search(notes)
-        if match and notes.lower().startswith("strava"):
-            db.execute(
-                "UPDATE workouts SET source='strava', external_id=? WHERE id=?",
-                (match.group(1), row[0]),
-            )
+    _mark_strava_workouts(db)
     db.execute("CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date, time)")
     db.execute("CREATE INDEX IF NOT EXISTS idx_workouts_external ON workouts(source, external_id)")
 
@@ -290,6 +289,12 @@ def _m14_waist(db: sqlite3.Connection) -> None:
         db.execute("ALTER TABLE weights ADD COLUMN waist REAL")
 
 
+def _m15_strava_source_again(db: sqlite3.Connection) -> None:
+    """Some versions imported from Strava without writing source/external_id: those rows looked handwritten."""
+    if _table_exists(db, "workouts"):
+        _mark_strava_workouts(db)
+
+
 MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (1, "meals without UNIQUE constraint", _m1_meals_without_unique),
     (2, "indexes + workouts.source/external_id", _m2_indexes_and_workout_source),
@@ -305,6 +310,7 @@ MIGRATIONS: list[tuple[int, str, Callable[[sqlite3.Connection], None]]] = [
     (12, "client_id on meals/weights/workouts (idempotent offline retries)", _m12_client_ids),
     (13, "step-by-step guides for built-in recipes", _m13_recipe_guides),
     (14, "weights.waist", _m14_waist),
+    (15, "workouts.source on the Strava rows left without it", _m15_strava_source_again),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 

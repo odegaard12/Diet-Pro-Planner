@@ -10,13 +10,13 @@ const read = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', 'static'
 const plain = (s) => s.replaceAll('\u00a0', ' ');
 
 test('one exercise: totals and the longest session, in km when there are any', () => {
-  const ctx = {today: () => '2026-12-28', fmt: (n) => String(n).replace('.', ',')};
+  const ctx = {today: () => '2026-12-28', fmt: (n) => String(n).replace('.', ','), normText: (v) => v.toLowerCase()};
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(read('js', 'features', 'sport.js'), ctx);
+  vm.runInContext(read('js', 'core', 'workouts.js') + read('js', 'features', 'sport.js'), ctx);
   const line = (l) => plain(ctx.DPPWeek.kindLine(l));
   assert.equal(line([{date: '2026-12-01', minutes: 48, distance_km: 9.2}, {date: '2025-05-03', minutes: 60, distance_km: 12.4}]), '2 sesiones · 108 min · 21,6 km. La más larga, 12,4 km el 3 de mayo de 2025');
-  assert.equal(line([{date: '2026-12-01', minutes: 60}, {date: '2026-12-03', minutes: 90}]), '2 sesiones · 150 min. La más larga, 90 min el 3 de diciembre');
+  assert.equal(line([{date: '2026-12-01', minutes: 60}, {date: '2026-12-03', minutes: 90}]), '2 sesiones · 2 h 30 min. La más larga, 90 min el 3 de diciembre');
   assert.equal(line([{date: '2026-12-01', minutes: 60}]), '1 sesión · 60 min');
 });
 

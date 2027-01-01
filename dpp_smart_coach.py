@@ -502,7 +502,7 @@ def _classify_training(workout_kcal: float, workouts: List[Dict[str, Any]]) -> s
         return "padel"
     if "run" in names or "carrera" in names:
         return "carrera"
-    if "bike" in names or "bici" in names or "cycling" in names:
+    if "ride" in names or "bike" in names or "bici" in names or "cycling" in names:
         return "bici"
     if workout_kcal >= 700:
         return "entreno_fuerte"

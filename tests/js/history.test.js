@@ -5,12 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const src = fs.readFileSync(path.join(__dirname, '../../static/js/features/history.js'), 'utf8');
+const read = (f) => fs.readFileSync(path.join(__dirname, '../../static/js', f), 'utf8');
+const src = read('core/workouts.js') + read('features/history.js');
 
 function open(meals, workouts) {
   const els = {};
   const c = {state: {meals, workouts}, needHistory: () => {}, matches: (q, ...t) => { const n = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n(q).split(/\s+/).every((w) => n(t.join(' ')).includes(w)); }, $: (s) => (els[s] ||= {}), today: () => '2027-03-10', esc: String, fmt: String,
-    cleanWorkoutNote: (n) => n || '', foodAmount: (i) => `${i.food_name} ${i.grams} g`, normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
+    foodAmount: (i) => `${i.food_name} ${i.grams} g`, normText: (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()};
   c.window = c;
   vm.runInContext(src, vm.createContext(c));
   c.renderHistory();
@@ -52,6 +53,16 @@ test('a workout typed by hand opens to be corrected; one from Strava does not', 
   const h = open([], [{...RUNS[0], id: 7}, {...RUNS[0], id: 8, source: 'strava'}]);
   assert.match(h.list(), /editWorkout\(7\)/);
   assert.doesNotMatch(h.list(), /editWorkout\(8\)/);
+});
+
+test('a day with only sport does not say that nothing was eaten, and its workout is told in Spanish', () => {
+  const h = open([], [{id: 9, date: '2027-03-08', time: '18:00', name: 'Run', minutes: 50.4, kcal: 612, source: 'strava', notes: 'Strava · Vuelta al río · id=123 · kcal desde detalle Strava'}]);
+  const text = h.list().replaceAll('\u00a0', ' ');
+  assert.match(text, /hist-total">612 kcal de entreno</);
+  assert.match(text, /<b>Carrera<\/b>.*50 min · 612 kcal.*Vuelta al río</s);
+  assert.doesNotMatch(text, /g prot|id=123|detalle/);
+  h.c.dppHistorySearch('carrera');
+  assert.match(h.lead(), /^1 entreno · /);
 });
 
 test('only one kind, only one month', () => {

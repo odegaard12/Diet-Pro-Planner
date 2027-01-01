@@ -219,14 +219,14 @@
   };
 
   function activityRow(activity, selectable) {
-    const title = activity.title || activity.sport_type || activity.type || 'Actividad';
-    const sport = activity.sport_type || activity.type || 'Strava';
+    const sport = window.DPPWorkout.kind(activity.sport_type || activity.type);
+    const title = activity.title || sport;
     const state = activity.already_imported ? 'Importada' : 'Nueva';
     const stateClass = activity.already_imported ? 'done' : 'new';
     return `
       <article class="strava-activity-row ${stateClass}">
         <div class="strava-activity-date"><b>${esc(activity.date ? shortDate(activity.date) : '')}</b><span>${esc(activity.time || '')}</span></div>
-        <div class="strava-activity-main"><b>${esc(title)}</b><span>${esc(sport)} · ${fmt(activity.minutes)} min${Number(activity.distance_km || 0) ? ` · ${fmt(activity.distance_km)} km` : ''}</span></div>
+        <div class="strava-activity-main"><b>${esc(title)}</b><span>${esc(sport)} · ${window.DPPWorkout.dur(activity.minutes)}${Number(activity.distance_km || 0) ? ` · ${fmt(activity.distance_km)} km` : ''}</span></div>
         <div class="strava-activity-energy"><b>~${fmt(activity.kcal)} kcal</b><span>aprox.</span></div>
         <div class="strava-activity-state"><span class="strava-state ${stateClass}">${state}</span>${selectable ? `<input type="checkbox" data-strava-id="${esc(activity.id)}" checked aria-label="Seleccionar ${esc(title)}">` : ''}</div>
       </article>`;
