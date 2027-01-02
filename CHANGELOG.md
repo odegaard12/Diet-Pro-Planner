@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.37.0
+
+**Added**
+- "Hoy": "¿Qué has comido?". A meal in one line, typed or dictated ("cené dos huevos, un vaso de leche y pollo con arroz"), is saved with one tap and without leaving the page. A weight ("82,4 kg") too.
+- Amounts in words ("dos", "un par de"), kitchen measures ("un vaso de", "una cucharada de", "un puñado de") and foods joined by "con" or by nothing are understood, also in "Registrar".
+
+**Fixed**
+- Security: behind a reverse proxy every visitor had the address of the proxy, even with `DPP_TRUSTED_PROXIES` set. Anybody could lock everybody out with wrong passwords, and what is only for the home network was open to all that were signed in.
+- Security: a backup or an export downloaded over HTTPS stayed in the browser as if it were the app, and opened in its place without connection.
+- Photos are decoded one at a time and made small first: a few big ones together could restart the container.
+
 ## v0.36.0
 
 **Added**

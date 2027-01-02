@@ -68,34 +68,6 @@ function usualRow({m, n}) {
   return `<button type="button" onclick="repeatIntoMeal(${Number(m.id)})"><span><b>${own ? esc(m.name) : list}</b><small>${own ? list + ' · ' : ''}${n > 1 ? `${n} veces` : esc(window.friendlyDate(m.date).toLowerCase())}</small></span><span class="n">${fmt(Math.round(m.totals?.kcal || 0))}<small>kcal</small></span></button>`;
 }
 
-/* "pollo 150" and "150 pollo" = 150 g of pollo; "2 huevos" = two portions. A food with that number in its name still comes first. */
-function typedFood(text = $('#foodSearch')?.value) {
-  const raw = normText(text).trim(), words = (t) => t.split(/\s+/).filter(Boolean);
-  const after = raw.match(/^(.*\S)\s+(\d{1,4})\s*(?:g|gr|gramos)?$/);
-  if (after && Number(after[2])) return {terms: words(after[1]), grams: Number(after[2]), units: 0, number: after[2]};
-  const before = raw.match(/^(\d{1,4}|un|una|medio|media)(\s*(?:g|gr|gramos))?\s+(?:de\s+)?(\S.*)$/);
-  if (!before || before[1] === '0') return {terms: words(raw), grams: 0, units: 0, number: ''};
-  const n = {un: 1, una: 1, medio: 0.5, media: 0.5}[before[1]] || Number(before[1]), isGrams = Boolean(before[2]) || n > 12;
-  return {terms: words(before[3]), grams: isGrams ? n : 0, units: isGrams ? 0 : n, number: String(n)};
-}
-/* "huevos" also finds "Huevo entero". */
-const hasWord = (hay, word) => hay.includes(word) || (word.length > 3 && /s$/.test(word) && (hay.includes(word.slice(0, -1)) || (/es$/.test(word) && hay.includes(word.slice(0, -2)))));
-function rankFoods({terms, number}) {
-  const uses = foodUses();
-  return state.foods.map((f) => {
-    const hay = normText(`${f.name} ${f.brand || ''}`);
-    if (terms.length && !terms.every((t) => hasWord(hay, t))) return null;
-    const starts = terms.length && normText(f.name).startsWith(terms[0].replace(/s$/, '')) ? 2 : 0;
-    return {f, score: starts + (number && hay.includes(number) ? 9 : 0) + (terms.length ? (uses.has(f.name) ? 4 : 0) + (/^generico/.test(normText(f.brand)) ? 3 : 0) + (Number(f.purchased) ? 1 : 0) : 0)}; // what you already eat, then the plain food, then brands
-  }).filter(Boolean).sort((a, b) => b.score - a.score || (uses.get(b.f.name) || 0) - (uses.get(a.f.name) || 0) || a.f.name.localeCompare(b.f.name, 'es')).map(({f}) => f);
-}
-const portionOf = (f, {grams, units}) => grams || Math.round((Number(f.typical_g) || 100) * (units || 1));
-/* "2 huevos, 60 avena y un plátano": each part with its best match. null when it is one food, "arroz con pollo y verduras" included. */
-function typedList(text = $('#foodSearch')?.value) {
-  const parts = String(text || '').split(/,(?!\d)|;|\s\+\s|\sy\s/i).map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 2 || rankFoods(typedFood(text)).length) return null;
-  return parts.slice(0, 15).map((part) => { const read = typedFood(part), food = rankFoods(read)[0]; return {part, food, grams: food && portionOf(food, read)}; });
-}
 function addTypedList() {
   const list = (typedList() || []).filter((x) => x.food), lost = (typedList() || []).filter((x) => !x.food);
   if (!list.length) return;
@@ -104,16 +76,15 @@ function addTypedList() {
 }
 function renderSuggestions() {
   const box = $('#suggestions'); if (!box || !state) return;
-  const row = (f, g) => `<span><b>${esc(f.name)}</b><small>${fmt(g)}\u00a0g · ${fmt(f.protein * g / 100)}\u00a0g prot.${f.brand && f.brand !== 'Genérico (aprox.)' ? ' · ' + esc(f.brand) : ''}${Number(f.purchased) ? ' · en casa' : ''}</small></span><span class="n">${fmt(Math.round(f.kcal * g / 100))}<small>kcal</small></span>`;
   const list = typedList(), found = list?.filter((x) => x.food).length;
   if (found) {
-    box.innerHTML = list.map((x) => `<div class="typed">${x.food ? row(x.food, x.grams) : `<span><b>${esc(x.part)}</b><small>No está en tu catálogo</small></span>`}</div>`).join('') + `<button type="button" class="btn typed-add" onclick="addTypedList()">Añadir ${found === 1 ? 'uno' : `los ${found}`}</button>`;
+    box.innerHTML = list.map((x) => `<div class="typed">${x.food ? foodRow(x.food, x.grams) : `<span><b>${esc(x.part)}</b><small>No está en tu catálogo</small></span>`}</div>`).join('') + `<button type="button" class="btn typed-add" onclick="addTypedList()">Añadir ${found === 1 ? 'uno' : `los ${found}`}</button>`;
     return;
   }
-  const read = typedFood(), {terms} = read, foods = rankFoods(read).slice(0, terms.length ? 12 : 6);
+  const {read, foods: all} = findFoods(spokenMeal($('#foodSearch').value).text), {terms} = read, foods = all.slice(0, terms.length ? 12 : 6);
   const usual = terms.length || mealItems.length ? [] : usualMeals();
   box.innerHTML = (usual.length ? `<h3>${usual[0].n > 1 ? 'Lo de siempre' : 'Lo último a esta hora'}</h3>${usual.map(usualRow).join('')}` : '') + (terms.length ? '' : '<h3>Los que más usas</h3>')
-    + (foods.length ? foods.map((f) => { const g = portionOf(f, read); return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})">${row(f, g)}</button>`; }).join('')
+    + (foods.length ? foods.map((f) => { const g = portionOf(f, read); return `<button type="button" onclick="addFood(${Number(f.id)}, ${g})">${foodRow(f, g)}</button>`; }).join('')
       : '<div class="empty">No está en tu catálogo. <a href="#" onclick="go(\'foods\');openFoodForm();return false">Crear el alimento</a> o <a href="#" onclick="openGuess($(\'#foodSearch\').value);return false">apuntar solo sus calorías</a></div>');
 }
 

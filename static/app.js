@@ -224,11 +224,14 @@ async function saveWeight(btn, id, k = id ? 'x' : 'w') {
   await busy(btn, async () => {
     const body = {date: $(`#${k}Date`).value, time: $(`#${k}Time`).value, kg: $(`#${k}Kg`).value, official: $(`#${k}Official`).value === '1', context: $(`#${k}Ctx`).value, waist: $(`#${k}Waist`).value};
     if (!(Number(body.kg) > 0)) { $(`#${k}Kg`).focus(); throw new Error('Pon el peso'); }
-    const r = id ? await api('/api/weights/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/weights', body);
-    const jump = weightJump(body, id); dppCloseSheet(); await load();
-    if (jump && r.id) toast(`Guardado, pero son ${jump}. ¿Está bien?`, false, ['Corregir', () => editWeight(r.id)]);
-    else toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado');
+    await storeWeight(body, id);
   });
+}
+async function storeWeight(body, id) {
+  const r = id ? await api('/api/weights/' + id, {method: 'PUT', body: JSON.stringify(body)}) : await apiQueued('/api/weights', body);
+  const jump = weightJump(body, id); dppCloseSheet(); await load();
+  if (jump && r.id) toast(`Guardado, pero son ${jump}. ¿Está bien?`, false, ['Corregir', () => editWeight(r.id)]);
+  else toast(r.duplicate ? 'Ese peso ya estaba registrado' : 'Peso guardado');
 }
 
 /* ---------- Recetas ---------- */

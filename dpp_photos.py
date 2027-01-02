@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import os
 import re
+import threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -25,6 +26,7 @@ MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_OFF_BYTES = 3 * 1024 * 1024
 MAX_SIDE = 1000
 MAX_PIXELS = 50_000_000
+_DECODING = threading.Lock()  # one big photo at a time: several at once do not fit in the memory of the container
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO"}
 OFF_HOSTS = {"images.openfoodfacts.org", "static.openfoodfacts.org"}
 KINDS = {"templates": "templates", "foods": "foods"}
@@ -46,16 +48,18 @@ def to_clean_jpeg(raw: bytes, max_side: int = MAX_SIDE, quality: int = 80) -> by
             if fmt not in ALLOWED_FORMATS or probe.width * probe.height > MAX_PIXELS:
                 raise ValueError("unsupported")
             probe.verify()
-        with Image.open(io.BytesIO(raw)) as img:
+        with _DECODING, Image.open(io.BytesIO(raw)) as img:
+            if img.mode not in ("RGB", "RGBA", "LA", "L", "CMYK"):
+                img = img.convert("RGBA" if img.mode in ("P", "PA") else "RGB")
+            img.thumbnail((max_side, max_side))  # first: every later step works on the small one
             img = ImageOps.exif_transpose(img)
-            if img.mode in ("RGBA", "LA", "P"):
+            if img.mode in ("RGBA", "LA"):
                 img = img.convert("RGBA")
                 flat = Image.new("RGB", img.size, "white")
                 flat.paste(img, mask=img.getchannel("A"))
                 img = flat
             else:
                 img = img.convert("RGB")
-            img.thumbnail((max_side, max_side))
             out = io.BytesIO()
             img.save(out, format="JPEG", quality=quality, optimize=True)  # no exif= argument: nothing is carried over
             return out.getvalue()
