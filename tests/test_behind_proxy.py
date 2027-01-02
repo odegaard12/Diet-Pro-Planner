@@ -41,7 +41,7 @@ class BehindProxyTests(unittest.TestCase):
 
     def test_the_visitor_is_not_the_proxy(self) -> None:
         self.assertEqual(self.ask("POST", "/api/backup", "8.8.8.8"), 403)  # only from home
-        self.assertEqual(self.ask("POST", "/api/backup", "192.168.1.2"), 200)
+        self.assertEqual(self.ask("POST", "/api/backup", "fd00::20"), 200)
         for _ in range(12):
             last = self.ask("GET", "/api/profile", "8.8.8.8", "wrong")
         self.assertEqual(last, 429)
