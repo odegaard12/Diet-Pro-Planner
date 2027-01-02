@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 APP_NAME = "Diet Pro Planner"
-VERSION = "v0.36.0"
+VERSION = "v0.37.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 

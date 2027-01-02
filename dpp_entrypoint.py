@@ -117,7 +117,10 @@ def serve() -> None:
             print(f"[DPP] {legacy.config.APP_NAME} {legacy.config.VERSION} on http://{host}:{port} (waitress)")
             waitress_serve(legacy.app, host=host, port=port, threads=int(os.environ.get("DPP_THREADS", "8")),
                            # waitress reads the whole body before the app can say no; its own default is 1 GB
-                           max_request_body_size=legacy.app.config["MAX_CONTENT_LENGTH"] + 1024 * 1024)
+                           max_request_body_size=legacy.app.config["MAX_CONTENT_LENGTH"] + 1024 * 1024,
+                           # its default drops X-Forwarded-For before the app can read it: behind a proxy everybody
+                           # was the proxy. dpp_security only believes it from DPP_TRUSTED_PROXIES.
+                           clear_untrusted_proxy_headers=False)
             return
     legacy.app.run(host=host, port=port, threaded=True, debug=False)
 

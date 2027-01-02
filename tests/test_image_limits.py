@@ -10,6 +10,7 @@ import _env  # noqa: F401  (isolated data dir + auth token; must come first)
 from PIL import Image
 
 import dpp_entrypoint
+import dpp_photos
 
 legacy = dpp_entrypoint.legacy
 
@@ -43,6 +44,19 @@ class ImageLimitTests(unittest.TestCase):
         r = client.post("/api/food-photo", headers=_env.AUTH, data={"photo": (buf, "ok.png")}, content_type="multipart/form-data")
         self.assertEqual(r.status_code, 200)
         self.assertTrue((legacy.UPLOADS / r.get_json()["photo_path"].rsplit("/", 1)[1]).exists())
+
+    def test_every_kind_of_photo_comes_out_upright_and_small(self) -> None:
+        exif = Image.Exif()
+        exif[0x0112] = 6  # taken with the phone upright
+        for mode, kind in (("RGB", "JPEG"), ("L", "JPEG"), ("CMYK", "JPEG"), ("RGBA", "PNG"), ("LA", "PNG"), ("P", "PNG"), ("1", "PNG"), ("I;16", "PNG")):
+            buf = io.BytesIO()
+            Image.new(mode, (3000, 1500)).save(buf, format=kind, **({"exif": exif} if kind == "JPEG" else {}))
+            with Image.open(io.BytesIO(dpp_photos.to_clean_jpeg(buf.getvalue(), max_side=600))) as out:
+                self.assertEqual((out.mode, out.size), ("RGB", (300, 600) if kind == "JPEG" else (600, 300)), mode)
+        buf = io.BytesIO()
+        Image.new("RGBA", (40, 40), (0, 0, 0, 0)).save(buf, format="PNG")
+        with Image.open(io.BytesIO(dpp_photos.to_clean_jpeg(buf.getvalue()))) as out:
+            self.assertGreater(min(out.getpixel((20, 20))), 250)  # transparent is white, not black
 
 
 if __name__ == "__main__":

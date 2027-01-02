@@ -34,7 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  const cacheable = req.mode === 'navigate' || url.pathname.startsWith('/static/') || API_READS.includes(url.pathname);
+  const page = req.mode === 'navigate' && url.pathname === '/'; // not a download: a backup must never stay here as if it were the app
+  const cacheable = page || url.pathname.startsWith('/static/') || API_READS.includes(url.pathname);
   if (PHOTO_RE.test(url.pathname)) {
     // Keyed by path (no ?v=): show the saved copy at once, refresh it in the background.
     event.respondWith((async () => {
@@ -55,10 +56,10 @@ self.addEventListener('fetch', (event) => {
   const net = (async () => {
       const res = await fetch(req);
       // Only keep real app responses (never the login page served for "/" while logged out).
-      const isLogin = req.mode === 'navigate' && (res.headers.get('content-security-policy') || '').includes("default-src 'none'");
+      const isLogin = page && (res.headers.get('content-security-policy') || '').includes("default-src 'none'");
       if (res.ok && !res.redirected && !isLogin) {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? '/' : req, copy));
+        caches.open(CACHE).then((c) => c.put(page ? '/' : req, copy));
       }
       return res;
   })();
@@ -68,7 +69,7 @@ self.addEventListener('fetch', (event) => {
       return await inTime(net);
     } catch (err) {
       if (err.message === 'slow' && Date.now() >= slowUntil) slowUntil = Date.now() + SLOW_FOR_MS;
-      const hit = await caches.match(req.mode === 'navigate' ? '/' : req);
+      const hit = await caches.match(page ? '/' : req);
       if (hit) return isApi ? new Response(hit.body, {status: 200, headers: {'Content-Type': 'application/json', 'X-DPP-Saved': '1'}}) : hit; // the page says it is a saved copy
       if (err.message === 'slow') return net; // nothing saved: keep waiting
       if (isApi) {

@@ -114,7 +114,7 @@
   function comeBack(d) {
     const last = window.dppLastLog();
     if (!last || last >= window.DPPWeek.addDays(d, -14)) return '';
-    return `<div class="next-meal"><p>No apuntas nada desde el ${new Date(last + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}. Pésate y sigue desde hoy: tus comidas, recetas y pesos de antes siguen aquí.</p><div><button class="btn primary" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('register')">Apuntar comida</button></div></div>`;
+    return `<div class="next-meal"><p>No apuntas nada desde el ${new Date(last + 'T12:00:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}. Escribe lo que comas, o tu peso, y sigue desde hoy: lo de antes sigue aquí.</p>${window.DPPQuick?.html() || ''}<div><button class="btn primary" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('register')">Apuntar comida</button></div></div>`;
   }
 
   function nextMeal(d, eaten, target, free) {
@@ -129,7 +129,7 @@
       : `Te quedan ${fmt(free)}\u00a0kcal${left ? ` y ${fmt(left)}\u00a0g de proteína` : ''} para ${slot} y lo que falte.`;
     const picks = proteinPicks(left, free);
     const tip = picks.length ? `<p class="prot-tip">Para la proteína:${picks.map((x) => `<span><strong>${fmt(x.g)}\u00a0g de ${esc(x.name)}</strong> · +${fmt(Math.round(x.p))}\u00a0g · ${fmt(Math.round(x.k))}\u00a0kcal</span>`).join('')}</p>` : '';
-    return `<div class="next-meal"><p>${esc(msg)}</p>${next ? `<p class="menu-next">En tu menú, ${next.label.toLowerCase()}: <strong>${esc(next.d.t.name)}</strong> · ${fmt(Math.round(next.d.kcal))}\u00a0kcal · ${fmt(Math.round(next.d.protein))}\u00a0g de proteína. <button class="text-btn" type="button" onclick="go('plan')">Ver menú</button></p>` : ''}<div>${next ? `<button class="btn primary" type="button" onclick="menuEat('${d}', '${next.id}', this)">Apuntar este plato</button><button class="btn" type="button" onclick="go('register')">Otra comida</button>` : `<button class="btn primary" type="button" onclick="go('register')">Apuntar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button>`}<button class="btn" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div>${next ? '' : tip}</div>`;
+    return `<div class="next-meal"><p>${esc(msg)}</p>${window.DPPQuick?.html() || ''}${next ? `<p class="menu-next">En tu menú, ${next.label.toLowerCase()}: <strong>${esc(next.d.t.name)}</strong> · ${fmt(Math.round(next.d.kcal))}\u00a0kcal · ${fmt(Math.round(next.d.protein))}\u00a0g de proteína. <button class="text-btn" type="button" onclick="go('plan')">Ver menú</button></p>` : ''}<div>${next ? `<button class="btn primary" type="button" onclick="menuEat('${d}', '${next.id}', this)">Apuntar este plato</button><button class="btn" type="button" onclick="go('register')">Otra comida</button>` : `<button class="btn primary" type="button" onclick="go('register')">Apuntar comida</button><button class="btn" type="button" onclick="go('templates')">Ver recetas</button>`}<button class="btn" type="button" onclick="openWeightForm()">Apuntar peso</button><button class="btn" type="button" onclick="go('sport');openWorkoutForm()">Apuntar entreno</button></div>${next ? '' : tip}</div>`;
   }
 
   /* ---------- big balance ---------- */

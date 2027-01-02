@@ -1,4 +1,4 @@
-// register.js: "pollo 150" in the search box and the usual meals of this time of day, with the app helpers stubbed.
+// meal-text.js and register.js: "pollo 150" in the search box and the usual meals of this time of day, with the app helpers stubbed.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'static', 'js', 'features', 'register.js'), 'utf8');
+const SRC = ['meal-text.js', 'register.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', '..', 'static', 'js', 'features', f), 'utf8')).join('\n');
 
 function load({typed = '', meals = [], hour = 9} = {}) {
   const ctx = {
@@ -74,4 +74,23 @@ test('a whole meal in one line: each part with its best match and what is missin
   assert.equal(list('arroz con pollo y verduras'), null);
   assert.equal(list('leche 1,5%'), null);
   assert.equal(list('huevo'), null);
+});
+
+test('dictated: amounts in words, kitchen measures and two foods joined without a comma', () => {
+  const food = (id, name, typical_g, brand = '') => ({id, name, typical_g, brand});
+  const ctx = load(); ctx.foodUses = () => new Map(); ctx.state = {meals: [], foods: [food(1, 'Huevo entero', 60), food(2, 'Leche desnatada', 250), food(3, 'Pan rebanada', 35), food(4, 'Pollo pechuga', 150), food(5, 'Arroz blanco', 70), food(6, 'Nueces', 20), food(7, 'Café solo', 50), food(8, 'Aceite de oliva', 8), food(9, 'Pizza cuatro quesos', 400), food(10, 'Atún en lata', 60)]};
+  const list = (t) => (ctx.typedList(t) || []).map((x) => (x.food ? [x.food.id, x.grams] : x.part)), one = (t) => ctx.readPart(ctx.spokenMeal(t).text).map((x) => [x.food?.id, x.grams])[0];
+  assert.deepEqual(plain(list('Cené dos huevos, un vaso de leche y un puñado de nueces')), [[1, 120], [2, 200], [6, 30]]);
+  assert.deepEqual(plain(list('pechuga de pollo con arroz')), [[4, 150], [5, 70]]);
+  assert.deepEqual(plain(list('un café dos rebanadas de pan')), [[7, 50], [3, 70]]);
+  assert.deepEqual(plain(list('dos cucharadas de aceite, una lata de atún')), [[8, 20], [10, 60]]);
+  assert.deepEqual(plain(list('pollo con salsa rara, café')), [[4, 150], 'salsa rara', [7, 50]]);
+  assert.deepEqual(plain(['un par de huevos', 'me he tomado 200 ml de leche', 'una pizza cuatro quesos', 'aceite'].map(one)), [[1, 120], [2, 200], [9, 400], [8, 8]]);
+  assert.equal(list('a'.repeat(5000)).length, 0);
+});
+
+test('what opens the sentence says which meal it is, and it is never cut from a food', () => {
+  const said = (t) => { const {text, type} = load().spokenMeal(t); return plain([text, type]); };
+  assert.deepEqual(['Hoy he desayunado café', 'para cenar: sopa', 'merendé yogur', 'comí arroz', 'me he comido un plátano'].map(said), [['café', 'Desayuno'], ['sopa', 'Cena'], ['yogur', 'Merienda'], ['arroz', ''], ['un plátano', '']]);
+  assert.deepEqual(['tomate 100', 'comino', 'cena', 'de todo'].map(said), [['tomate 100', ''], ['comino', ''], ['cena', ''], ['de todo', '']]);
 });
